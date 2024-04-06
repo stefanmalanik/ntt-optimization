@@ -29,6 +29,7 @@ void INTT(vector<int> &x, int q, vector<int> &inv_g, int inv_n = -1)
     int n = x.size();
     if(inv_n == -1){
         // SHOULD ACTUALLY BE IMPLEMENTED USING o(log) exponentiation (n ^ (q - 2)) % q
+        inv_n = 1;
         for(int i = 0; i < q - 2; i++){
             inv_n *= n;
             inv_n %= q;
@@ -61,12 +62,12 @@ void INTT(vector<int> &x, int q, vector<int> &inv_g, int inv_n = -1)
 int main()
 {
     // Write C++ code here
-    vector<int> x{4,1,4,2,1,3,5,6};
+    vector<int> x{6,0,9,7,2, 3, 1, 3};
     int n = x.size();
-    int p = 649, gg = 326; // gg = g generator
-    vector<int> g{gg};
-    for(int i = 1; i < 2 * n; i++){
-        g.push_back((g[i - 1] * gg) % p);
+    int p = 17, g_2n = 3; // gg = g generator
+    vector<int> g{1};
+    for(int i = 1; i < n * 2; i++){
+        g.push_back((g[i - 1] * g_2n) % p);
     }
 
     cout << "g: ";
@@ -113,8 +114,31 @@ int main()
     }
     cout << endl;
 
-    NTT(x, 673, g);
+    NTT(x, p, g);
     cout << "NEW x: ";
+    for (int i : x)
+    {
+        cout << i << " ";
+    }
+    cout << endl;
+
+    for(int i = 0; i < g.size(); i++){
+        int curr_g = g[i];
+        for(int j = 1; j < p - 2; j++){
+            g[i] = (g[i] * curr_g) % p;
+        }
+    }
+
+    cout << "ginv: ";
+    for (int i : g)
+    {
+        cout << i << " ";
+    }
+    cout << endl;
+
+    INTT(x, p, g);
+
+    cout << "x after INTT: ";
     for (int i : x)
     {
         cout << i << " ";
