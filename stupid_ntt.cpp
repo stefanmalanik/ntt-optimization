@@ -4,7 +4,7 @@
 #include <vector>
 #include <iostream>
 #include <fstream>
-#include <math.h>
+#include <cassert>
 
 typedef unsigned long long ull;
 
@@ -35,6 +35,10 @@ void INTT(ull* input, ull* output, ull n, ull w_inv, ull N){
 }
 
 int main(int argc, char** argv){
+    if(argc != 2){
+        std::cerr << "expects one argument: log2(input length)\n";
+    }
+
     ull log2n = atoi(argv[1]); ull n = 1 << log2n;
 
     ull* input = (ull*) malloc(n * sizeof(ull));
@@ -83,6 +87,7 @@ int main(int argc, char** argv){
     INTT(test_output, intt_output, n, w_inv, N);
 
     for(int i = 0; i < n; i++){
-        std::cout << input[i] << "->" << ntt_output[i] << " | " << test_output[i] << "->" << (intt_output[i] * n_inv) % N << "\n";
+        assert(test_output[i] == ntt_output[i]);
+        assert(input[i] == (intt_output[i] * n_inv) % N);
     }
 }
