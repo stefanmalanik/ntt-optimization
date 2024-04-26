@@ -154,7 +154,7 @@ def generate_cases(i, num_tc):
     while tc < num_tc:
         N = find_prime(i)
         g, w = find_generator(N, i)
-        input = [random.randint(0, 2**10-1) for _ in range(n)]
+        input = [random.randint(0, N-1) for _ in range(n)]
         assert all(0 <= x < N for x in input)
         working_input = deepcopy(input)
         transform(working_input, w, N)
@@ -162,6 +162,9 @@ def generate_cases(i, num_tc):
         inv_input = inverse_transform(working_input, w, N)
         w_inv = pow(w, -1, N)
         n_inv = pow(n, -1, N)
+        with open(save_dir + "/params.txt", "a+") as f:
+            f.write(",".join([str(N), str(w), str(w_inv), str(n_inv)]))
+            f.write("\n")
         tc_name = save_dir + "/" + "_".join([str(N), str(w), str(w_inv), str(n_inv)]) 
         if inv_input == input:
             with open(tc_name + ".in", "w+") as f:
@@ -176,5 +179,5 @@ def generate_cases(i, num_tc):
 if __name__ == "__main__":
     run_tests()
     print("Validations passed.. Generating testcases.")
-    # for i in tqdm(range(20, 32)):
-    generate_cases(20, 5)
+    for i in tqdm(range(2, 32)):
+        generate_cases(i, 5)
