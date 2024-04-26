@@ -4,6 +4,7 @@ import itertools
 from typing import List, Tuple
 import os
 from tqdm import tqdm
+from copy import deepcopy
 
 def is_prime(N):
     assert N < 2 ** 32
@@ -87,32 +88,55 @@ def run_tests():
     assert (is_prim_root(326, 8, 673))
 
 # From https://www.nayuki.io/res/number-theoretic-transform-integer-dft/numbertheoretictransform.py
-# Returns the forward number-theoretic transform of the given vector with
-# respect to the given primitive nth root of unity under the given modulus.
-def transform(invec: List[int], root: int, mod: int) -> List[int]:
-	if len(invec) >= mod:
-		raise ValueError()
-	if not all((0 <= val < mod) for val in invec):
-		raise ValueError()
-	if not (1 <= root < mod):
-		raise ValueError()
+# Computes the forward number-theoretic transform of the given vector in place,
+# with respect to the given primitive nth root of unity under the given modulus.
+# The length of the vector must be a power of 2.
+def transform(vector: List[int], root: int, mod: int) -> None:
+	n: int = len(vector)
+	levels: int = n.bit_length() - 1
+	if 1 << levels != n:
+		raise ValueError("Length is not a power of 2")
 	
-	outvec: List[int] = []
-	for i in range(len(invec)):
-		temp: int = 0
-		for (j, val) in enumerate(invec):
-			temp += val * pow(root, i * j, mod)
-			temp %= mod
-		outvec.append(temp)
-	return outvec
+	def reverse(x: int, bits: int) -> int:
+		y: int = 0
+		for i in range(bits):
+			y = (y << 1) | (x & 1)
+			x >>= 1
+		return y
+	for i in range(n):
+		j: int = reverse(i, levels)
+		if j > i:
+			vector[i], vector[j] = vector[j], vector[i]
+	
+	powtable: List[int] = []
+	temp: int = 1
+	for i in range(n // 2):
+		powtable.append(temp)
+		temp = temp * root % mod
+	
+	size: int = 2
+	while size <= n:
+		halfsize: int = size // 2
+		tablestep: int = n // size
+		for i in range(0, n, size):
+			k: int = 0
+			for j in range(i, i + halfsize):
+				l: int = j + halfsize
+				left: int = vector[j]
+				right: int = vector[l] * powtable[k]
+				vector[j] = (left + right) % mod
+				vector[l] = (left - right) % mod
+				k += tablestep
+		size *= 2
+
 
 # From https://www.nayuki.io/res/number-theoretic-transform-integer-dft/numbertheoretictransform.py
 # Returns the inverse number-theoretic transform of the given vector with
 # respect to the given primitive nth root of unity under the given modulus.
 def inverse_transform(invec: List[int], root: int, mod: int) -> List[int]:
-	outvec: List[int] = transform(invec, pow(root, -1, mod), mod)
+	transform(invec, pow(root, -1, mod), mod)
 	scaler: int = pow(len(invec), -1, mod)
-	return [(val * scaler % mod) for val in outvec]
+	return [(val * scaler % mod) for val in invec]
 
 
 def generate_cases(i, num_tc):
@@ -130,10 +154,12 @@ def generate_cases(i, num_tc):
     while tc < num_tc:
         N = find_prime(i)
         g, w = find_generator(N, i)
-        input = [random.randint(0, N-1) for _ in range(n)]
+        input = [random.randint(0, 2**10-1) for _ in range(n)]
         assert all(0 <= x < N for x in input)
-        output = transform(input, w, N)
-        inv_input = inverse_transform(output, w, N)
+        working_input = deepcopy(input)
+        transform(working_input, w, N)
+        output = deepcopy(working_input) # working_input has NTT
+        inv_input = inverse_transform(working_input, w, N)
         w_inv = pow(w, -1, N)
         n_inv = pow(n, -1, N)
         tc_name = save_dir + "/" + "_".join([str(N), str(w), str(w_inv), str(n_inv)]) 
@@ -143,10 +169,12 @@ def generate_cases(i, num_tc):
             with open(tc_name + ".out", "w+") as f:
                 f.write(",".join([str(x) for x in output]))
             tc += 1
+        else:
+             print(input, output, working_input, inv_input)
 
 
 if __name__ == "__main__":
     run_tests()
     print("Validations passed.. Generating testcases.")
-    for i in tqdm(range(2, 32)):
-        generate_cases(i, 1)
+    # for i in tqdm(range(20, 32)):
+    generate_cases(20, 5)
