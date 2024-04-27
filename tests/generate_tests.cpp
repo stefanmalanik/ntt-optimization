@@ -150,13 +150,13 @@ void transform(ull* input, ull n, ull root, ull mod){
         ull halfsize = ull(size / 2), tablestep = ull(n / size);
         for(int i = 0; i < n; i+= size){
             ull k = 0;
+            #pragma GCC unroll 4
             for(int j = i; j < i + halfsize; j++){
                 ull l = j + halfsize;
                 long left = input[j];
-                long right = input[l] * powtable[k];
+                long right = (input[l] * powtable[k]) % mod;
                 input[j] = (left + right) % mod;
-                while(left < right) left += mod;
-                input[l] = (left - right) % mod;
+                input[l] = (left - right + mod) % mod;
                 k += tablestep;
             }
         }
@@ -181,6 +181,7 @@ int main(int argc, char** argv){
     run_tests(); ull min_i = atoi(argv[1]), max_i = atoi(argv[2]), t = atoi(argv[3]);
 
     for(int i = min_i; i <= max_i; i++){
+        srand(time(NULL));
         ull n = 1 << i;
 
         std::string tc_dir = get_tc_folder(i);
@@ -189,7 +190,7 @@ int main(int argc, char** argv){
         }
         std::ofstream param_file(tc_dir + "/params.txt");
 
-        for(int tc = 0; tc < t; tc++){
+        // for(int tc = 0; tc < t; tc++){
             ull N = find_prime(i), g = find_generator(N, i);
             assert(is_generator(g, N));
             ull k = (N-1)/n, w = modpow(g, k, N);
@@ -200,26 +201,40 @@ int main(int argc, char** argv){
             ull* ntt_output = (ull*) malloc(n * sizeof(ull));
             ull* intt_output = (ull*) malloc(n * sizeof(ull));
 
-            for(int i = 0; i < n; i++){
-                input[i] = rand() % N;
+            for(int j = 0; j < n; j++){
+                input[j] = rand() % N;
             }
+
             memcpy(ntt_output, input, n * sizeof(ull));
+
+            // std::cout << N << " " << w << "\n";
 
             auto start = std::chrono::system_clock::now();
             transform(ntt_output, n, w, N);
             auto end = std::chrono::system_clock::now();
             std::cout << i << " = " << std::chrono::duration_cast<std::chrono::microseconds>(end - start).count() << "us\n"; 
+
+            // for(int i =0; i < n;i++){
+            //     std::cout << input[i] << ", ";
+            // }
+            // std::cout <<"\n";
             
             memcpy(intt_output, ntt_output, n * sizeof(ull));
             transform(intt_output, n, w_inv, N);
-            for(int i = 0; i < n; i++){
-                intt_output[i] = (intt_output[i] * n_inv) % N;
+            for(int j = 0; j < n; j++){
+                intt_output[j] = (intt_output[j] * n_inv) % N;
             }
+
+            // for(int j =0; j < n; j++){
+            //     if(intt_output[j] != input[j])
+            //         std::cout << j << " " << input[i] << " " << ntt_output[i] << ", ";
+            // }
+            // std::cout <<"\n";
 
             std::vector<ull> diffs;
             for(int i = 0; i < n; i++) diffs.push_back(input[i] - intt_output[i]);
             if(std::all_of(diffs.begin(), diffs.end(), [](ull i){return i == 0;})){
-                std::cout << i << " " << tc << ": Success! writing testcase...\n";
+                std::cout << i << " " << 1 << ": Success! writing testcase...\n";
                 param_file << std::to_string(N) << ","
                         << std::to_string(w) << ","
                         << std::to_string(w_inv) << ","
@@ -236,10 +251,13 @@ int main(int argc, char** argv){
                     in_file << input[i] << ",";
                     out_file << ntt_output[i] << ",";
                 }
-                in_file << input[n-1];
-                out_file << ntt_output[n-1];
+                in_file << input[n-1]; out_file << ntt_output[n-1];
+                in_file.close(); out_file.close();
+            } else {
+                std::cerr << "Failed!\n";
             }
-        }
 
+            free(input); free(intt_output); free(ntt_output);
+        // } 
     }
 }

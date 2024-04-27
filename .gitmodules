@@ -1,3 +1,0 @@
-[submodule "benchmarks/optimized-number-theoretic-transform-implementations"]
-	path = benchmarks/optimized-number-theoretic-transform-implementations
-	url = https://github.com/IBM/optimized-number-theoretic-transform-implementations
