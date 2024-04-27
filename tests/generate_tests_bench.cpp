@@ -10,9 +10,8 @@
 #include <random>
 #include <algorithm>
 
-
-#include "benchmarks/optimized-number-theoretic-transform-implementations/include/ntt_radix4.h"
-#include "benchmarks/optimized-number-theoretic-transform-implementations/tests/test_cases.h" 
+#include "../benchmarks/optimized-number-theoretic-transform-implementations/include/ntt_radix4.h"
+#include "../benchmarks/optimized-number-theoretic-transform-implementations/tests/test_cases.h" 
 
 typedef uint64_t ull;
 
