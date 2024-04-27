@@ -7,6 +7,10 @@
 # Unignore all dirs
 !*/
 
+!Makefile
+
 testcases/
 .vscode/
 a.out
+bin/
+build/
