@@ -15,7 +15,7 @@ void NTT(vector<int> &x, int q, vector<int> &g)
             {
                 int U = x[j], V = (x[j + t] * S) % q;
                 x[j] = (U + V) % q;
-                x[j + t] = (U - V + q) % q; // + q for negative values
+                x[j + t] = ((U - V + q) % q + q) % q; // + q for negative values
             }
             k = k + 2 * t;
         }
@@ -36,14 +36,11 @@ void INTT(vector<int> &x, int q, vector<int> &inv_g, int inv_n = -1)
         }
     }
     int t = 1, m = n / 2;
-    while(m > 0)
-    {
+    while(m > 0){
         int k = 0;
-        for(int i = 0; i < m; i++)
-        {
+        for(int i = 0; i < m; i++){
             int S = inv_g[m + i];
-            for(int j = k; j < k + t; j++)
-            {
+            for(int j = k; j < k + t; j++){
                 int U = x[j], V = x[j + t];
                 x[j] = (U + V) % q;
                 int W = (U - V + q) % q; // + q for negative values
@@ -56,13 +53,14 @@ void INTT(vector<int> &x, int q, vector<int> &inv_g, int inv_n = -1)
     }
     for(int i = 0; i < n; i++){
         x[i] *= inv_n;
+        x[i] %= q;
     }
 }
 
 int main()
 {
     // Write C++ code here
-    vector<int> x{6,0,9,7,2, 3, 1, 3};
+    vector<int> x{6, 0, 9, 7, 2, 3, 1, 3};
     int n = x.size();
     int p = 17, g_2n = 3; // gg = g generator
     vector<int> g{1};
@@ -77,7 +75,7 @@ int main()
     }
     cout << endl;
 
-    int nforward, nreversed, count, temp, bits=4;
+    int nforward, nreversed, count, temp, bits = 4;
     // ref: https://www.katjaas.nl/bitreversal/bitreversal.html
     for (int i = 1; i < g.size() - 1; i++) // reorganise array x[n] in bit-reversed order
     {
@@ -90,8 +88,8 @@ int main()
             nreversed |= nforward & 1; // give LSB of nforward to nreversed
             count--;
         }
-        nreversed <<= count; // compensation for missed iterations
-        nreversed &= g.size() - 1;  // clear all bits more significant than N-1
+        nreversed <<= count;       // compensation for missed iterations
+        nreversed &= g.size() - 1; // clear all bits more significant than N-1
 
         if (i < nreversed) // swap condition
         {
