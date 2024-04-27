@@ -7,6 +7,8 @@
 #include <filesystem>
 #include <fstream>
 #include <stdlib.h>
+#include <chrono>
+#include <cstring>
 
 typedef unsigned long long ull;
 
@@ -162,13 +164,12 @@ void transform(ull* input, ull n, ull root, ull mod){
     }
 }
 
-
 std::string get_tc_folder(ull log2n){
-    std::string folder;
-    if(log2n <=6) folder = "tiny";
-    else if(log2n <= 12) folder = "small";
-    else if(log2n <= 14) folder = "medium";
-    else if(log2n <= 17) folder = "large";
+    std::string folder; 
+    if(log2n <=7) folder = "tiny"; // what happens here?
+    else if(log2n <= 14) folder = "small"; // L1d cache: 128 KiB = 2^14 64-bit integers
+    else if(log2n <= 17) folder = "medium"; // L2 cache = 1 MiB = 2^17 64-bit integers
+    else if(log2n <= 20) folder = "large"; // L3 cache = 8 MiB = 2^20 64-bit integers
     else folder = "huge"; 
     return "testcases/" + folder + "/" + std::to_string(log2n);
 }
@@ -201,15 +202,15 @@ int main(int argc, char** argv){
 
             for(int i = 0; i < n; i++){
                 input[i] = rand() % N;
-                ntt_output[i] = input[i];
             }
+            memcpy(ntt_output, input, n * sizeof(ull));
 
+            auto start = std::chrono::system_clock::now();
             transform(ntt_output, n, w, N);
+            auto end = std::chrono::system_clock::now();
+            std::cout << i << " = " << std::chrono::duration_cast<std::chrono::microseconds>(end - start).count() << "us\n"; 
             
-            for(int i = 0; i < n; i++){
-                intt_output[i] = ntt_output[i];
-            }
-
+            memcpy(intt_output, ntt_output, n * sizeof(ull));
             transform(intt_output, n, w_inv, N);
             for(int i = 0; i < n; i++){
                 intt_output[i] = (intt_output[i] * n_inv) % N;
