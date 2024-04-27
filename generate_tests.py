@@ -92,42 +92,42 @@ def run_tests():
 # with respect to the given primitive nth root of unity under the given modulus.
 # The length of the vector must be a power of 2.
 def transform(vector: List[int], root: int, mod: int) -> None:
-	n: int = len(vector)
-	levels: int = n.bit_length() - 1
-	if 1 << levels != n:
-		raise ValueError("Length is not a power of 2")
+    n: int = len(vector)
+    levels: int = n.bit_length() - 1
+    if 1 << levels != n:
+        raise ValueError("Length is not a power of 2")
 	
-	def reverse(x: int, bits: int) -> int:
-		y: int = 0
-		for i in range(bits):
-			y = (y << 1) | (x & 1)
-			x >>= 1
-		return y
-	for i in range(n):
-		j: int = reverse(i, levels)
-		if j > i:
-			vector[i], vector[j] = vector[j], vector[i]
-	
-	powtable: List[int] = []
-	temp: int = 1
-	for i in range(n // 2):
-		powtable.append(temp)
-		temp = temp * root % mod
-	
-	size: int = 2
-	while size <= n:
-		halfsize: int = size // 2
-		tablestep: int = n // size
-		for i in range(0, n, size):
-			k: int = 0
-			for j in range(i, i + halfsize):
-				l: int = j + halfsize
-				left: int = vector[j]
-				right: int = vector[l] * powtable[k]
-				vector[j] = (left + right) % mod
-				vector[l] = (left - right) % mod
-				k += tablestep
-		size *= 2
+    def reverse(x: int, bits: int) -> int:
+        y: int = 0
+        for i in range(bits):
+            y = (y << 1) | (x & 1)
+            x >>= 1
+        return y
+    for i in range(n):
+        j: int = reverse(i, levels)
+        if j > i:
+            vector[i], vector[j] = vector[j], vector[i]
+
+    powtable: List[int] = []
+    temp: int = 1
+    for i in range(n // 2):
+        powtable.append(temp)
+        temp = temp * root % mod
+          	
+    size: int = 2
+    while size <= n:
+        halfsize: int = size // 2
+        tablestep: int = n // size
+        for i in range(0, n, size):
+            k: int = 0
+            for j in range(i, i + halfsize):
+                l: int = j + halfsize
+                left: int = vector[j]
+                right: int = vector[l] * powtable[k]
+                vector[j] = (left + right) % mod
+                vector[l] = (left - right) % mod
+                k += tablestep
+        size *= 2
 
 
 # From https://www.nayuki.io/res/number-theoretic-transform-integer-dft/numbertheoretictransform.py
@@ -179,5 +179,5 @@ def generate_cases(i, num_tc):
 if __name__ == "__main__":
     run_tests()
     print("Validations passed.. Generating testcases.")
-    for i in tqdm(range(2, 32)):
+    for i in tqdm(range(2, 20)):
         generate_cases(i, 5)
