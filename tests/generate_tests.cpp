@@ -72,11 +72,12 @@ std::vector<ull> unique_prime_factors(ull N){
 ull find_prime(const ull l){
     ull n = 1 << l;
     std::vector<ull> k_candidates;
-    for(ull i = 1; i < 1 << (l / 2 + 1); i++) k_candidates.push_back(i);
+    for(ull i = 1; i < std::min(400, 1 << (l/2 + 1)); i++) k_candidates.push_back(i);
     std::random_shuffle(k_candidates.begin(), k_candidates.end());
     for(auto k : k_candidates){
         if(is_prime(k * n + 1)) return (k*n + 1);
     }
+    std::cerr << "No prime found!\n";
     return 0;
 }
 
@@ -190,12 +191,13 @@ int main(int argc, char** argv){
         }
         std::ofstream param_file(tc_dir + "/params.txt");
 
-        // for(int tc = 0; tc < t; tc++){
+        for(int tc = 0; tc < t; tc++){
             ull N = find_prime(i), g = find_generator(N, i);
             assert(is_generator(g, N));
             ull k = (N-1)/n, w = modpow(g, k, N);
             ull w_inv = mul_inv(w, N), n_inv = mul_inv(n, N);
-            assert(is_prim_root(w, n, N));
+	    std::cout << N << " " << k << " " << g << " " << w << "\n";  
+	    assert(is_prim_root(w, n, N));
 
             ull* input = (ull*) malloc(n * sizeof(ull));
             ull* ntt_output = (ull*) malloc(n * sizeof(ull));
@@ -234,7 +236,7 @@ int main(int argc, char** argv){
             std::vector<ull> diffs;
             for(int i = 0; i < n; i++) diffs.push_back(input[i] - intt_output[i]);
             if(std::all_of(diffs.begin(), diffs.end(), [](ull i){return i == 0;})){
-                std::cout << i << " " << 1 << ": Success! writing testcase...\n";
+                std::cout << i << " " << tc << ": Success! writing testcase...\n";
                 param_file << std::to_string(N) << ","
                         << std::to_string(w) << ","
                         << std::to_string(w_inv) << ","
@@ -258,6 +260,6 @@ int main(int argc, char** argv){
             }
 
             free(input); free(intt_output); free(ntt_output);
-        // } 
+        } 
     }
 }
