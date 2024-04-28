@@ -25,7 +25,7 @@ public:
     }
 
     std::string get_name(){
-        return "basic-ntt";
+        return "basic-ntt_" + to_string(n);
     }
 
     ull get_ops(){
