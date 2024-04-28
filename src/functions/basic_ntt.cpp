@@ -6,7 +6,7 @@
 
 using namespace std;
 
-class NaiveNTT : public EvaluableFunction
+class BasicNTT : public EvaluableFunction
 {
 public:
     const ll q;
@@ -14,7 +14,7 @@ public:
     const int logn;
     const vector<ll> g;
     vector<ll> x;
-    NaiveNTT(int n, ll q, ll g_2n):
+    BasicNTT(int n, ll q, ll g_2n):
         q(q),
         n(n),
         logn(ceil(log2(n))),
@@ -25,7 +25,7 @@ public:
     }
 
     std::string get_name(){
-        return "Naive NTT";
+        return "basic-ntt";
     }
 
     ull get_ops(){

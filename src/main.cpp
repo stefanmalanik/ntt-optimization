@@ -1,14 +1,18 @@
 #include "benchmarking/benchmark.h"
-#include "functions/naive_ntt.cpp"
+#include "functions/basic_ntt.cpp"
 
 #include <iostream>
+#include <random>
+#include <chrono>
+
 
 using namespace std;
 
 int main(int argc, char** argv){
+    srand(time(NULL));
     Benchmark B;
 
-    NaiveNTT ntt(8, 17, 3);
+    BasicNTT ntt(8, 17, 3);
 
     for (int i = 0; i < 8; i++)
     {
@@ -25,7 +29,7 @@ int main(int argc, char** argv){
     }
     cout << endl << n_runs << endl;
 
-    cout << B.get_perf(ntt, n_runs) << endl;
+    cout << B.get_perf(ntt, 1) << endl;
 
 
     return 0;
