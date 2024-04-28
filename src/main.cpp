@@ -23,7 +23,7 @@ int main(int argc, char** argv){
     {
         cout << ntt.x[i] << " ";
     }
-    cout << endl;
+    cout << endl << n_runs << endl;
 
     cout << B.get_perf(ntt, n_runs) << endl;
 
