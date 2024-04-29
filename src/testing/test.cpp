@@ -71,7 +71,7 @@ string store_lls_with_separator(vector<ll> in, char sep)
     string res = to_string(in[0]);
     for (int i = 1; i < ln; i++)
     {
-        res = res + "_" + to_string(in[i]);
+        res = res + sep + to_string(in[i]);
     }
 
     return res;
@@ -131,15 +131,19 @@ bool test_function()
             string params_path = actual_size_dir_path.string() + "/params.txt";
             std::ifstream params_file = std::ifstream(params_path);
             string params_s;
-            while(!params_file.eof())
+
+            int tc = 0;
+            while(true)
             {
                 params_file >> params_s;
+
+                if(params_file.eof()) break;
                 
-                string in_path = actual_size_dir_path.string() + "/" + store_lls_with_separator(get_lls_on_separator(params_s.c_str(), ','), '_') + ".in";
-                string out_path = actual_size_dir_path.string() +"/" + store_lls_with_separator(get_lls_on_separator(params_s.c_str(), ','), '_') + ".out";
+                string in_path = actual_size_dir_path.string() + "/" + to_string(tc) + "_" + store_lls_with_separator(get_lls_on_separator(params_s.c_str(), ','), '_') + ".in";
+                string out_path = actual_size_dir_path.string() +"/" + to_string(tc) + "_" + store_lls_with_separator(get_lls_on_separator(params_s.c_str(), ','), '_') + ".out";
                 std::ifstream in_file = std::ifstream(in_path);
                 std::ifstream out_file = std::ifstream(out_path);
-                
+
                 string in_s, out_s;
                 in_file >> in_s; out_file >> out_s;
                 vector<ll> inputs = get_lls_on_separator(in_s.c_str(), ',');
@@ -147,6 +151,8 @@ bool test_function()
                 vector<ll> params = get_lls_on_separator(params_s.c_str(), ',');
 
                 tested_successfully = tested_successfully && run_test<T>(inputs, outputs, params[0], params[1], log2n);
+
+                tc++;
             }
         }
     }

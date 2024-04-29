@@ -91,42 +91,42 @@ def run_tests():
 # Computes the forward number-theoretic transform of the given vector in place,
 # with respect to the given primitive nth root of unity under the given modulus.
 # The length of the vector must be a power of 2.
-def transform(vector: List[int], root: int, mod: int) -> None:
-    n: int = len(vector)
-    levels: int = n.bit_length() - 1
-    if 1 << levels != n:
-        raise ValueError("Length is not a power of 2")
+# def transform(vector: List[int], root: int, mod: int) -> None:
+#     n: int = len(vector)
+#     levels: int = n.bit_length() - 1
+#     if 1 << levels != n:
+#         raise ValueError("Length is not a power of 2")
 
-    def reverse(x: int, bits: int) -> int:
-        y: int = 0
-        for i in range(bits):
-            y = (y << 1) | (x & 1)
-            x >>= 1
-        return y
-    for i in range(n):
-        j: int = reverse(i, levels)
-        if j > i:
-            vector[i], vector[j] = vector[j], vector[i]
+#     def reverse(x: int, bits: int) -> int:
+#         y: int = 0
+#         for i in range(bits):
+#             y = (y << 1) | (x & 1)
+#             x >>= 1
+#         return y
+#     for i in range(n):
+#         j: int = reverse(i, levels)
+#         if j > i:
+#             vector[i], vector[j] = vector[j], vector[i]
 
-    powtable: List[int] = []
-    temp: int = 1
-    for i in range(n // 2):
-        powtable.append(temp)
-        temp = temp * root % mod
-    size: int = 2
-    while size <= n:
-        halfsize: int = size // 2
-        tablestep: int = n // size
-        for i in range(0, n, size):
-            k: int = 0
-            for j in range(i, i + halfsize):
-                l: int = j + halfsize
-                left: int = vector[j]
-                right: int = vector[l] * powtable[k]
-                vector[j] = (left + right) % mod
-                vector[l] = (left - right) % mod
-                k += tablestep
-        size *= 2
+#     powtable: List[int] = []
+#     temp: int = 1
+#     for i in range(n // 2):
+#         powtable.append(temp)
+#         temp = temp * root % mod
+#     size: int = 2
+#     while size <= n:
+#         halfsize: int = size // 2
+#         tablestep: int = n // size
+#         for i in range(0, n, size):
+#             k: int = 0
+#             for j in range(i, i + halfsize):
+#                 l: int = j + halfsize
+#                 left: int = vector[j]
+#                 right: int = vector[l] * powtable[k]
+#                 vector[j] = (left + right) % mod
+#                 vector[l] = (left - right) % mod
+#                 k += tablestep
+#         size *= 2
 
 # n^2 naive transform, works fast for n <= 10
 def naive_transform(vector: List[int], root: int, mod: int):
@@ -143,7 +143,7 @@ def naive_transform(vector: List[int], root: int, mod: int):
 # Returns the inverse number-theoretic transform of the given vector with
 # respect to the given primitive nth root of unity under the given modulus.
 def inverse_transform(invec: List[int], root: int, mod: int) -> List[int]:
-	transform(invec, pow(root, -1, mod), mod)
+	naive_transform(invec, pow(root, -1, mod), mod)
 	scaler: int = pow(len(invec), -1, mod)
 	return [(val * scaler % mod) for val in invec]
 
@@ -166,15 +166,13 @@ def generate_cases(i, num_tc):
         input = [random.randint(0, N-1) for _ in range(n)]
         assert all(0 <= x < N for x in input)
         working_input = deepcopy(input)
-        transform(working_input, w, N)
+        naive_transform(working_input, w, N)
         output = deepcopy(working_input) # working_input has NTT
         inv_input = inverse_transform(working_input, w, N)
-        w_inv = pow(w, -1, N)
-        n_inv = pow(n, -1, N)
         with open(save_dir + "/params.txt", "a+") as f:
-            f.write(",".join([str(N), str(w), str(w_inv), str(n_inv)]))
+            f.write(",".join([str(N), str(w)]))
             f.write("\n")
-        tc_name = save_dir + "/" + "_".join([str(N), str(w), str(w_inv), str(n_inv)])
+        tc_name = save_dir + "/" + str(tc) + "_" + "_".join([str(N), str(w)])
         if inv_input == input:
             with open(tc_name + ".in", "w+") as f:
                 f.write(",".join([str(x) for x in input]))
@@ -182,11 +180,16 @@ def generate_cases(i, num_tc):
                 f.write(",".join([str(x) for x in output]))
             tc += 1
         else:
+             print("Failure!")
              print(input, output, working_input, inv_input)
+             return False
+    return True
 
 
 if __name__ == "__main__":
     run_tests()
     print("Validations passed.. Generating testcases.")
-    for i in tqdm(range(2, 20)):
-        generate_cases(i, 5)
+    for i in tqdm(range(2, 15)):
+        succ = generate_cases(i, 5)
+        if(not succ): 
+            break

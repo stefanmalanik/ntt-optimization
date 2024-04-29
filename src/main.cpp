@@ -51,7 +51,7 @@ int main(int argc, char** argv){
     if(test)
     {
         cout << "Testing starting...\n";
-        bool success = testing::test_function<BasicNTT_Modif>();
+        bool success = testing::test_function<RecursiveNTT>();
         if (!success)
         {
             cout << "Aborting\n";
@@ -64,8 +64,8 @@ int main(int argc, char** argv){
         Benchmark B;
         for (int i = 3; i < 25; i++)
         {
-            BasicNTT ntt(i, 17, 3);
-            B.perform_test_and_write(results_folder + "/basic-ntt", ntt, 5);
+            RecursiveNTT ntt(i, 17, 3);
+            B.perform_test_and_write(results_folder + "/recursive-ntt", ntt, 5);
             cout << "Finished n = " << (1 << i) << endl;
         }
     }
