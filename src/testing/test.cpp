@@ -1,3 +1,4 @@
+#include "test.h"
 #include <set>
 #include <random>
 #include <algorithm>
@@ -9,10 +10,12 @@
 #include <stdlib.h>
 #include <chrono>
 #include <cstring>
-#include "../globals.h"
-#include "../evaluable_function/evaluable_function.h"
 #include <sys/stat.h>
 
+#include "globals.h"
+#include "evaluable_function/evaluable_function.h"
+
+namespace testing{
 
 
 using namespace std;
@@ -69,19 +72,21 @@ bool equal(vector<ll> &x, vector<ll> &y)
 }
 
 
-
-void run_test(EvaluableFunction &f, vector<ll> &inputs, vector<ll> &outputs, ll q, ll w, int log2n)
-{
-    f.set_params(inputs, log2n, q, w);
+template <class T>
+void run_test(vector<ll> &inputs, vector<ll> &outputs, ll q, ll w, int log2n)
+{   
+    T f(log2n, q, w);
+    f.set_input(inputs);
     f.run();
-    vector<ll> f_outputs = f.output();
+    vector<ll> f_outputs = f.get_output();
 
-    if(equal(f_outputs, outputs)) cout << "OK\n";
+    if(equal(f.x, outputs)) cout << "OK\n";
     else cout << "X\n";
 }
 
 // load tests, evaluate function on tests and given parameters, compare output
-void test_function(EvaluableFunction &f)
+template <class T>
+void test_function()
 {
  
     if(!std::filesystem::exists("tests/testcases")){
@@ -125,8 +130,16 @@ void test_function(EvaluableFunction &f)
                     vector<ll> outputs = get_lls_on_separator((char*)out_s.c_str(), ',');
                     vector<ll> params = get_lls_on_separator((char*)params_s.c_str(), ',');
 
-                    run_test(f, inputs, outputs, params[0], params[1], log2n);
+                    run_test<T>(inputs, outputs, params[0], params[1], log2n);
                 }
             }
     }
 }
+
+// Instantiate template for all functions that are tested
+
+template void test_function<BasicNTT>();
+template void test_function<BasicNTT_Modif>();
+
+};
+

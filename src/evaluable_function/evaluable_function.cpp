@@ -1,4 +1,5 @@
 #include "evaluable_function.h"
+#include "fft_helper/helper.h"
 
 void EvaluableFunction::reinitialize(){}
 
@@ -6,5 +7,27 @@ ull EvaluableFunction::get_ops(){
     return 0;
 }
 
-void EvaluableFunction::set_params(std::vector<ll> x_p, int log2n_p, ll q_p, ll w_p){}
-std::vector<ll> EvaluableFunction::output(){return std::vector<ll>();}
+BaseNTT::BaseNTT(int log2n, ll q, ll w):
+    n(1 << log2n),
+    log2n(log2n),
+    q(q),
+    w(w),
+    g(roots_array(w, q, log2n)),
+    x(n)
+{
+    reinitialize();
+}
+
+void BaseNTT::set_input(std::vector<ll> x_p){
+    x = x_p;
+}
+
+std::vector<ll> BaseNTT::get_output(){
+    return x;
+}
+
+void BaseNTT::reinitialize(){
+    for(int i = 0; i < n; i++){
+        x[i] = rand() % q;
+    }
+}

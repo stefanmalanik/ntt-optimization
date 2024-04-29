@@ -1,6 +1,6 @@
+#include "functions/basic_ntt.h"
 #include "benchmarking/benchmark.h"
 #include "testing/test.h"
-#include "functions/basic_ntt.cpp"
 
 #include <iostream>
 #include <random>
@@ -18,8 +18,7 @@ int main(int argc, char** argv){
     Benchmark B;
 
     // BasicNTT ntt(8, 17, 3);
-    BasicNTT_Modif modif_ntt = BasicNTT_Modif();
-    test_function(modif_ntt);
+    testing::test_function<BasicNTT_Modif>();
 
     // B.perform_test_and_write("results/basic-ntt", ntt, 10);
     for(int i = 3; i < 25; i++){

@@ -10,6 +10,21 @@ public:
     virtual void reinitialize();
     virtual ull get_ops();
     virtual void run() = 0;
-    virtual void set_params(std::vector<ll> x_p, int log2n_p, ll q_p, ll w_p);
-    virtual std::vector<ll> output();
+};
+
+class BaseNTT : public EvaluableFunction
+{
+public:
+    const int n;
+    const int log2n;
+    const ll q;
+    const ll w;
+    std::vector<ll> g;
+    std::vector<ll> x;
+
+    BaseNTT(int log2n, ll q, ll w);
+
+    void set_input(std::vector<ll> x_p);
+    std::vector<ll> get_output();
+    void reinitialize();
 };
