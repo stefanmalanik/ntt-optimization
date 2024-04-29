@@ -71,7 +71,7 @@ string store_lls_with_separator(vector<ll> in, char sep)
     string res = to_string(in[0]);
     for (int i = 1; i < ln; i++)
     {
-        res = res + "_" + to_string(in[i]);
+        res = res + sep + to_string(in[i]);
     }
 
     return res;

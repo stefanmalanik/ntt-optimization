@@ -107,9 +107,9 @@ void BasicNTT_Modif::run(){
             {
                 int k = i + j + (t / 2);
                 ll U = x[i + j];
-                ll V = x[k] * g[S];
+                ll V = (x[k] * g[S]) % q;
                 x[i + j] = (U + V) % q;
-                x[k] = ((U - V) % q + q)%q;
+                x[k] = (U - V + q)%q;
                 S = S + n / t;
             }
         }
