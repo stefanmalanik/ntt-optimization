@@ -15,7 +15,7 @@ class Plotting:
         plt.rcParams['mathtext.fontset'] = 'cm'
 
         plt.figure(figsize=(10, 6))
-        plt.title('Roofline Plot', fontsize=14)
+        plt.title('Performance Plot', fontsize=14)
         plt.xlabel('Size of input $n$ [int64 elements]')
         # plt.ylabel('Performance (ops/cycle)', rotation=0, ha='right', va='center', labelpad=20)
         plt.text(0, 1, 'Performance $\\pi$ [op/cycle]', rotation=0, va='bottom', ha='left', transform=plt.gca().transAxes)
