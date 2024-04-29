@@ -9,8 +9,12 @@
 
 !Makefile
 
-testcases/
+__pycache__/
 .vscode/
+
+testcases/
 a.out
 bin/
 build/
+plot.pdf
+
