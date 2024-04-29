@@ -6,6 +6,6 @@
 namespace testing{
 
 template <class T>
-void test_function();
+bool test_function();
 
 }

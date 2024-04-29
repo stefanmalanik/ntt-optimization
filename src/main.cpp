@@ -18,7 +18,14 @@ int main(int argc, char** argv){
     Benchmark B;
 
     // BasicNTT ntt(8, 17, 3);
-    testing::test_function<BasicNTT_Modif>();
+    cout << "Testing starting...\n";
+    bool success = testing::test_function<BasicNTT_Modif>();
+    if(!success) 
+    {
+        cout << "Aborting\n";
+        return -1;
+    }
+    else cout << "Benchmarking starting...\n";
 
     // B.perform_test_and_write("results/basic-ntt", ntt, 10);
     for(int i = 3; i < 25; i++){

@@ -71,29 +71,37 @@ bool equal(vector<ll> &x, vector<ll> &y)
     return true;
 }
 
-
+// return true if test passes
 template <class T>
-void run_test(vector<ll> &inputs, vector<ll> &outputs, ll q, ll w, int log2n)
+bool run_test(vector<ll> &inputs, vector<ll> &outputs, ll q, ll w, int log2n)
 {   
     T f(log2n, q, w);
     f.set_input(inputs);
     f.run();
     vector<ll> f_outputs = f.get_output();
-
-    if(equal(f.x, outputs)) cout << "OK\n";
-    else cout << "X\n";
+    
+    if(equal(f.x, outputs)) 
+    {
+        cout << "OK\n";
+        return true;
+    }
+    else {
+        cout << "X\n";
+        return false;
+    }
 }
 
 // load tests, evaluate function on tests and given parameters, compare output
 template <class T>
-void test_function()
+bool test_function()
 {
  
     if(!std::filesystem::exists("tests/testcases")){
         cout << "TESTCASES NOT GENERATED\n";
-        return;
+        return false;
     }
     
+    bool tested_successfully = true;
     for (const auto& t_size : std::filesystem::directory_iterator("tests/testcases")) {
         auto t_size_path = t_size.path();
         if (t_size.is_directory())
@@ -130,16 +138,19 @@ void test_function()
                     vector<ll> outputs = get_lls_on_separator((char*)out_s.c_str(), ',');
                     vector<ll> params = get_lls_on_separator((char*)params_s.c_str(), ',');
 
-                    run_test<T>(inputs, outputs, params[0], params[1], log2n);
+                    tested_successfully = tested_successfully && run_test<T>(inputs, outputs, params[0], params[1], log2n);
                 }
             }
     }
+    if(tested_successfully) cout << "\nALL TESTS PASSED\n";
+    else cout << "\nTESTING FAILED\n";
+    return tested_successfully;
 }
 
 // Instantiate template for all functions that are tested
 
-template void test_function<BasicNTT>();
-template void test_function<BasicNTT_Modif>();
+template bool test_function<BasicNTT>();
+template bool test_function<BasicNTT_Modif>();
 
 };
 
