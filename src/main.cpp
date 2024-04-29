@@ -51,7 +51,7 @@ int main(int argc, char** argv){
     if(test)
     {
         cout << "Testing starting...\n";
-        bool success = testing::test_function<BasicNTT_Modif>();
+        bool success = testing::test_function<RecursiveNTT>();
         if (!success)
         {
             cout << "Aborting\n";
