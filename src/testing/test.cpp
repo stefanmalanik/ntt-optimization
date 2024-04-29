@@ -13,13 +13,16 @@
 #include "../evaluable_function/evaluable_function.h"
 #include <sys/stat.h>
 
+
+
 using namespace std;
 
+const char* testcases_path = "testcases";
 
-char* get_name(char* path)
+char* get_name(const char* path)
 {
     char* a = new char[strlen(path)];
-    char* start;
+    const char* start;
     for (int i = strlen(path)-1; i >= 0; i--)
     {
         if(path[i] == '/')
@@ -80,36 +83,37 @@ void run_test(EvaluableFunction &f, vector<ll> &inputs, vector<ll> &outputs, ll 
 // load tests, evaluate function on tests and given parameters, compare output
 void test_function(EvaluableFunction &f)
 {
-
-    if(!std::filesystem::exists("testcases")){
+ 
+    if(!std::filesystem::exists("tests/testcases")){
         cout << "TESTCASES NOT GENERATED\n";
         return;
     }
     
-    for (const auto& t_size : std::filesystem::directory_iterator("testcases")) {
-        const char* t_size_path = t_size.path().string().c_str();
+    for (const auto& t_size : std::filesystem::directory_iterator("tests/testcases")) {
+        auto t_size_path = t_size.path();
         if (t_size.is_directory())
             for (const auto& t_exp_size : std::filesystem::directory_iterator(t_size_path)) {
                 if (t_exp_size.is_directory())
                 {
-                    const char* t_exp_size_path = t_exp_size.path().string().c_str();
+                    auto t_exp_size_path = t_exp_size.path();
 
-                    int log2n = stoi(get_name((char*)t_exp_size_path));
+                    int log2n = stoi(get_name(t_exp_size_path.string().c_str()));
                     cout << "Testing for log2(n)=" << log2n << ":\n";
 
                     std::ifstream in_file, out_file, params_file;
                     for (const auto& test_file : std::filesystem::directory_iterator(t_exp_size_path)) {
-                        const char* test_file_path = test_file.path().string().c_str();
+                        auto test_file_path = test_file.path();
+                        auto str_path = test_file_path.string();
 
-                        if(strcmp(test_file_path + strlen(test_file_path)-3, ".in") == 0) 
+                        if(strcmp(str_path.c_str() + strlen(str_path.c_str())-3, ".in") == 0) 
                         {
                             in_file = std::ifstream(test_file_path);
                         }
-                        if (strcmp(test_file_path + strlen(test_file_path)-3, "out") == 0) 
+                        if (strcmp(str_path.c_str() + strlen(str_path.c_str())-3, "out") == 0) 
                         {
                             out_file = std::ifstream(test_file_path);
                         }
-                        if (strcmp(test_file_path + strlen(test_file_path)-3, "txt") == 0) 
+                        if (strcmp(str_path.c_str() + strlen(str_path.c_str())-3, "txt") == 0) 
                         {
                             params_file = std::ifstream(test_file_path);
                         }
