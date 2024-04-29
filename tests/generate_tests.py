@@ -8,7 +8,7 @@ from copy import deepcopy
 
 def is_prime(N):
     assert N < 2 ** 32
-    if N in [2, 3, 5, 7, 11, 13, 17, 19]: 
+    if N in [2, 3, 5, 7, 11, 13, 17, 19]:
         return True
     div_candidates = list(range(2, int(math.sqrt(N))+1))
     random.shuffle(div_candidates)
@@ -30,7 +30,7 @@ def find_prime(log2_n):
     for k in k_candidates:
         if is_prime(k * n + 1):
             return k * n + 1
-        
+
 # Now that we have N, we must find a generator g.
 # For this, we first find the primitive (N-1)th root of unity.
 # This is also guaranteed to be a generator, so just return the first random value.
@@ -63,7 +63,7 @@ def unique_prime_factors(N):
     end = math.sqrt(N)
     while i <= end:
         if N % i == 0:
-            N //= i 
+            N //= i
             factors.append(i)
             while N % i == 0:
                 N //= i
@@ -96,7 +96,7 @@ def transform(vector: List[int], root: int, mod: int) -> None:
     levels: int = n.bit_length() - 1
     if 1 << levels != n:
         raise ValueError("Length is not a power of 2")
-	
+
     def reverse(x: int, bits: int) -> int:
         y: int = 0
         for i in range(bits):
@@ -113,7 +113,6 @@ def transform(vector: List[int], root: int, mod: int) -> None:
     for i in range(n // 2):
         powtable.append(temp)
         temp = temp * root % mod
-          	
     size: int = 2
     while size <= n:
         halfsize: int = size // 2
@@ -129,6 +128,16 @@ def transform(vector: List[int], root: int, mod: int) -> None:
                 k += tablestep
         size *= 2
 
+# n^2 naive transform, works fast for n <= 10
+def naive_transform(vector: List[int], root: int, mod: int):
+    n = len(vector)
+    output = [0 for _ in range(n)]
+    for i in range(n):
+        for j in range(n):
+            output[i] += pow(root, i * j, mod) * vector[j]
+            output[i] %= mod
+    for i in range(n):
+        vector[i] = output[i]
 
 # From https://www.nayuki.io/res/number-theoretic-transform-integer-dft/numbertheoretictransform.py
 # Returns the inverse number-theoretic transform of the given vector with
@@ -165,7 +174,7 @@ def generate_cases(i, num_tc):
         with open(save_dir + "/params.txt", "a+") as f:
             f.write(",".join([str(N), str(w), str(w_inv), str(n_inv)]))
             f.write("\n")
-        tc_name = save_dir + "/" + "_".join([str(N), str(w), str(w_inv), str(n_inv)]) 
+        tc_name = save_dir + "/" + "_".join([str(N), str(w), str(w_inv), str(n_inv)])
         if inv_input == input:
             with open(tc_name + ".in", "w+") as f:
                 f.write(",".join([str(x) for x in input]))
