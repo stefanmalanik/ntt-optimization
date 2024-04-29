@@ -57,7 +57,7 @@ vector<ll> get_lls_on_separator(const char *s_p, char sep)
             start = &(s[i])+1;
         }
     }
-
+    
     res.push_back(stoll(start));
 
     return res;
@@ -93,13 +93,13 @@ bool equal(vector<ll> &x, vector<ll> &y)
 // return true if test passes
 template <class T>
 bool run_test(vector<ll> &inputs, vector<ll> &outputs, ll q, ll w, int log2n)
-{
+{   
     T f(log2n, q, w);
     f.set_input(inputs);
     f.run();
     vector<ll> f_outputs = f.get_output();
 
-    if(equal(f_outputs, outputs))
+    if(equal(f_outputs, outputs)) 
     {
         cout << "OK\n";
         return true;
@@ -118,25 +118,29 @@ bool test_function()
         cout << "TESTCASES NOT GENERATED\n";
         return false;
     }
-
+    
     bool tested_successfully = true;
     for (const auto& size_dir : std::filesystem::directory_iterator("tests/testcases")) {
         auto size_dir_path = size_dir.path();
         for (const auto& actual_size_dir : std::filesystem::directory_iterator(size_dir_path)) {
             auto actual_size_dir_path = actual_size_dir.path();
-
+                
             int log2n = stoi(get_name(actual_size_dir_path.string().c_str()));
             cout << "Testing for log2(n)=" << log2n << ":\n";
-
+            
             string params_path = actual_size_dir_path.string() + "/params.txt";
             std::ifstream params_file = std::ifstream(params_path);
             string params_s;
-            while(!params_file.eof())
+
+            int tc = 0;
+            while(true)
             {
                 params_file >> params_s;
 
-                string in_path = actual_size_dir_path.string() + "/" + store_lls_with_separator(get_lls_on_separator(params_s.c_str(), ','), '_') + ".in";
-                string out_path = actual_size_dir_path.string() +"/" + store_lls_with_separator(get_lls_on_separator(params_s.c_str(), ','), '_') + ".out";
+                if(params_file.eof()) break;
+                
+                string in_path = actual_size_dir_path.string() + "/" + to_string(tc) + "_" + store_lls_with_separator(get_lls_on_separator(params_s.c_str(), ','), '_') + ".in";
+                string out_path = actual_size_dir_path.string() +"/" + to_string(tc) + "_" + store_lls_with_separator(get_lls_on_separator(params_s.c_str(), ','), '_') + ".out";
                 std::ifstream in_file = std::ifstream(in_path);
                 std::ifstream out_file = std::ifstream(out_path);
 
@@ -147,6 +151,8 @@ bool test_function()
                 vector<ll> params = get_lls_on_separator(params_s.c_str(), ',');
 
                 tested_successfully = tested_successfully && run_test<T>(inputs, outputs, params[0], params[1], log2n);
+
+                tc++;
             }
         }
     }
@@ -159,6 +165,6 @@ bool test_function()
 
 template bool test_function<BasicNTT>();
 template bool test_function<BasicNTT_Modif>();
-template bool test_function<RecursiveNTT>();
+
 };
 
