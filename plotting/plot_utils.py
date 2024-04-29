@@ -30,7 +30,7 @@ class Plotting:
         ax.set_facecolor('lightgray')
         # plt.margins(0.05)
         plt.xlim(1, 2**25)
-        plt.ylim(0, 2)
+        plt.ylim(0, 4)
 
 
         ax.set_xscale('log')
@@ -39,7 +39,7 @@ class Plotting:
         ax.xaxis.set_major_locator(ticker.LogLocator(base=2.0, subs=[1])) 
         ax.xaxis.set_minor_locator(ticker.LogLocator(base=2.0, subs=np.arange(1,2, 1)))
 
-        ax.yaxis.set_major_locator(ticker.MultipleLocator(0.2)) 
+        ax.yaxis.set_major_locator(ticker.MultipleLocator(0.5)) 
 
         ax.xaxis.set_minor_formatter(ticker.NullFormatter())
         ax.yaxis.set_minor_formatter(ticker.NullFormatter())

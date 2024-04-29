@@ -57,14 +57,14 @@ def main():
             'linestyle': '-',
             'marker': 'o',
             'linewidth': 1.5,
-            'markersize':0
+            'markersize':5
         },
         1: {
             'color': colors[1],
             'linestyle': '--',
             'marker': '^',
             'linewidth': 1.5,
-            'markersize':0
+            'markersize':5
         },
         2: {
             'color': colors[2],
@@ -73,14 +73,6 @@ def main():
             'linewidth': 2,
             'markersize':0
         },
-    }
-
-    line_configs = {
-        "basic-ntt": {
-            "kargs": 0,
-            "label": "Basic NTT",
-            "using_annot": True
-        }
     }
 
     data = build_dict_structure(args.input_path)
@@ -93,13 +85,19 @@ def main():
 
     Plotting.set_plot()
 
-    for fname, d in data.items():
-        x = d['n_arr']
-        y = d['perf']
-        kargs = kargs_plot[line_configs[fname]["kargs"]]
-        line, = plt.plot(x, y, **kargs)
-        if(line_configs[fname]['using_annot']):
-            line_annotate(line_configs[fname]["label"], line, x[-2], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    d = data['basic-ntt']
+    x = d['n_arr']
+    y = d['perf']
+    kargs = kargs_plot[0]
+    line, = plt.plot(x, y, **kargs)
+    line_annotate("Basic NTT", line, x[-2], xytext=(5, 5), textcoords='offset points', fontsize=11)
+
+    d = data['ibm']
+    x = d['n_arr']
+    y = d['perf']
+    kargs = kargs_plot[1]
+    line, = plt.plot(x, y, **kargs)
+    line_annotate("IBM NTT", line, x[-2], xytext=(5, 5), textcoords='offset points', fontsize=11)
 
     plt.savefig(args.output_file, bbox_inches='tight')
 
