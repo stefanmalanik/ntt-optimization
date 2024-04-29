@@ -1,0 +1,51 @@
+import matplotlib.pyplot as plt
+from matplotlib import ticker, transforms
+import numpy as np
+
+
+import math
+import re
+import json 
+import os
+
+
+class Plotting:
+
+    def set_plot():
+        plt.rcParams['mathtext.fontset'] = 'cm'
+
+        plt.figure(figsize=(10, 6))
+        plt.title('Roofline Plot', fontsize=14)
+        plt.xlabel('Size of input $n$ [int64 elements]')
+        # plt.ylabel('Performance (ops/cycle)', rotation=0, ha='right', va='center', labelpad=20)
+        plt.text(0, 1, 'Performance $\\pi$ [op/cycle]', rotation=0, va='bottom', ha='left', transform=plt.gca().transAxes)
+        
+        ax = plt.gca()
+
+        ax.yaxis.grid(True, color='white', linestyle='-', linewidth=1)
+        # ax.yaxis.grid(True, color='white', which='minor', linestyle='--', linewidth=0.5)
+        ax.xaxis.grid(False, which='minor')
+        ax.xaxis.grid(False)
+
+        ax.set_facecolor('lightgray')
+        # plt.margins(0.05)
+        plt.xlim(1, 2**25)
+        plt.ylim(0, 2)
+
+
+        ax.set_xscale('log')
+        
+
+        ax.xaxis.set_major_locator(ticker.LogLocator(base=2.0, subs=[1])) 
+        ax.xaxis.set_minor_locator(ticker.LogLocator(base=2.0, subs=np.arange(1,2, 1)))
+
+        ax.yaxis.set_major_locator(ticker.MultipleLocator(0.2)) 
+
+        ax.xaxis.set_minor_formatter(ticker.NullFormatter())
+        ax.yaxis.set_minor_formatter(ticker.NullFormatter())
+
+        ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"${x:.1f}$"))
+        ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"$2^{{{int(math.ceil(math.log2(x)))}}}$"))
+
+    
+
