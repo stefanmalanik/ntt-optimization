@@ -38,8 +38,11 @@ char* get_name(const char* path)
     return a;
 }
 
-vector<ll> get_lls_on_separator(char *s, char sep)
+vector<ll> get_lls_on_separator(char *s_p, char sep)
 {
+    char *s = new char[strlen(s_p)+1];
+    strcpy(s, s_p);
+
     vector<ll> res;
     char *start = s;
     int ln = strlen(s);
@@ -48,12 +51,24 @@ vector<ll> get_lls_on_separator(char *s, char sep)
         if (s[i] == sep)
         {
             s[i] = 0;
-            res.push_back(stoull(start));
+            res.push_back(stoll(start));
             start = &(s[i])+1;
         }
     }
     
     res.push_back(stoll(start));
+
+    return res;
+}
+
+string store_lls_with_separator(vector<ll> in, char sep)
+{
+    string res = to_string(in[0]);
+    int ln = in.size();
+    for (int i = 1; i < ln; i++)
+    {
+        res = res + "_" + to_string(in[i]);
+    }
 
     return res;
 }
@@ -79,7 +94,7 @@ bool run_test(vector<ll> &inputs, vector<ll> &outputs, ll q, ll w, int log2n)
     f.set_input(inputs);
     f.run();
     vector<ll> f_outputs = f.get_output();
-    
+
     if(equal(f.x, outputs)) 
     {
         cout << "OK\n";
@@ -109,36 +124,34 @@ bool test_function()
                 if (t_exp_size.is_directory())
                 {
                     auto t_exp_size_path = t_exp_size.path();
+                    
 
                     int log2n = stoi(get_name(t_exp_size_path.string().c_str()));
                     cout << "Testing for log2(n)=" << log2n << ":\n";
+                    
+                    string params_path = t_exp_size_path.string() + "/params.txt";
+                    std::ifstream params_file = std::ifstream(params_path);
+                    
+                    string params_s;
+                    while(!params_file.eof())
+                    {
+                        params_file >> params_s;
+                        
+                        string in_path = t_exp_size_path.string() + "/" + store_lls_with_separator(get_lls_on_separator((char*)params_s.c_str(), ','), '_') + ".in";
+                        string out_path = t_exp_size_path.string() +"/" + store_lls_with_separator(get_lls_on_separator((char*)params_s.c_str(), ','), '_') + ".out";
+                        std::ifstream in_file, out_file;
+                        in_file = std::ifstream(in_path);
+                        out_file = std::ifstream(out_path);
+                        string in_s, out_s;
 
-                    std::ifstream in_file, out_file, params_file;
-                    for (const auto& test_file : std::filesystem::directory_iterator(t_exp_size_path)) {
-                        auto test_file_path = test_file.path();
-                        auto str_path = test_file_path.string();
+                        in_file >> in_s; out_file >> out_s;
 
-                        if(strcmp(str_path.c_str() + strlen(str_path.c_str())-3, ".in") == 0) 
-                        {
-                            in_file = std::ifstream(test_file_path);
-                        }
-                        if (strcmp(str_path.c_str() + strlen(str_path.c_str())-3, "out") == 0) 
-                        {
-                            out_file = std::ifstream(test_file_path);
-                        }
-                        if (strcmp(str_path.c_str() + strlen(str_path.c_str())-3, "txt") == 0) 
-                        {
-                            params_file = std::ifstream(test_file_path);
-                        }
+                        vector<ll> inputs = get_lls_on_separator((char*)in_s.c_str(), ',');
+                        vector<ll> outputs = get_lls_on_separator((char*)out_s.c_str(), ',');
+                        vector<ll> params = get_lls_on_separator((char*)params_s.c_str(), ',');
+
+                        tested_successfully = tested_successfully && run_test<T>(inputs, outputs, params[0], params[1], log2n);
                     }
-
-                    string in_s, out_s, params_s;
-                    in_file >> in_s; out_file >> out_s; params_file >> params_s;
-                    vector<ll> inputs = get_lls_on_separator((char*)in_s.c_str(), ',');
-                    vector<ll> outputs = get_lls_on_separator((char*)out_s.c_str(), ',');
-                    vector<ll> params = get_lls_on_separator((char*)params_s.c_str(), ',');
-
-                    tested_successfully = tested_successfully && run_test<T>(inputs, outputs, params[0], params[1], log2n);
                 }
             }
     }
