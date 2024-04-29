@@ -22,10 +22,9 @@ int main(int argc, char** argv){
 
     // B.perform_test_and_write("results/basic-ntt", ntt, 10);
     for(int i = 3; i < 25; i++){
-        int n = 1 << i;
-        BasicNTT ntt(n, 17, 3);
+        BasicNTT ntt(i, 17, 3);
         B.perform_test_and_write(string(argv[1]) + "/basic-ntt", ntt, 5);
-        cout << "Finished n = " << n << endl;
+        cout << "Finished n = " << (1 << i) << endl;
     }
 
     return 0;
