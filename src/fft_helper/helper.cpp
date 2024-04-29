@@ -50,3 +50,16 @@ vector<ll> get_roots_of_unity(int n_exp, ll q, ll gg){
     bit_reverse_permute(g, n_exp);
     return g;
 }
+
+
+vector<ll> roots_array(ll w, ll q, int log2n){
+    int n = 1 << log2n;
+
+    vector<ll> g;
+    g.push_back(1);
+    for(int i = 1; i < n; i++){
+        g.push_back((g[i - 1] * w) % q);
+    }
+    
+    return g;
+}
