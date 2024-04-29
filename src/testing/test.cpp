@@ -165,6 +165,7 @@ bool test_function()
 
 template bool test_function<BasicNTT>();
 template bool test_function<BasicNTT_Modif>();
+template bool test_function<RecursiveNTT>();
 
 };
 
