@@ -45,7 +45,7 @@ void NTT(ull* input, ull* output, ull n, ull w, ull N){
     }
 }
 
-int main(int argc, char** argv){
+int main2(int argc, char** argv){
     if(argc != 3){
         std::cerr << "expects two arguments: log2(input length), no. of testcases to run\n";
     }

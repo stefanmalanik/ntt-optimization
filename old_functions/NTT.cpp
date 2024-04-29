@@ -57,7 +57,7 @@ void INTT(vector<int> &x, int q, vector<int> &inv_g, int inv_n = -1)
     }
 }
 
-int main()
+int main1()
 {
     // Write C++ code here
     vector<int> x{6, 0, 9, 7, 2, 3, 1, 3};

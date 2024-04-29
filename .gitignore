@@ -1,2 +1,16 @@
+# Ignore all
+*
+
+# Unignore all with extensions
+!*.*
+
+# Unignore all dirs
+!*/
+
+!Makefile
+
+testcases/
 .vscode/
-tests/testcases/
+a.out
+bin/
+build/
