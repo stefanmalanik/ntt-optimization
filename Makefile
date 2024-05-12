@@ -9,15 +9,15 @@ SOURCES   := $(shell find $(SRCDIR) -type f -name "*.c*")
 HEDEARS   := $(shell find $(HEADERDIR) -type f -name "*.h*")
 OBJECTS   := $(patsubst $(SRCDIR)/%,$(BUILDDIR)/%,$(addsuffix .o,$(basename $(SOURCES))))
 DEPS      := $(patsubst $(SRCDIR)/%,$(BUILDDIR)/%,$(addsuffix .d,$(basename $(SOURCES))))
-CFLAGS    := -Wall -Wextra -std=c++17
-LIB       :=
+CFLAGS    := -Wall -Wextra -std=c++17 -O3
+LIB       := -lasan
 INC       := -I include -I src
 
 all: debug
-debug: CFLAGS += -g -O3
+debug: CFLAGS += -g -fsanitize=address 
 debug: $(TARGET)
 release: $(TARGET)
-release: CFLAGS += -O3
+release: CFLAGS += 
 
 GREEN=`tput setaf 2`
 RESET=`tput sgr0`

@@ -3,11 +3,29 @@
 #include "testing/test.h"
 
 #include <iostream>
+#include <fstream>
+#include <filesystem>
 #include <random>
 #include <chrono>
 #include <string>
+#include <map>
 
 using namespace std;
+
+void load_params(string path, map<ll, vector<ll>> &params){
+    // Check if path exists
+    if(!filesystem::exists(path))
+    {
+        cout << "Param file " << path << " does not exist" << endl;
+        exit(1);
+    }
+    ifstream file(path);
+    string line;
+    while(getline(file, line)){
+        vector<ll> curr = testing::get_lls_on_separator(line.c_str(), ',');
+        params[curr[0]] = curr;
+    }
+}
 
 int main(int argc, char** argv){
     bool parsed_cli = false, test = false, benchmark = false;
@@ -62,11 +80,22 @@ int main(int argc, char** argv){
     {
         cout << "Benchmarking starting...\n";
         Benchmark B;
-        for (int i = 3; i < 25; i++)
+
+        map<ll, vector<ll>> params;
+
+        load_params("tests/params.txt", params);
+
+        for(auto x : params){
+            cout << x.first << " " << x.second.size() << endl;
+        }
+
+        for (int logn = 3; logn < 25; logn++)
         {
-            RecursiveNTT ntt(i, 17, 3);
+            ll q = params[logn][1];
+            ll w = params[logn][2];
+            RecursiveNTT ntt(logn, q, w);
             B.perform_test_and_write(results_folder + "/recursive-ntt", ntt, 5);
-            cout << "Finished n = " << (1 << i) << endl;
+            cout << "Finished n = " << (1 << logn) << endl;
         }
     }
 
