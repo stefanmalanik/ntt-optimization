@@ -10,12 +10,17 @@ HEDEARS   := $(shell find $(HEADERDIR) -type f -name "*.h*")
 OBJECTS   := $(patsubst $(SRCDIR)/%,$(BUILDDIR)/%,$(addsuffix .o,$(basename $(SOURCES))))
 DEPS      := $(patsubst $(SRCDIR)/%,$(BUILDDIR)/%,$(addsuffix .d,$(basename $(SOURCES))))
 CFLAGS    := -Wall -Wextra -std=c++17 -O3
-LIB       := -lasan
+LIB       := 
 INC       := -I include -I src
 
 all: debug
-debug: CFLAGS += -g -fsanitize=address 
-debug: $(TARGET)
+
+debug: LIB += -fsanitize=address
+debug: debug-lite
+
+debug-lite: CFLAGS += -g 
+debug-lite: $(TARGET)
+
 release: $(TARGET)
 release: CFLAGS += 
 

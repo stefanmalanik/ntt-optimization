@@ -1,6 +1,8 @@
 #include "evaluable_function.h"
 #include "fft_helper/helper.h"
 
+#include <iostream>
+
 void EvaluableFunction::reinitialize(){}
 
 ull EvaluableFunction::get_ops(){
@@ -30,4 +32,10 @@ void BaseNTT::reinitialize(){
     for(int i = 0; i < n; i++){
         x[i] = rand() % q;
     }
+}
+
+std::string BaseNTT::get_static_name()
+{
+    std::cerr << "Uninitialized name" << std::endl;
+    exit(1);
 }

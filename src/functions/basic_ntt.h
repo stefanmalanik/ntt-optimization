@@ -10,6 +10,7 @@ class BasicNTT : public BaseNTT
 public:
     BasicNTT(int log2n, ll q_p, ll w_p);
     std::string get_name();
+    static std::string get_static_name();
     ull get_ops();
     void run();
 };
@@ -19,6 +20,7 @@ class BasicNTT_Modif : public BaseNTT
 public:
     BasicNTT_Modif(int log2n, ll q_p, ll w_p);
     std::string get_name();
+    static std::string get_static_name();
     ull get_ops();
     void run();
 };
@@ -28,8 +30,22 @@ class RecursiveNTT : public BaseNTT
 public:
     RecursiveNTT(int log2n, ll q_p, ll w_p);
     std::string get_name();
+    static std::string get_static_name();
     ull get_ops();
     ull get_ops_rec(ll curr_n);
     void run();
     void fft_rec(std::vector<ll>& x, ll curr_n);
+};
+
+class RecursiveNTT2 : public BaseNTT
+{
+public:
+    std::vector<ll> y;
+    RecursiveNTT2(int log2n, ll q_p, ll w_p);
+    std::string get_name();
+    static std::string get_static_name();
+    ull get_ops();
+    ull get_ops_rec(ll curr_n);
+    void run();
+    void fft_rec2(int curr_n, ll* curr_x, ll* curr_y, int stride);
 };

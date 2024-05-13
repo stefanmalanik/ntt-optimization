@@ -23,10 +23,10 @@ using namespace std;
 const char* testcases_path = "testcases";
 
 // gets the name of the file from path - the string after the last "/"
-char* get_name(const char* path)
+string get_name(const char* path)
 {
     int ln = strlen(path);
-    char* a = new char[ln];
+    char a[ln];
     const char* start;
     for (int i = ln-1; i >= 0; i--)
     {
@@ -37,13 +37,13 @@ char* get_name(const char* path)
         }
     }
     strcpy(a, start);
-    return a;
+    return string(a);
 }
 
 vector<ll> get_lls_on_separator(const char *s_p, char sep)
 {
     int ln = strlen(s_p);
-    char *s = new char[ln+1];
+    char s[ln+1];
     strcpy(s, s_p);
 
     vector<ll> res;
@@ -57,8 +57,9 @@ vector<ll> get_lls_on_separator(const char *s_p, char sep)
             start = &(s[i])+1;
         }
     }
-    
-    res.push_back(stoll(start));
+    if(ln != 0){
+        res.push_back(stoll(start));
+    }
 
     return res;
 }
@@ -91,13 +92,12 @@ bool equal(vector<ll> &x, vector<ll> &y)
 }
 
 // return true if test passes
-template <class T>
-bool run_test(vector<ll> &inputs, vector<ll> &outputs, ll q, ll w, int log2n)
+bool run_test(vector<ll> &inputs, vector<ll> &outputs, ll q, ll w, int log2n, NTTFactoryBase &factory)
 {   
-    T f(log2n, q, w);
-    f.set_input(inputs);
-    f.run();
-    vector<ll> f_outputs = f.get_output();
+    unique_ptr<BaseNTT> f_ptr = factory.create(log2n, q, w);
+    f_ptr->set_input(inputs);
+    f_ptr->run();
+    vector<ll> f_outputs = f_ptr->get_output();
 
     if(equal(f_outputs, outputs)) 
     {
@@ -111,8 +111,7 @@ bool run_test(vector<ll> &inputs, vector<ll> &outputs, ll q, ll w, int log2n)
 }
 
 // load tests, evaluate function on tests and given parameters, compare output
-template <class T>
-bool test_function()
+bool test_function(NTTFactoryBase &factory)
 {
     if(!std::filesystem::exists("tests/testcases")){
         cout << "TESTCASES NOT GENERATED\n";
@@ -150,7 +149,7 @@ bool test_function()
                 vector<ll> outputs = get_lls_on_separator(out_s.c_str(), ',');
                 vector<ll> params = get_lls_on_separator(params_s.c_str(), ',');
 
-                tested_successfully = tested_successfully && run_test<T>(inputs, outputs, params[0], params[1], log2n);
+                tested_successfully = tested_successfully && run_test(inputs, outputs, params[0], params[1], log2n, factory);
 
                 tc++;
             }
@@ -160,12 +159,6 @@ bool test_function()
     else cout << "\nTESTING FAILED\n";
     return tested_successfully;
 }
-
-// Instantiate template for all functions that are tested
-
-template bool test_function<BasicNTT>();
-template bool test_function<BasicNTT_Modif>();
-template bool test_function<RecursiveNTT>();
 
 };
 

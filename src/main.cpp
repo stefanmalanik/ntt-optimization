@@ -66,14 +66,27 @@ int main(int argc, char** argv){
 
     srand(time(NULL));
 
+    vector<unique_ptr<NTTFactoryBase>> factories;
+    factories.push_back(make_unique<NTTFactory<BasicNTT_Modif>>());
+    factories.push_back(make_unique<NTTFactory<RecursiveNTT>>());
+
+    for (auto &factory : factories)
+    {
+        cout << "Factory registered: " << factory->get_name() << endl;
+    }
+
     if(test)
     {
         cout << "Testing starting...\n";
-        bool success = testing::test_function<RecursiveNTT>();
-        if (!success)
+        for (auto &factory : factories)
         {
-            cout << "Aborting\n";
-            return -1;
+            cout << "Testing: " << factory->get_name() << endl;
+            bool success = testing::test_function(*factory);
+            if (!success)
+            {
+                cout << "Aborting\n";
+                return -1;
+            }
         }
     }
     if(benchmark)
@@ -85,18 +98,18 @@ int main(int argc, char** argv){
 
         load_params("tests/params.txt", params);
 
-        for(auto x : params){
-            cout << x.first << " " << x.second.size() << endl;
+        for(auto& factory : factories){
+            cout << "Benchmarking: " << factory->get_name() << endl;
+            for (int logn = 3; logn < 25; logn++)
+            {
+                ll q = params[logn][1];
+                ll w = params[logn][2];
+                unique_ptr<BaseNTT> fun = factory->create(logn, q, w);
+                B.perform_test_and_write(results_folder + "/recursive-ntt", *fun, 5);
+                cout << "Finished n = " << (1 << logn) << endl;
+            }
         }
 
-        for (int logn = 3; logn < 25; logn++)
-        {
-            ll q = params[logn][1];
-            ll w = params[logn][2];
-            RecursiveNTT ntt(logn, q, w);
-            B.perform_test_and_write(results_folder + "/recursive-ntt", ntt, 5);
-            cout << "Finished n = " << (1 << logn) << endl;
-        }
     }
 
     return 0;
