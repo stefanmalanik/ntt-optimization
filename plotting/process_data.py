@@ -21,7 +21,10 @@ def build_dict_structure(root_dir):
 
         with open(csv_path, 'r') as csvfile:
             csvreader = csv.reader(csvfile)
-            next(csvreader)  # Skip header row
+            try:
+                next(csvreader)  # Skip header row
+            except StopIteration:
+                continue
             for row in csvreader:
                 if n not in results[function_name]:
                     results[function_name][n] = {"cycles": [], "perf": []}
@@ -85,19 +88,36 @@ def main():
 
     Plotting.set_plot()
 
-    d = data['basic-ntt']
-    x = d['n_arr']
-    y = d['perf']
-    kargs = kargs_plot[0]
-    line, = plt.plot(x, y, **kargs)
-    line_annotate("Basic NTT", line, x[-2], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    try:
+        d = data['basic-ntt-modif']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[0]
+        line, = plt.plot(x, y, **kargs)
+        line_annotate("Basic NTT", line, x[-2], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
 
-    d = data['ibm']
-    x = d['n_arr']
-    y = d['perf']
-    kargs = kargs_plot[1]
-    line, = plt.plot(x, y, **kargs)
-    line_annotate("IBM NTT", line, x[-2], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    try:
+        d = data['ibm']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[2]
+        line, = plt.plot(x, y, **kargs)
+        line_annotate("IBM NTT", line, x[-2], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
+    try:
+        d = data['recursive-ntt']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[1]
+        line, = plt.plot(x, y, **kargs)
+        line_annotate("Recursive NTT", line, x[-2], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
 
     plt.savefig(args.output_file, bbox_inches='tight')
 
