@@ -76,6 +76,13 @@ def main():
             'linewidth': 2,
             'markersize':0
         },
+        3: {
+            'color': colors[1],
+            'linestyle': '--',
+            'marker': 'x',
+            'linewidth': 1.5,
+            'markersize':0
+        },
     }
 
     data = build_dict_structure(args.input_path)
@@ -94,7 +101,7 @@ def main():
         y = d['perf']
         kargs = kargs_plot[0]
         line, = plt.plot(x, y, **kargs)
-        line_annotate("Basic NTT", line, x[-2], xytext=(5, 5), textcoords='offset points', fontsize=11)
+        line_annotate("Basic NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
 
@@ -104,7 +111,7 @@ def main():
         y = d['perf']
         kargs = kargs_plot[2]
         line, = plt.plot(x, y, **kargs)
-        line_annotate("IBM NTT", line, x[-2], xytext=(5, 5), textcoords='offset points', fontsize=11)
+        line_annotate("IBM NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
 
@@ -114,9 +121,20 @@ def main():
         y = d['perf']
         kargs = kargs_plot[1]
         line, = plt.plot(x, y, **kargs)
-        line_annotate("Recursive NTT", line, x[-2], xytext=(5, 5), textcoords='offset points', fontsize=11)
+        line_annotate("Recursive NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
+
+    try:
+        d = data['recursive-ntt-2']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[3]
+        line, = plt.plot(x, y, **kargs)
+        line_annotate("Recursive NTT 2", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
 
 
     plt.savefig(args.output_file, bbox_inches='tight')
