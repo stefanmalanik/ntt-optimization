@@ -141,19 +141,31 @@ bool test_function(NTTFactoryBase &factory)
                 string in_path = actual_size_dir_path.string() + "/" + to_string(tc) + "_" + store_lls_with_separator(get_lls_on_separator(params_s.c_str(), ','), '_') + ".in";
                 string out_path = actual_size_dir_path.string() +"/" + to_string(tc) + "_" + store_lls_with_separator(get_lls_on_separator(params_s.c_str(), ','), '_') + ".out";
                 std::ifstream in_file = std::ifstream(in_path);
+                if(!in_file.is_open()){
+                    cout << "File not found: " << in_path << "\n";
+                    exit(1);
+                }
                 std::ifstream out_file = std::ifstream(out_path);
+                if(!out_file.is_open()){
+                    cout << "File not found: " << out_path << "\n";
+                    exit(1);
+                }
 
                 string in_s, out_s;
                 in_file >> in_s; out_file >> out_s;
                 vector<ll> inputs = get_lls_on_separator(in_s.c_str(), ',');
                 vector<ll> outputs = get_lls_on_separator(out_s.c_str(), ',');
                 vector<ll> params = get_lls_on_separator(params_s.c_str(), ',');
-
-                tested_successfully = tested_successfully && run_test(inputs, outputs, params[0], params[1], log2n, factory);
+                
+                if(!run_test(inputs, outputs, params[0], params[1], log2n, factory)){
+                    tested_successfully = false;
+                    break;
+                }
 
                 tc++;
             }
         }
+
     }
     if(tested_successfully) cout << "\nALL TESTS PASSED\n";
     else cout << "\nTESTING FAILED\n";

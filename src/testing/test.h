@@ -10,5 +10,6 @@ namespace testing{
 bool test_function(NTTFactoryBase &factory);
 
 std::vector<ll> get_lls_on_separator(const char *s_p, char sep);
+bool run_test(std::vector<ll> &inputs, std::vector<ll> &outputs, ll q, ll w, int log2n, NTTFactoryBase &factory);
 
 }
