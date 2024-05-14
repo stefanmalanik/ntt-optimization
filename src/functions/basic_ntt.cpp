@@ -163,6 +163,16 @@ ull RecursiveNTT::get_ops_rec(ll curr_n){
     return ops;
 }
 
+void RecursiveNTT::print_status()
+{
+    cout << "x:";
+    for (int i = 0; i < n; i++)
+    {
+        cout << x[i] << " ";
+    }
+    cout << endl;
+}
+
 void RecursiveNTT::run()
 {
     // Start recursion
@@ -210,12 +220,27 @@ std::string RecursiveNTT2::get_name(){
 
 std::string RecursiveNTT2::get_static_name()
 {
-    return "recursive-ntt-modif";
+    return "recursive-ntt-2";
 }
 
 ull RecursiveNTT2::get_ops()
 {
     return get_ops_rec(n);
+}
+
+void RecursiveNTT2::print_status(){
+    cout << "x:";
+    for (int i = 0; i < n; i++)
+    {
+        cout << x[i] << " ";
+    }
+    cout << endl;
+    cout << "y:";
+    for (int i = 0; i < n; i++)
+    {
+        cout << y[i] << " ";
+    }
+    cout << endl;
 }
 
 ull RecursiveNTT2::get_ops_rec(ll curr_n){
@@ -234,34 +259,40 @@ ull RecursiveNTT2::get_ops_rec(ll curr_n){
     return ops;
 }
 
+vector<ll> RecursiveNTT2::get_output()
+{
+    return y;
+}
+
 void RecursiveNTT2::run()
 {
     // Start recursion
     fft_rec2(n, x.data(), y.data(), 1);
 }
 
+
 void RecursiveNTT2::fft_rec2(int curr_n, ll* curr_x, ll* curr_y, int stride)
 {
     if (curr_n <= 1)
     {
+        curr_y[0] = curr_x[0];
         return;
     }
     int radix = 2;
     int m = curr_n / radix;
 
     // Split on tasks
-    fft_rec2(m, curr_x, curr_y, 2 * stride);
-    fft_rec2(m, curr_x + stride, curr_y + m, 2 * stride);
+    fft_rec2(m, curr_x, curr_y, radix * stride);
+    fft_rec2(m, curr_x + stride, curr_y + m, radix * stride);
 
     // Calculate DFT
-    for (int k = 0; k < curr_n / 2; k++)
+    for (int k = 0; k < m; k++)
     {
         ll curr_g = g[k * (n / curr_n)]; // curr_n root of unity
         ll t = curr_y[k];
         ll u = curr_y[k + m] * curr_g % q;
+
         curr_y[k] = (t + u) % q;
-        cout << "writing to " << k << "with depth " << curr_n << endl;
         curr_y[k + m] = (t - u + q) % q;
-        cout << "writing to " << k + m << "with depth " << curr_n << endl;
     }
 }

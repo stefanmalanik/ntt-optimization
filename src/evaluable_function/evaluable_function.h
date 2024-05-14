@@ -7,6 +7,7 @@
 class EvaluableFunction
 {
 public:
+    virtual ~EvaluableFunction() = default;
     virtual std::string get_name() = 0;
     virtual void reinitialize();
     virtual ull get_ops();
@@ -24,18 +25,20 @@ public:
     std::vector<ll> x;
 
     BaseNTT(int log2n, ll q, ll w);
-
-    void set_input(std::vector<ll> x_p);
-    std::vector<ll> get_output();
-    void reinitialize();
-    
-    virtual std::string get_name() = 0;
+    virtual ~BaseNTT() = default;
     static std::string get_static_name();
+
+    virtual std::string get_name() = 0;
+    
+    virtual void set_input(std::vector<ll> x_p);
+    virtual std::vector<ll> get_output();
+    virtual void reinitialize();
 };
 
 class NTTFactoryBase
 {
 public: 
+    virtual ~NTTFactoryBase() = default;
     virtual std::unique_ptr<BaseNTT> create(int log2n, ll q, ll w) = 0;
     virtual std::string get_name() = 0;
 };
