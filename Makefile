@@ -4,14 +4,15 @@ SRCDIR    := src
 HEADERDIR := src
 BUILDDIR  := build
 BINDIR    := bin
+PAPIDIR   := papi/src/install
 TARGET    := $(BINDIR)/$(PROJECT_NAME)
 SOURCES   := $(shell find $(SRCDIR) -type f -name "*.c*")
 HEDEARS   := $(shell find $(HEADERDIR) -type f -name "*.h*")
 OBJECTS   := $(patsubst $(SRCDIR)/%,$(BUILDDIR)/%,$(addsuffix .o,$(basename $(SOURCES))))
 DEPS      := $(patsubst $(SRCDIR)/%,$(BUILDDIR)/%,$(addsuffix .d,$(basename $(SOURCES))))
 CFLAGS    := -Wall -Wextra -std=c++17 -O3
-LIB       := 
-INC       := -I include -I src
+LIB       := -L $(PAPIDIR)/lib -lpapi
+INC       := -I include -I src -I $(PAPIDIR)/include
 
 all: debug
 
