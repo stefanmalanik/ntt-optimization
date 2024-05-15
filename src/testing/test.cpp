@@ -125,7 +125,9 @@ bool test_function(NTTFactoryBase &factory)
             auto actual_size_dir_path = actual_size_dir.path();
                 
             int log2n = stoi(get_name(actual_size_dir_path.string().c_str()));
+            // if(log2n != 3) continue;
             cout << "Testing for log2(n)=" << log2n << ":\n";
+
             
             string params_path = actual_size_dir_path.string() + "/params.txt";
             std::ifstream params_file = std::ifstream(params_path);

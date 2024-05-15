@@ -63,3 +63,23 @@ vector<ll> roots_array(ll w, ll q, int log2n){
     
     return g;
 }
+
+ull inverse(ull x, ull y)
+{ /* returns inverse of x mod y */
+    ll r,s,q,t,p,pos;
+    if (y!=0) x%=y;
+    r=1;
+    s=0;
+    p=y;
+    pos=1;
+
+    while (p!=0)
+    { /* main euclidean loop */
+        q=x/p;
+        t=r+s*q; r=s; s=t;
+        t=x-p*q; x=p; p=t;
+        pos=!pos;
+    }
+    if (!pos) r=y-r;
+    return r;
+}

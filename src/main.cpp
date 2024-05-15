@@ -1,5 +1,6 @@
 #include "functions/basic_ntt.h"
 #include "functions/recursive_ntt.h"
+#include "functions/scott_ntt.h"
 #include "benchmarking/benchmark.h"
 #include "testing/test.h"
 
@@ -75,7 +76,8 @@ int main(int argc, char** argv){
     vector<unique_ptr<NTTFactoryBase>> factories;
     // factories.push_back(make_unique<NTTFactory<BasicNTT_Modif>>());
     // factories.push_back(make_unique<NTTFactory<RecursiveNTT>>());
-    factories.push_back(make_unique<NTTFactory<RecursiveNTT2>>());
+    // factories.push_back(make_unique<NTTFactory<RecursiveNTT2>>());
+    factories.push_back(make_unique<NTTFactory<ScottNTT>>());
     
     for (auto &factory : factories)
     {
