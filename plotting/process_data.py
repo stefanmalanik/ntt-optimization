@@ -52,7 +52,7 @@ def main():
     args = parser.parse_args()
 
 
-    colors = ['#6A6A6A', '#2C3539', '#008080', 'blue']
+    colors = ['#6A6A6A', '#2C3539', '#008080', 'blue', 'red']
 
     kargs_plot = {
         0: {
@@ -85,6 +85,13 @@ def main():
         },
         4: {
             'color': colors[3],
+            'linestyle': '-',
+            'marker': 'v',
+            'linewidth': 1.5,
+            'markersize':0
+        },
+        5: {
+            'color': colors[4],
             'linestyle': '-',
             'marker': 'v',
             'linewidth': 1.5,
@@ -149,6 +156,16 @@ def main():
         kargs = kargs_plot[4]
         line, = plt.plot(x, y, **kargs)
         line_annotate("Scott NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+    
+    try:
+        d = data['scott-ntt-buffered']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[5]
+        line, = plt.plot(x, y, **kargs)
+        line_annotate("Scott NTT Buffered", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
 
