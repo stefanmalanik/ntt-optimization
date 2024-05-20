@@ -233,3 +233,130 @@ void ScottNTT_Prec::fft_rec2(int curr_n, ll* curr_x, ll* curr_y, int stride)
         curr_y[k + m] = t + 2*q - u;
     }
 }
+
+
+ScottNTT_Prec_SR::ScottNTT_Prec_SR(int log2n, ll q_p, ll w_p): 
+    BaseNTT(log2n, q_p, w_p),
+    y(n, 0)
+{
+    word_size = 32UL;
+    word_mask = word_size - 1;
+    R = (1UL << word_size);
+    mu = inverse((1UL << word_size) - q_p, 1UL << word_size);
+    r2 = (1UL << word_size) % q_p;
+    r2 = (r2 * r2) % q_p;
+    for(int i = 0; i < n; i++){
+        g[i] = reduce(g[i] * r2);
+    }
+    q2 = 2 * q_p;
+    R_mask = R-1;
+}
+
+std::string ScottNTT_Prec_SR::get_name(){
+    return get_static_name() + "_" + to_string(n);
+}
+
+std::string ScottNTT_Prec_SR::get_static_name()
+{
+    return "scott-ntt-prec-sr";
+}
+
+ull ScottNTT_Prec_SR::get_ops()
+{
+    return 16*n + get_ops_rec(n);
+}
+
+void ScottNTT_Prec_SR::print_status(){
+    cout << "x:";
+    for (int i = 0; i < n; i++)
+    {
+        cout << x[i] << " ";
+    }
+    cout << endl;
+    cout << "y:";
+    for (int i = 0; i < n; i++)
+    {
+        cout << y[i] << " ";
+    }
+    cout << endl;
+}
+
+ull ScottNTT_Prec_SR::get_ops_rec(ll curr_n){
+    ull ops = 0;
+    if (curr_n <= 1)
+    {
+        return 0;
+    }
+    ops += get_ops_rec(curr_n / 2);
+    ops += get_ops_rec(curr_n / 2);
+
+    for (int k = 0; k < curr_n / 2; k++)
+    {
+        ops += 16;
+    }
+    return ops;
+}
+
+vector<ll> ScottNTT_Prec_SR::get_output()
+{
+    return y;
+}
+
+void ScottNTT_Prec_SR::run()
+{
+    // Start recursion
+    for(int i = 0; i < n; i++){
+        x[i] = reduce(x[i] * r2);
+    }
+
+    fft_rec2(n, log2n, x.data(), y.data(), 1);
+
+    for(int i = 0; i < n; i++){
+        y[i]=reduce(y[i]);  
+		y[i]-=q;
+		y[i]+=(y[i]>>word_mask)&q;
+    }
+}
+
+ll ScottNTT_Prec_SR::reduce(ll x){
+    ull m = (mu * x) & (R-1);
+    ll res = (m * q + x) >> word_size;
+    return res;
+}
+
+void ScottNTT_Prec_SR::fft_rec2(int curr_n, int curr_log2n, ll* curr_x, ll* curr_y, int stride)
+{
+    // print_status();
+    if (curr_n <= 1)
+    {
+        curr_y[0] = curr_x[0];
+        return;
+    }
+    // int radix = 2;
+    int m = curr_n >> 1;
+
+    // Split on tasks
+    fft_rec2(m, curr_log2n - 1, curr_x, curr_y, stride << 1);
+    fft_rec2(m, curr_log2n - 1, curr_x + stride, curr_y + m, stride << 1);
+
+    int g_stride = 1 << (log2n - curr_log2n);
+
+    // Calculate DFT
+    for (int k = 0, g_idx = 0; k < m; k++, g_idx += g_stride)
+    {
+        ll curr_g, t, v;
+        ll x, u, t1, t2;
+
+        curr_g = g[g_idx]; // curr_n root of unity
+        t = curr_y[k];
+        v = curr_y[k + m];
+        
+        x = v * curr_g;
+        u = reduce(x);
+        t1 = t + u;
+        t2 = t + q2 - u;
+
+        curr_y[k] = t1;
+        curr_y[k + m] = t2;
+    }
+}

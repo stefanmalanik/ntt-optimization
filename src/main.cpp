@@ -1,7 +1,6 @@
 #include "functions/basic_ntt.h"
 #include "functions/recursive_ntt.h"
 #include "functions/scott_ntt.h"
-#include "functions/scott_ntt_simd.h"
 #include "benchmarking/benchmark.h"
 #include "testing/test.h"
 #include "functions/scott_tp_stride_el_ntt.h"
@@ -77,6 +76,7 @@ int main(int argc, char** argv){
     factories.push_back(make_unique<NTTFactory<ScottNTT_TP_stride_el>>());
     factories.push_back(make_unique<NTTFactory<ScottNTT>>());
     factories.push_back(make_unique<NTTFactory<ScottNTT_Prec>>());
+    factories.push_back(make_unique<NTTFactory<ScottNTT_Prec_SR>>());
     
     for (auto &factory : factories)
     {
@@ -105,8 +105,6 @@ int main(int argc, char** argv){
         map<ll, vector<ll>> params;
 
         load_params("tests/params.txt", params);
-
-
 
         for(auto& factory : factories){
             cout << "Benchmarking: " << factory->get_name() << endl;

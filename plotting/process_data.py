@@ -151,7 +151,7 @@ def main():
         x = d['n_arr']
         y = d['perf']
         kargs = kargs_plot[3]
-        line, = plt.plot(x, y, **kargs, label="Recursive NTT 2")
+        line, = plt.plot(x, y, **kargs, label="Recursive w/o copy")
         # line_annotate("Recursive NTT 2", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
@@ -161,7 +161,7 @@ def main():
         x = d['n_arr']
         y = d['perf']
         kargs = kargs_plot[4]
-        line, = plt.plot(x, y, **kargs, label="Scott NTT")
+        line, = plt.plot(x, y, **kargs, label="Scott")
         # line_annotate("Scott NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
@@ -171,7 +171,7 @@ def main():
         x = d['n_arr']
         y = d['perf']
         kargs = kargs_plot[5]
-        line, = plt.plot(x, y, **kargs, label="Scott NTT Buffered")
+        line, = plt.plot(x, y, **kargs, label="Scott Buffered")
         # line_annotate("Scott NTT Buffered", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
@@ -181,7 +181,7 @@ def main():
         x = d['n_arr']
         y = d['perf']
         kargs = kargs_plot[6]
-        line, = plt.plot(x, y, **kargs, label="Scott NTT SIMD")
+        line, = plt.plot(x, y, **kargs, label="Scott SIMD")
         # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
@@ -191,7 +191,17 @@ def main():
         x = d['n_arr']
         y = d['perf']
         kargs = kargs_plot[3]
-        line, = plt.plot(x, y, **kargs, label="Scott NTT Prec")
+        line, = plt.plot(x, y, **kargs, label="Scott PreComp")
+        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
+    try:
+        d = data['scott-ntt-prec-sr']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[6]
+        line, = plt.plot(x, y, **kargs, label="Scott PreComp+SR")
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
