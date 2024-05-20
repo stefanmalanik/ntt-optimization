@@ -30,9 +30,8 @@ void load_params(string path, map<ll, vector<ll>> &params){
 }
 
 int main(int argc, char** argv){
-    bool parsed_cli = false, test = false, benchmark = false, measure = false;
-    string test_flag = "-t", benchmark_flag = "-b", measure_flag = "-m";
-    string results_folder = "results/default";
+    bool parsed_cli = false, test = false, benchmark = false;
+    string test_flag = "-t", benchmark_flag = "-b", results_folder = "results/default";
 
     if(argc >= 2){
         int curr_arg_id = 1;
@@ -41,10 +40,6 @@ int main(int argc, char** argv){
             if (argv[curr_arg_id] == test_flag)
             {
                 test = true;
-                curr_arg_id++;
-            }
-            else if(argv[curr_arg_id] == measure_flag){
-                measure = true;
                 curr_arg_id++;
             }
             else if(argv[curr_arg_id] == benchmark_flag)
@@ -56,7 +51,7 @@ int main(int argc, char** argv){
                     results_folder = argv[curr_arg_id];
                     curr_arg_id++;
                 }
-            } 
+            }
             else
             {
                 parsed_cli = false;
@@ -66,7 +61,7 @@ int main(int argc, char** argv){
     }
 
     if(!parsed_cli){
-        cout << "Usage: './nttrun [-t] [-m] [-b <results_folder>]' (at least one of -t, -m, -b should be present)" << endl;
+        cout << "Usage: './basic-ntt [-t] [-b <results_folder>]' (at least one of -t, -b should be present)" << endl;
         return 1;
     }
 
@@ -81,7 +76,7 @@ int main(int argc, char** argv){
     
     for (auto &factory : factories)
     {
-        cerr << "Factory registered: " << factory->get_name() << endl;
+        cout << "Factory registered: " << factory->get_name() << endl;
     }
 
     if(test)
@@ -98,27 +93,6 @@ int main(int argc, char** argv){
             }
         }
     }
-    if(measure)
-    {
-        cerr << "Measuring counters...\n";
-        Benchmark B;
-
-        map<ll, vector<ll>> params;
-
-        load_params("tests/params.txt", params);
-
-        for(auto& factory : factories){
-            cerr << "Running for: " << factory->get_name() << endl;
-            for (int logn = 3; logn < 25; logn++)
-            {
-                ll q = params[logn][1];
-                ll w = params[logn][2];
-                unique_ptr<BaseNTT> fun = factory->create(logn, q, w);
-                B.measure(*fun, 1);
-                cerr << "Finished n = " << (1 << logn) << endl;
-            }
-        }
-    }
     if(benchmark)
     {
         cout << "Benchmarking starting...\n";
@@ -127,6 +101,8 @@ int main(int argc, char** argv){
         map<ll, vector<ll>> params;
 
         load_params("tests/params.txt", params);
+
+
 
         for(auto& factory : factories){
             cout << "Benchmarking: " << factory->get_name() << endl;
