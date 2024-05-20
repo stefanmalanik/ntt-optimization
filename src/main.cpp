@@ -3,6 +3,7 @@
 #include "functions/scott_ntt.h"
 #include "benchmarking/benchmark.h"
 #include "testing/test.h"
+#include "functions/scott_tp_stride_el_ntt.h"
 
 #include <iostream>
 #include <fstream>
@@ -72,6 +73,7 @@ int main(int argc, char** argv){
     // factories.push_back(make_unique<NTTFactory<BasicNTT_Modif>>());
     // factories.push_back(make_unique<NTTFactory<RecursiveNTT>>());
     // factories.push_back(make_unique<NTTFactory<RecursiveNTT2>>());
+    factories.push_back(make_unique<NTTFactory<ScottNTT_TP_stride_el>>());
     factories.push_back(make_unique<NTTFactory<ScottNTT>>());
     
     for (auto &factory : factories)
