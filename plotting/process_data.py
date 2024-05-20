@@ -97,6 +97,13 @@ def main():
             'linewidth': 1.5,
             'markersize':0
         },
+        6: {
+            'color': colors[1],
+            'linestyle': '-',
+            'marker': 'v',
+            'linewidth': 1.5,
+            'markersize':0
+        },
     }
 
     data = build_dict_structure(args.input_path)
@@ -114,8 +121,8 @@ def main():
         x = d['n_arr']
         y = d['perf']
         kargs = kargs_plot[0]
-        line, = plt.plot(x, y, **kargs)
-        line_annotate("Basic NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+        line, = plt.plot(x, y, **kargs, label="Basic NTT")
+        # line_annotate("Basic NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
 
@@ -134,8 +141,8 @@ def main():
         x = d['n_arr']
         y = d['perf']
         kargs = kargs_plot[1]
-        line, = plt.plot(x, y, **kargs)
-        line_annotate("Recursive NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+        line, = plt.plot(x, y, **kargs, label="Recursive NTT")
+        # line_annotate("Recursive NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
 
@@ -144,8 +151,8 @@ def main():
         x = d['n_arr']
         y = d['perf']
         kargs = kargs_plot[3]
-        line, = plt.plot(x, y, **kargs)
-        line_annotate("Recursive NTT 2", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+        line, = plt.plot(x, y, **kargs, label="Recursive NTT 2")
+        # line_annotate("Recursive NTT 2", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
 
@@ -154,8 +161,8 @@ def main():
         x = d['n_arr']
         y = d['perf']
         kargs = kargs_plot[4]
-        line, = plt.plot(x, y, **kargs)
-        line_annotate("Scott NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+        line, = plt.plot(x, y, **kargs, label="Scott NTT")
+        # line_annotate("Scott NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
     
@@ -164,11 +171,32 @@ def main():
         x = d['n_arr']
         y = d['perf']
         kargs = kargs_plot[5]
-        line, = plt.plot(x, y, **kargs)
-        line_annotate("Scott NTT Buffered", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+        line, = plt.plot(x, y, **kargs, label="Scott NTT Buffered")
+        # line_annotate("Scott NTT Buffered", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
 
+    try:
+        d = data['scott-ntt-simd']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[6]
+        line, = plt.plot(x, y, **kargs, label="Scott NTT SIMD")
+        # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
+    try:
+        d = data['scott-ntt-prec']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[3]
+        line, = plt.plot(x, y, **kargs, label="Scott NTT Prec")
+        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
+    plt.legend()
 
 
     plt.savefig(args.output_file, bbox_inches='tight')

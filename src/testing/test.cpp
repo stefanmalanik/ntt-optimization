@@ -27,7 +27,7 @@ string get_name(const char* path)
 {
     int ln = strlen(path);
     char a[ln];
-    const char* start;
+    const char* start = nullptr;
     for (int i = ln-1; i >= 0; i--)
     {
         if(path[i] == '/')
