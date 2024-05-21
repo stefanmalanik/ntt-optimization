@@ -74,9 +74,18 @@ int main(int argc, char** argv){
     // factories.push_back(make_unique<NTTFactory<BasicNTT_Modif>>());
     // factories.push_back(make_unique<NTTFactory<RecursiveNTT>>());
     // factories.push_back(make_unique<NTTFactory<RecursiveNTT2>>());
-    factories.push_back(make_unique<NTTFactory<ScottNTT_TP_stride_el>>());
+    // factories.push_back(make_unique<NTTFactory<ScottNTT_TP_stride_el>>());
+    // factories.push_back(make_unique<NTTFactory<ScottNTT_Prec>>());
     factories.push_back(make_unique<NTTFactory<ScottNTT>>());
-    factories.push_back(make_unique<NTTFactory<ScottNTT_Prec>>());
+    factories.push_back(make_unique<NTTFactory<ScottNTT_SIMD>>());
+
+    // auto x = factories[1]->create(3, 17, 3);
+    // x->reinitialize();
+
+    // cout << "YES\n\n\n\n";
+    // x->run();
+
+    // exit(0);
     
     for (auto &factory : factories)
     {
