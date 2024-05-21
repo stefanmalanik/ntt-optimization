@@ -44,7 +44,7 @@ void RecursiveNTT::print_status()
     cout << "x:";
     for (int i = 0; i < n; i++)
     {
-        cout << x[i] << " ";
+        cout << x_in[i] << " ";
     }
     cout << endl;
 }
@@ -52,7 +52,7 @@ void RecursiveNTT::print_status()
 void RecursiveNTT::run()
 {
     // Start recursion
-    fft_rec(x, n);
+    fft_rec(x_in, n);
 }
 
 void RecursiveNTT::fft_rec(vector<ll>& curr_x, ll curr_n)
@@ -108,7 +108,7 @@ void RecursiveNTT2::print_status(){
     cout << "x:";
     for (int i = 0; i < n; i++)
     {
-        cout << x[i] << " ";
+        cout << x_in[i] << " ";
     }
     cout << endl;
     cout << "y:";
@@ -144,7 +144,7 @@ void RecursiveNTT2::run()
 {
     // Start recursion
 
-    fft_rec2(n, x.data(), y.data(), 1);
+    fft_rec2(n, x_in.data(), y.data(), 1);
 }
 
 
