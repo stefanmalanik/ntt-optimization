@@ -55,9 +55,9 @@ void BasicNTT::run(){
             int S = g[m + i];
             for (int j = k; j < k + t; j++)
             {
-                ll U = x[j], V = (x[j + t] * S) % q;
-                x[j] = (U + V) % q;
-                x[j + t] = ((U - V + q) % q + q) % q; // + q for negative values
+                ll U = x_in[j], V = (x_in[j + t] * S) % q;
+                x_in[j] = (U + V) % q;
+                x_in[j + t] = ((U - V + q) % q + q) % q; // + q for negative values
             }
             k = k + 2 * t;
         }
@@ -107,7 +107,7 @@ ull BasicNTT_Modif::get_ops(){
 
 void BasicNTT_Modif::run(){
     // Permute input at the beginning
-    bit_reverse_permute(x, log2n);
+    bit_reverse_permute(x_in, log2n);
     int t = 2;
     for (int it = 1; it < n; it*=2)
     {
@@ -117,10 +117,10 @@ void BasicNTT_Modif::run(){
             for (int j = 0; j < t/2; j++)
             {
                 int k = i + j + (t / 2);
-                ll U = x[i + j];
-                ll V = (x[k] * g[S]) % q;
-                x[i + j] = (U + V) % q;
-                x[k] = (U - V + q)%q;
+                ll U = x_in[i + j];
+                ll V = (x_in[k] * g[S]) % q;
+                x_in[i + j] = (U + V) % q;
+                x_in[k] = (U - V + q)%q;
                 S = S + n / t;
             }
         }

@@ -36,7 +36,7 @@ void ScottNTT_TP_stride_el::print_status(){
     cout << "x:";
     for (int i = 0; i < n; i++)
     {
-        cout << x[i] << " ";
+        cout << x_in[i] << " ";
     }
     cout << endl;
     cout << "y:";
@@ -114,10 +114,10 @@ void ScottNTT_TP_stride_el::run()
 {
     // Start recursion
     for(int i = 0; i < n; i++){
-        x[i] = reduce(x[i] * r2);
+        x_in[i] = reduce(x_in[i] * r2);
     }
 
-    fft_rec_buf(n, x.data(), y.data(), 1, 2);
+    fft_rec_buf(n, x_in.data(), y.data(), 1, 2);
 
     for(int i = 0; i < n; i++){
         y[i]=reduce(y[i]);  

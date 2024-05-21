@@ -36,7 +36,7 @@ void ScottNTT::print_status(){
     cout << "x:";
     for (int i = 0; i < n; i++)
     {
-        cout << x[i] << " ";
+        cout << x_in[i] << " ";
     }
     cout << endl;
     cout << "y:";
@@ -72,10 +72,10 @@ void ScottNTT::run()
 {
     // Start recursion
     for(int i = 0; i < n; i++){
-        x[i] = reduce(x[i] * r2);
+        x_in[i] = reduce(x_in[i] * r2);
     }
 
-    fft_rec2(n, x.data(), y.data(), 1);
+    fft_rec2(n, x_in.data(), y.data(), 1);
 
     for(int i = 0; i < n; i++){
         y[i]=reduce(y[i]);  
@@ -152,7 +152,7 @@ void ScottNTT_Prec::print_status(){
     cout << "x:";
     for (int i = 0; i < n; i++)
     {
-        cout << x[i] << " ";
+        cout << x_in[i] << " ";
     }
     cout << endl;
     cout << "y:";
@@ -188,10 +188,10 @@ void ScottNTT_Prec::run()
 {
     // Start recursion
     for(int i = 0; i < n; i++){
-        x[i] = reduce(x[i] * r2);
+        x_in[i] = reduce(x_in[i] * r2);
     }
 
-    fft_rec2(n, x.data(), y.data(), 1);
+    fft_rec2(n, x_in.data(), y.data(), 1);
 
     for(int i = 0; i < n; i++){
         y[i]=reduce(y[i]);  

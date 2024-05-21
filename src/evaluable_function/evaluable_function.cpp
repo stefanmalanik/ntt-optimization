@@ -15,22 +15,22 @@ BaseNTT::BaseNTT(int log2n, ll q, ll w):
     q(q),
     w(w),
     g(roots_array(w, q, log2n)),
-    x(n)
+    x_in(n)
 {
     reinitialize();
 }
 
 void BaseNTT::set_input(std::vector<ll> x_p){
-    x = x_p;
+    x_in = x_p;
 }
 
 std::vector<ll> BaseNTT::get_output(){
-    return x;
+    return x_in;
 }
 
 void BaseNTT::reinitialize(){
     for(int i = 0; i < n; i++){
-        x[i] = rand() % q;
+        x_in[i] = rand() % q;
     }
 }
 

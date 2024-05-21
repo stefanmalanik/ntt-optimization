@@ -22,7 +22,7 @@ public:
     const ll q;
     const ll w;
     std::vector<ll> g;
-    std::vector<ll> x;
+    std::vector<ll> x_in;
 
     BaseNTT(int log2n, ll q, ll w);
     virtual ~BaseNTT() = default;

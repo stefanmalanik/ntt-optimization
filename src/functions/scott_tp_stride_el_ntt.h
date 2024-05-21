@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include "evaluable_function/evaluable_function.h"
