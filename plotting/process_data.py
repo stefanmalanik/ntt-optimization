@@ -104,6 +104,13 @@ def main():
             'linewidth': 1.5,
             'markersize':0
         },
+        7: {
+            'color': colors[0],
+            'linestyle': '-',
+            'marker': 'v',
+            'linewidth': 1.5,
+            'markersize':0
+        },
     }
 
     data = build_dict_structure(args.input_path)
@@ -202,6 +209,16 @@ def main():
         y = d['perf']
         kargs = kargs_plot[6]
         line, = plt.plot(x, y, **kargs, label="Scott PreComp+SR")
+        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
+    try:
+        d = data['base_cases']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[7]
+        line, = plt.plot(x, y, **kargs, label="Base cases")
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
