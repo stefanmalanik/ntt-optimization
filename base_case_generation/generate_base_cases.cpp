@@ -229,16 +229,92 @@ void write_aux(std::ofstream &file)
     file << "\n";
 }
 
+// Scaled version for radices
+void write_scaled_reading(std::ofstream &file, int p)
+{
+    int n = 1 << p;
+
+    file << assignement("ll x0", "curr_y[0]");
+    for (int i = 1; i < n; i++)
+    {
+        file << assignement("ll x" + to_string(i), reduce("curr_y[" + to_string(i) + " * stride] * " + reduce("g[n/curr_n*k*" + to_string(i) + "]" + " * r2")));
+    }
+}
+
+void write_scaled_assignement(std::ofstream &file, int p, int num)
+{
+    int n = 1 << p;
+
+    vector<string> prefixes = generate_combinations(num);
+
+    int counter = 0;
+    for (string pref : prefixes)
+    {   
+        if(counter == 0) file << assignement("curr_y[0]", x_var(0, pref) + " + " + x_var(1, pref));
+        else file << assignement("curr_y[" + to_string(counter) + " * stride]", x_var(0, pref) + " + " + x_var(1, pref));
+        counter++;
+    }
+    for (string pref : prefixes)
+    {
+        file << assignement("curr_y[" + to_string(counter) + " * stride]", x_var(0, pref) + " + 2*q - "+ x_var(1, pref));
+        counter++;
+    }
+}
+
+void write_scaled_header(std::ofstream &file, int p)
+{
+    int n = 1 << p;
+    file << "void Base_cases::fft_scaled" + to_string(n) + "(ll* curr_y, int stride, int k, int curr_n)" + "\n";
+}
+
+
+
+void write_scaled_body(std::ofstream &file, int p)
+{
+    int n = 1 << p;
+
+    file << indent << "// Stage 1: \n";
+    write_scaled_reading(file, p);
+    file << "\n";
+
+    for (int i = 0; i < p-1; i++)
+    {
+        file << indent << "// Stage " + to_string(i+2) + ": " + "\n";
+        write_stage(file, p, i);
+        file << "\n";
+    }
+
+    file << indent << "// Stage " + to_string(p+1) + ": " + "\n";
+    write_scaled_assignement(file, p, p-1);
+    file << "\n";
+}
+
+
+
+void write_scaled_func(std::ofstream &file, int p)
+{
+    int n = 1 << p;
+
+    write_scaled_header(file, p);
+    file << "{" << "\n";
+    write_scaled_body(file, p);
+    file << "}" << "\n";
+}
+
+
+
 int main()
 {
-    for (int p = 2; p <= 6; p++)
+    std::string bc_dir = "../src/base_case_functions";
+    if(!std::filesystem::exists(bc_dir)){
+        std::filesystem::create_directories(bc_dir);
+    }
+
+    // base cases for unrolling
+    for (int p = 1; p <= 6; p++)
     {
         int n = 1 << p;
 
-        std::string bc_dir = "../src/base_case_functions";
-        if(!std::filesystem::exists(bc_dir)){
-            std::filesystem::create_directories(bc_dir);
-        }
         std::string filename = bc_dir + "/"
                             + "fft_base_case"
                             + std::to_string(n);
@@ -247,6 +323,23 @@ int main()
 
         write_aux(file);
         write_func(file, p);
+
+        file.close();
+    }
+
+    // scaled base cases for radices
+    for (int p = 1; p <= 6; p++)
+    {
+        int n = 1 << p;
+
+        std::string filename = bc_dir + "/"
+                            + "fft_scaled"
+                            + std::to_string(n);
+
+        std::ofstream file(filename + ".cpp");
+
+        write_aux(file);
+        write_scaled_func(file, p);
 
         file.close();
     }
