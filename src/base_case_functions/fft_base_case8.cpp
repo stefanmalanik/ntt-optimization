@@ -2,66 +2,50 @@
 
 void Base_cases::fft_base_case8(ll* curr_x, ll* curr_y, int stride)
 {
-	// The stride
+	// Stage 1: 
+	ll x0 = curr_x[0];
+	ll x1 = curr_x[1 * stride];
+	ll x2 = curr_x[2 * stride];
+	ll x3 = curr_x[3 * stride];
+	ll x4 = curr_x[4 * stride];
+	ll x5 = curr_x[5 * stride];
+	ll x6 = curr_x[6 * stride];
+	ll x7 = curr_x[7 * stride];
 
-	int curr_stride = 2 * stride;
-	int s;
-
-	// The g-s
-
-	ll g0 = reduce(g[0] * r2);
+	// Stage 2: 
 	ll g4_1 = reduce(g[n >> 2] * r2);
+
+	ll x0p = x0 + x4;
+	ll x0m = x0 + 2*q - x4;
+	ll x1p = x1 + x5;
+	ll x1m = x1 + 2*q - x5;
+	ll x2p = x2 + x6;
+	ll x2m = reduce((x2 + 2*q - x6) * g4_1);
+	ll x3p = x3 + x7;
+	ll x3m = reduce((x3 + 2*q - x7) * g4_1);
+
+	// Stage 3: 
 	ll g8_1 = reduce(g[(n >> 3) * 1] * r2);
 	ll g8_2 = reduce(g[(n >> 3) * 2] * r2);
 	ll g8_3 = reduce(g[(n >> 3) * 3] * r2);
 
-	// The core
+	ll x0pp = x0p + x2p;
+	ll x0mp = x0m + x2m;
+	ll x0pm = x0p + 2*q - x2p;
+	ll x0mm = x0m + 2*q - x2m;
+	ll x1pp = x1p + x3p;
+	ll x1mp = reduce((x1m + x3m) * g8_1);
+	ll x1pm = reduce((x1p + 2*q - x3p) * g8_2);
+	ll x1mm = reduce((x1m + 2*q - x3m) * g8_3);
 
-	s = 0;
-	ll CASE8_1_CASE4_1_CASE2_1_t1 = curr_x[s];
-	s += curr_stride;
-	ll CASE8_1_CASE4_1_CASE2_2_t1 = curr_x[s];
-	s += curr_stride;
-	ll CASE8_1_CASE4_1_CASE2_1_u1 = reduce(curr_x[s] * g0);
-	s += curr_stride;
-	ll CASE8_1_CASE4_1_CASE2_2_u1 = reduce(curr_x[s] * g0);
-	ll CASE8_1_CASE4_1_t1 = CASE8_1_CASE4_1_CASE2_1_t1 + CASE8_1_CASE4_1_CASE2_1_u1;
-	ll CASE8_1_CASE4_1_t2 = CASE8_1_CASE4_1_CASE2_1_t1 + 2*q - CASE8_1_CASE4_1_CASE2_1_u1;
-	ll CASE8_1_CASE4_1_u1 = reduce((CASE8_1_CASE4_1_CASE2_2_t1 + CASE8_1_CASE4_1_CASE2_2_u1) * g0);
-	ll CASE8_1_CASE4_1_u2 = reduce((CASE8_1_CASE4_1_CASE2_2_t1 + 2*q - CASE8_1_CASE4_1_CASE2_2_u1) * g4_1);
+	// Stage 4: 
+	curr_y[0] = x0pp + x1pp;
+	curr_y[1] = x0mp + x1mp;
+	curr_y[2] = x0pm + x1pm;
+	curr_y[3] = x0mm + x1mm;
+	curr_y[4] = x0pp + 2*q - x1pp;
+	curr_y[5] = x0mp + 2*q - x1mp;
+	curr_y[6] = x0pm + 2*q - x1pm;
+	curr_y[7] = x0mm + 2*q - x1mm;
 
-
-	s = 0 + (curr_stride >> 1);
-	ll CASE8_1_CASE4_2_CASE2_1_t1 = curr_x[s];
-	s += curr_stride;
-	ll CASE8_1_CASE4_2_CASE2_2_t1 = curr_x[s];
-	s += curr_stride;
-	ll CASE8_1_CASE4_2_CASE2_1_u1 = reduce(curr_x[s] * g0);
-	s += curr_stride;
-	ll CASE8_1_CASE4_2_CASE2_2_u1 = reduce(curr_x[s] * g0);
-	ll CASE8_1_CASE4_2_t1 = CASE8_1_CASE4_2_CASE2_1_t1 + CASE8_1_CASE4_2_CASE2_1_u1;
-	ll CASE8_1_CASE4_2_t2 = CASE8_1_CASE4_2_CASE2_1_t1 + 2*q - CASE8_1_CASE4_2_CASE2_1_u1;
-	ll CASE8_1_CASE4_2_u1 = reduce((CASE8_1_CASE4_2_CASE2_2_t1 + CASE8_1_CASE4_2_CASE2_2_u1) * g0);
-	ll CASE8_1_CASE4_2_u2 = reduce((CASE8_1_CASE4_2_CASE2_2_t1 + 2*q - CASE8_1_CASE4_2_CASE2_2_u1) * g4_1);
-
-
-	ll CASE8_1_t1 = CASE8_1_CASE4_1_t1 + CASE8_1_CASE4_1_u1;
-	ll CASE8_1_t2 = CASE8_1_CASE4_1_t2 + CASE8_1_CASE4_1_u2;
-	ll CASE8_1_t3 = CASE8_1_CASE4_1_t1 + 2*q - CASE8_1_CASE4_1_u1;
-	ll CASE8_1_t4 = CASE8_1_CASE4_1_t2 + 2*q - CASE8_1_CASE4_1_u2;
-	ll CASE8_1_u1 = reduce((CASE8_1_CASE4_2_t1 + CASE8_1_CASE4_2_u1) * g0);
-	ll CASE8_1_u2 = reduce((CASE8_1_CASE4_2_t2 + CASE8_1_CASE4_2_u2) * g8_1);
-	ll CASE8_1_u3 = reduce((CASE8_1_CASE4_2_t1 + 2*q - CASE8_1_CASE4_2_u1) * g8_2);
-	ll CASE8_1_u4 = reduce((CASE8_1_CASE4_2_t2 + 2*q - CASE8_1_CASE4_2_u2) * g8_3);
-
-	// The assignement
-
-	curr_y[0] = CASE8_1_t1 + CASE8_1_u1;
-	curr_y[1] = CASE8_1_t2 + CASE8_1_u2;
-	curr_y[2] = CASE8_1_t3 + CASE8_1_u3;
-	curr_y[3] = CASE8_1_t4 + CASE8_1_u4;
-	curr_y[4] = CASE8_1_t1 + 2*q - CASE8_1_u1;
-	curr_y[5] = CASE8_1_t2 + 2*q - CASE8_1_u2;
-	curr_y[6] = CASE8_1_t3 + 2*q - CASE8_1_u3;
-	curr_y[7] = CASE8_1_t4 + 2*q - CASE8_1_u4;
 }

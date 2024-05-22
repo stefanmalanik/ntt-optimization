@@ -40,22 +40,32 @@ string brackets(string s)
             + ")";
 }
 
-string vart_name(string prefix, int p, int b, int i)
+string x_var(int num, string suffix)
 {
-    int n = 1 << p;
-    return prefix + "CASE" + to_string(n) + "_" + to_string(b) + "_t" + to_string(i);
+    return "x" + to_string(num)+suffix;
 }
 
-string varu_name(string prefix, int p, int b, int i)
+vector<string> generate_combinations(int len)
 {
-    int n = 1 << p;
-    return prefix + "CASE" + to_string(n) + "_" + to_string(b) + "_u" + to_string(i);
-}
+    if(len == 0)
+    {
+        return {""};
+    }
 
-void write_stride(std::ofstream &file, int p)
-{   
-    file << assignement("int curr_stride", to_string(1 << (p-2)) + " * stride");
-    file << indent << "int s" << endline;
+    vector<string> res_prev = generate_combinations(len-1);
+
+    vector<string> res;
+
+    for (string s : res_prev)
+    {
+        res.push_back(s + "p");
+    }
+    for (string s : res_prev)
+    {
+        res.push_back(s + "m");
+    }
+
+    return res;
 }
 
 void write_gs(std::ofstream &file, int p)
@@ -64,94 +74,108 @@ void write_gs(std::ofstream &file, int p)
 
     if(p == 2)
     {
-        file << assignement("ll g0", reduce("g[0] * r2")); 
         file << assignement("ll g4_1", reduce("g[n >> 2] * r2")); 
         return;
     }
-
-    write_gs(file, p-1);
-
-    for (int i = 1; i < (n >> 1); i++)
+    else
     {
-        file << assignement("ll " + varg_name(n, i),  reduce("g[(n >> " + to_string(p) + ") * " + to_string(i) + "] * r2"));
-    }
-}
-
-void write_core(std::ofstream &file, int p, string prefix, int b, vector<int> curr_stride_shifts)
-{
-    int n = 1 << p;
-
-    
-    string ext_prefix = prefix+"CASE"+to_string(n)+"_"+to_string(b)+"_";
-
-    if(p == 2)
-    {   
-        string curr_sum = "0";
-        for (int i = 0; i < curr_stride_shifts.size(); i++)
+        for (int i = 1; i < (n >> 1); i++)
         {
-            curr_sum = curr_sum + " + (curr_stride >> " + to_string(curr_stride_shifts[i]) + ")";
+            file << assignement("ll " + varg_name(n, i),  reduce("g[(n >> " + to_string(p) + ") * " + to_string(i) + "] * r2"));
         }
-        
-        file << assignement("s", curr_sum);
-
-        file << assignement ("ll " + vart_name(ext_prefix, p-1, 1, 1), "curr_x[s]");
-        file << indent << "s += curr_stride" << endline;
-        file << assignement("ll " + vart_name(ext_prefix, p-1, 2, 1), "curr_x[s]");
-        file << indent << "s += curr_stride" << endline;
-        file << assignement("ll " + varu_name(ext_prefix, p-1, 1, 1), reduce("curr_x[s] * g0"));
-        file << indent << "s += curr_stride" << endline;
-        file << assignement("ll " + varu_name(ext_prefix, p-1, 2, 1), reduce("curr_x[s] * g0"));
-
-        file << assignement("ll " + vart_name(prefix, p, b, 1), vart_name(ext_prefix, p-1, 1, 1) + " + " + varu_name(ext_prefix, p-1, 1, 1));
-        file << assignement("ll " + vart_name(prefix, p, b, 2), vart_name(ext_prefix, p-1, 1, 1) + " + 2*q - " + varu_name(ext_prefix, p-1, 1, 1) );
-        file << assignement("ll " + varu_name(prefix, p, b, 1), reduce("("+vart_name(ext_prefix, p-1, 2, 1) + " + " + varu_name(ext_prefix, p-1, 2, 1) + ") * g0"));
-        file << assignement("ll " + varu_name(prefix, p, b, 2), reduce("("+vart_name(ext_prefix, p-1, 2, 1) + " + 2*q - " + varu_name(ext_prefix, p-1, 2, 1)+ ") * g4_1"));
-        return;
     }
-
-
-    write_core(file, p-1, ext_prefix, 1, curr_stride_shifts);
-    file << "\n\n";
-
-    curr_stride_shifts.push_back((p-2));
-    write_core(file, p-1, ext_prefix, 2, curr_stride_shifts);
-    file << "\n\n";
-
-    for (int i = 1; i <= (n >> 2); i++)
-    {
-        file << assignement("ll "+ vart_name(prefix, p, b, i), vart_name(ext_prefix, p-1, 1, i) + " + " + varu_name(ext_prefix, p-1, 1, i));
-    }
-    for (int i = 1; i <= (n >> 2); i++)
-    {
-        file << assignement("ll "+ vart_name(prefix, p, b, (n >> 2) + i), vart_name(ext_prefix, p-1, 1, i) + " + 2*q - " + varu_name(ext_prefix, p-1, 1, i));
-    }
-
-    for (int i = 1; i <= (n >> 2); i++)
-    {
-        if(i == 1) file << assignement("ll "+ varu_name(prefix, p, b, i), reduce(brackets(vart_name(ext_prefix, p-1, 2, i) + " + " + varu_name(ext_prefix, p-1, 2, i)) + " * g0"));
-        else file << assignement("ll "+ varu_name(prefix, p, b, i), reduce(brackets(vart_name(ext_prefix, p-1, 2, i) + " + " + varu_name(ext_prefix, p-1, 2, i)) + " * " + varg_name(n, i-1)));
-    }
-    for (int i = 1; i <= (n >> 2); i++)
-    {
-        file << assignement("ll "+ varu_name(prefix, p, b, (n >> 2) + i), reduce(brackets(vart_name(ext_prefix, p-1, 2, i) + " + 2*q - " + varu_name(ext_prefix, p-1, 2, i)) + " * " + varg_name(n, (n >> 2) + i-1)));
-    }
-    
 }
 
-
-
-void write_assignement(std::ofstream &file, int p, string prefix, int b)
+void write_reading(std::ofstream &file, int p)
 {
     int n = 1 << p;
 
-    for (int i = 1; i <= (n >> 1); i++)
+    file << assignement("ll x0", "curr_x[0]");
+    for (int i = 1; i < n; i++)
     {
-        file << assignement("curr_y["+to_string(i-1)+"]", vart_name(prefix,p,b,i) + " + " +  varu_name(prefix,p,b,i));
+        file << assignement("ll x" + to_string(i), "curr_x[" + to_string(i) + " * stride]");
     }
+}
 
-    for (int i = 1; i <= (n >> 1); i++)
+void write_stage(std::ofstream &file, int p, int num)
+{
+    int n = 1 << p;
+
+    int max_n = (n >> (num + 1));
+    int highest_count = (n >> (2 + num));
+    int stage_p = num + 2;
+    int stage_n = (1 << stage_p);
+
+    write_gs(file, stage_p);
+    file << "\n";
+
+    if (num == 0)
     {
-        file << assignement("curr_y["+to_string((n >> 1) + i-1)+"]", vart_name(prefix,p,b,i) + " + 2*q - " +  varu_name(prefix,p,b,i));
+        int i = 0;
+        for (; i < max_n - highest_count; i++)
+        {
+            file << assignement("ll " + x_var(i, "p"), x_var(i, "") + " + " + x_var(i + max_n, ""));
+            file << assignement("ll " + x_var(i, "m"), x_var(i, "") + " + 2*q - " + x_var(i + max_n, ""));
+        }
+
+        for (; i < max_n; i++)
+        {
+            file << assignement("ll " + x_var(i, "p"), x_var(i, "") + " + " + x_var(i + max_n, ""));
+            file << assignement("ll " + x_var(i, "m"), reduce(brackets(x_var(i, "") + " + 2*q - " + x_var(i + max_n, "")) + " * " + "g4_1"));
+        }
+    }
+    else
+    {
+        vector<string> prefixes = generate_combinations(num);
+
+        int i = 0;
+        for (; i < max_n - highest_count; i++)
+        {
+            for (string pref : prefixes)
+            {
+                file << assignement("ll " + x_var(i, pref + "p"), x_var(i, pref) + " + " + x_var(i + max_n, pref));
+            }
+            for (string pref : prefixes)
+            {
+                file << assignement("ll " + x_var(i, pref + "m"), x_var(i, pref) + " + 2*q - "+ x_var(i + max_n, pref));
+            }
+        }
+
+        for (; i < max_n; i++)
+        {
+            int counter = 0;
+            for (string pref : prefixes)
+            {
+                if(counter == 0) file << assignement("ll " + x_var(i, pref + "p"), x_var(i, pref) + " + " + x_var(i + max_n, pref));
+                else file << assignement("ll " + x_var(i, pref + "p"), reduce(brackets(x_var(i, pref) + " + " + x_var(i + max_n, pref)) +  " * " + varg_name(stage_n, counter)));
+
+                counter++;
+            }
+            for (string pref : prefixes)
+            {
+                file << assignement("ll " + x_var(i, pref + "m"), reduce(brackets(x_var(i, pref) + " + 2*q - "+ x_var(i + max_n, pref)) + " * " + varg_name(stage_n, counter)));
+                counter++;
+            }
+        }
+    }
+}
+
+void write_assignement(std::ofstream &file, int p, int num)
+{
+    int n = 1 << p;
+
+    vector<string> prefixes = generate_combinations(num);
+
+    int counter = 0;
+    for (string pref : prefixes)
+    {
+        file << assignement("curr_y[" + to_string(counter) + "]", x_var(0, pref) + " + " + x_var(1, pref));
+        counter++;
+    }
+    for (string pref : prefixes)
+    {
+        file << assignement("curr_y[" + to_string(counter) + "]", x_var(0, pref) + " + 2*q - "+ x_var(1, pref));
+        counter++;
     }
 }
 
@@ -161,20 +185,26 @@ void write_header(std::ofstream &file, int p)
     file << "void Base_cases::fft_base_case" + to_string(n) + "(ll* curr_x, ll* curr_y, int stride)" + "\n";
 }
 
+
+
 void write_body(std::ofstream &file, int p)
 {
     int n = 1 << p;
-    file << indent << "// The stride\n\n";
-    write_stride(file, p);
-    file <<"\n";
-    file << indent << "// The g-s\n\n";
-    write_gs(file, p);
-    file <<"\n";
-    file << indent << "// The core\n\n";
-    write_core(file, p, "", 1, vector<int>());
-    file <<"\n";
-    file << indent << "// The assignement\n\n";
-    write_assignement(file, p, "", 1);
+
+    file << indent << "// Stage 1: \n";
+    write_reading(file, p);
+    file << "\n";
+
+    for (int i = 0; i < p-1; i++)
+    {
+        file << indent << "// Stage " + to_string(i+2) + ": " + "\n";
+        write_stage(file, p, i);
+        file << "\n";
+    }
+
+    file << indent << "// Stage " + to_string(p+1) + ": " + "\n";
+    write_assignement(file, p, p-1);
+    file << "\n";
 }
 
 void write_func(std::ofstream &file, int p)

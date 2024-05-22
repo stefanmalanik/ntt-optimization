@@ -39,6 +39,5 @@ private:
     void fft_base_case16(ll* curr_x, ll* curr_y, int stride);
     void fft_base_case32(ll* curr_x, ll* curr_y, int stride);
     void fft_base_case64(ll* curr_x, ll* curr_y, int stride);
-    void fft_scaled(int radix, ll* curr_x, int stride, int k);
-    void mult(ll& x, ll* curr_y, ll d, int idx, int stride);
+    void fft_scaled(int radix, ll* curr_y, int stride, int k, int curr_n);
 };
