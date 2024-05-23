@@ -17,8 +17,25 @@ Base_cases::Base_cases(int log2n, ll q_p, ll w_p):
     r2 = (r2 * r2) % q_p;
 }
 
+std::string Base_cases::get_base_cases()
+{
+    string res = "-bc";
+    if(use_base_case2()) res = res + "-2";
+    if(use_base_case4()) res = res + "-4";
+    if(use_base_case8()) res = res + "-8";
+    if(use_base_case16()) res = res + "-16";
+    if(use_base_case32()) res = res + "-32";
+    if(use_base_case64()) res = res + "-64";
+    return res;
+}
+
+std::string Base_cases::get_radix()
+{
+    return "-r-" + to_string(choose_radix());
+}
+
 std::string Base_cases::get_name(){
-    return get_static_name() + "_" + to_string(n);
+    return get_static_name() + get_base_cases() + get_radix() + "_" + to_string(n);
 }
 
 std::string Base_cases::get_static_name()
@@ -98,7 +115,7 @@ bool Base_cases::use_base_case32()
 
 bool Base_cases::use_base_case16()
 {
-    return false;
+    return true;
 }
 
 bool Base_cases::use_base_case8()
@@ -108,7 +125,7 @@ bool Base_cases::use_base_case8()
 
 bool Base_cases::use_base_case4()
 {
-    return true;
+    return false;
 }
 
 bool Base_cases::use_base_case2()
@@ -118,7 +135,7 @@ bool Base_cases::use_base_case2()
 
 int Base_cases::choose_radix()
 {
-    return 64;
+    return 2;
 }
 
 ll Base_cases::reduce(ll x){

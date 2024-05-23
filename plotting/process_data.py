@@ -1,4 +1,5 @@
 from matplotlib import pyplot as plt
+from matplotlib import cm
 from plot_utils import Plotting
 from line_annot import line_annotate
 
@@ -53,6 +54,7 @@ def main():
 
 
     colors = ['#6A6A6A', '#2C3539', '#008080', 'blue', 'red']
+    color_palette = cm.get_cmap('viridis', 6).colors
 
     kargs_plot = {
         0: {
@@ -106,6 +108,48 @@ def main():
         },
         7: {
             'color': colors[0],
+            'linestyle': '-',
+            'marker': 'v',
+            'linewidth': 1.5,
+            'markersize':0
+        },
+        8: {
+            'color': color_palette[0],
+            'linestyle': '-',
+            'marker': 'v',
+            'linewidth': 1.5,
+            'markersize':0
+        },
+        9: {
+            'color': color_palette[1],
+            'linestyle': '-',
+            'marker': 'v',
+            'linewidth': 1.5,
+            'markersize':0
+        },
+        10: {
+            'color': color_palette[2],
+            'linestyle': '-',
+            'marker': 'v',
+            'linewidth': 1.5,
+            'markersize':0
+        },
+        11: {
+            'color': color_palette[3],
+            'linestyle': '-',
+            'marker': 'v',
+            'linewidth': 1.5,
+            'markersize':0
+        },
+        12: {
+            'color': color_palette[4],
+            'linestyle': '-',
+            'marker': 'v',
+            'linewidth': 1.5,
+            'markersize':0
+        },
+        13: {
+            'color': color_palette[5],
             'linestyle': '-',
             'marker': 'v',
             'linewidth': 1.5,
@@ -214,14 +258,66 @@ def main():
         pass
 
     try:
-        d = data['base_cases']
+        d = data['base-cases-bc-2-r-2']
         x = d['n_arr']
         y = d['perf']
-        kargs = kargs_plot[7]
-        line, = plt.plot(x, y, **kargs, label="Base cases")
+        kargs = kargs_plot[8]
+        line, = plt.plot(x, y, **kargs, label="Base cases B2 R2")
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
+
+    try:
+        d = data['base-cases-bc-4-r-2']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[9]
+        line, = plt.plot(x, y, **kargs, label="Base cases B4 R2")
+        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
+    try:
+        d = data['base-cases-bc-8-r-2']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[10]
+        line, = plt.plot(x, y, **kargs, label="Base cases B8 R2")
+        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+    
+    try:
+        d = data['base-cases-bc-16-r-2']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[11]
+        line, = plt.plot(x, y, **kargs, label="Base cases B16 R2")
+        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+    
+    try:
+        d = data['base-cases-bc-32-r-2']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[12]
+        line, = plt.plot(x, y, **kargs, label="Base cases B32 R2")
+        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
+    
+    try:
+        d = data['base-cases-bc-64-r-2']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[13]
+        line, = plt.plot(x, y, **kargs, label="Base cases B64 R2")
+        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
 
     plt.legend()
 

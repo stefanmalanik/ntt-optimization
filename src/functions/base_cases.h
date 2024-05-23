@@ -27,6 +27,8 @@ private:
     ull get_ops_rec(ll curr_n);
     void print_status();
     ll reduce(ll x);
+    std::string get_base_cases();
+    std::string get_radix();
     int choose_radix();
     bool use_base_case2();
     bool use_base_case4();
