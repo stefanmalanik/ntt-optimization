@@ -193,14 +193,15 @@ void Base_cases::fft_rec(int curr_n, int log2_curr_n, int q2,  ll* curr_x, ll* c
 
     int log_radix = get_log_radix();
     if(log2_curr_n < log_radix) log_radix = log2_curr_n;
+    int log_m = log2_curr_n - log_radix;
 
     int radix = 1 << log_radix;
-    int m = 1 << (log2_curr_n - log_radix);
+    int m = 1 << log_m;
 
     // Split on tasks
     for (int i = 0; i < radix; i++)
     {
-        fft_rec(m, log2_curr_n - 1, q2,  curr_x + i*stride, curr_y + i*m, stride << log_radix);
+        fft_rec(m, log_m, q2,  curr_x + i*stride, curr_y + i*m, stride << log_radix);
     }
 
     int idx = n >> log2_curr_n;
