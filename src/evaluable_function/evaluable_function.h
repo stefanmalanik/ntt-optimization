@@ -17,7 +17,7 @@ public:
 class BaseNTT : public EvaluableFunction
 {
 public:
-    const int n;
+    const ll n;
     const int log2n;
     const ll q;
     const ll w;

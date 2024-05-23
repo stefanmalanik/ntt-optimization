@@ -54,7 +54,7 @@ def main():
 
 
     colors = ['#6A6A6A', '#2C3539', '#008080', 'blue', 'red']
-    color_palette = cm.get_cmap('viridis', 7).colors
+    color_palette = cm.get_cmap('viridis', 8).colors
 
     kargs_plot = {
         0: {
@@ -157,6 +157,13 @@ def main():
         },
         14: {
             'color': color_palette[6],
+            'linestyle': '-',
+            'marker': 'v',
+            'linewidth': 1.5,
+            'markersize':0
+        },
+        15: {
+            'color': color_palette[7],
             'linestyle': '-',
             'marker': 'v',
             'linewidth': 1.5,
@@ -334,7 +341,16 @@ def main():
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
-
+    
+    try:
+        d = data['base-cases-bc-16-r-4']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[15]
+        line, = plt.plot(x, y, **kargs, label="Base cases B16 R4")
+        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
 
     plt.legend()
 

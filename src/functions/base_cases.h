@@ -8,6 +8,17 @@
 
 typedef unsigned __int128 __uint128_t;
 
+
+#define use_base_case(num) \
+    bool use_base_case##num();
+
+#define fft_base_case(num) \
+    void fft_base_case##num(ll* curr_x, ll* curr_y, int q2, int stride);
+
+#define fft_scaled(num) \
+    void fft_scaled##num(ll* curr_y, int q2, int stride, int idx);
+
+
 // Version optimized with strength reduction, common subexpression elimination
 class Base_cases : public BaseNTT
 {
@@ -28,26 +39,26 @@ public:
     void print_status();
 protected:
     ll reduce(ll x);
-    std::string get_base_cases();
+    std::string get_name_base_cases();
     std::string get_name_radix();
     int get_log_radix();
-    bool use_base_case2();
-    bool use_base_case4();
-    bool use_base_case8();
-    bool use_base_case16();
-    bool use_base_case32();
-    bool use_base_case64();
+    use_base_case(2);
+    use_base_case(4);
+    use_base_case(8);
+    use_base_case(16);
+    use_base_case(32);
+    use_base_case(64);
     void fft_rec(int curr_n, int log2_curr_n, int q2, ll* curr_x, ll* curr_y, int stride);
-    void fft_base_case2(ll* curr_x,int q2, ll* curr_y, int stride);
-    void fft_base_case4(ll* curr_x,int q2, ll* curr_y, int stride);
-    void fft_base_case8(ll* curr_x,int q2, ll* curr_y, int stride);
-    void fft_base_case16(ll* curr_x,int q2, ll* curr_y, int stride);
-    void fft_base_case32(ll* curr_x,int q2, ll* curr_y, int stride);
-    void fft_base_case64(ll* curr_x,int q2, ll* curr_y, int stride);
-    void fft_scaled2(ll* curr_y,int q2, int stride, int k, int idx);
-    void fft_scaled4(ll* curr_y,int q2, int stride, int k, int idx);
-    void fft_scaled8(ll* curr_y,int q2, int stride, int k, int idx);
-    void fft_scaled16(ll* curr_y,int q2, int stride, int k, int idx);
-    void fft_scaled32(ll* curr_y,int q2, int stride, int k, int idx);
-    void fft_scaled64(ll* curr_y,int q2, int stride, int k, int idx);
+    fft_base_case(2);
+    fft_base_case(4);
+    fft_base_case(8);
+    fft_base_case(16);
+    fft_base_case(32);
+    fft_base_case(64);
+    fft_scaled(2);
+    fft_scaled(4);
+    fft_scaled(8);
+    fft_scaled(16);
+    fft_scaled(32);
+    fft_scaled(64);
 };

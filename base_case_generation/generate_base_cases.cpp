@@ -183,7 +183,7 @@ void write_assignement(std::ofstream &file, int p, int num)
 void write_header(std::ofstream &file, int p)
 {
     int n = 1 << p;
-    file << "void Base_cases::fft_base_case" + to_string(n) + "(ll* curr_x, int q2, ll* curr_y, int stride)" + "\n";
+    file << "void Base_cases::fft_base_case" + to_string(n) + "(ll* curr_x, ll* curr_y, int q2, int stride)" + "\n";
 }
 
 
@@ -235,8 +235,6 @@ void write_scaled_reading(std::ofstream &file, int p)
 {
     int n = 1 << p; 
 
-    file << assignement("idx", "idx * k");
-
     file << assignement("ll x0", "curr_y[0]");
     for (int i = 1; i < n; i++)
     {
@@ -267,7 +265,7 @@ void write_scaled_assignement(std::ofstream &file, int p, int num)
 void write_scaled_header(std::ofstream &file, int p)
 {
     int n = 1 << p;
-    file << "void Base_cases::fft_scaled" + to_string(n) + "(ll* curr_y, int q2, int stride, int k, int idx)" + "\n";
+    file << "void Base_cases::fft_scaled" + to_string(n) + "(ll* curr_y, int q2, int stride, int idx)" + "\n";
 }
 
 

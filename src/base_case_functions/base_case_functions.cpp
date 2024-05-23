@@ -1,6 +1,6 @@
 #include "../functions/base_cases.h"
 
-void Base_cases::fft_base_case2(ll* curr_x, int q2, ll* curr_y, int stride)
+void Base_cases::fft_base_case2(ll* curr_x, ll* curr_y, int q2, int stride)
 {
 	// Stage 1: 
 	ll x0 = curr_x[0];
@@ -13,7 +13,7 @@ void Base_cases::fft_base_case2(ll* curr_x, int q2, ll* curr_y, int stride)
 }
 
 
-void Base_cases::fft_base_case4(ll* curr_x, int q2, ll* curr_y, int stride)
+void Base_cases::fft_base_case4(ll* curr_x, ll* curr_y, int q2, int stride)
 {
 	// Stage 1: 
 	ll x0 = curr_x[0];
@@ -38,7 +38,7 @@ void Base_cases::fft_base_case4(ll* curr_x, int q2, ll* curr_y, int stride)
 }
 
 
-void Base_cases::fft_base_case8(ll* curr_x, int q2, ll* curr_y, int stride)
+void Base_cases::fft_base_case8(ll* curr_x, ll* curr_y, int q2, int stride)
 {
 	// Stage 1: 
 	ll x0 = curr_x[0];
@@ -90,7 +90,7 @@ void Base_cases::fft_base_case8(ll* curr_x, int q2, ll* curr_y, int stride)
 }
 
 
-void Base_cases::fft_base_case16(ll* curr_x, int q2, ll* curr_y, int stride)
+void Base_cases::fft_base_case16(ll* curr_x, ll* curr_y, int q2, int stride)
 {
 	// Stage 1: 
 	ll x0 = curr_x[0];
@@ -201,7 +201,7 @@ void Base_cases::fft_base_case16(ll* curr_x, int q2, ll* curr_y, int stride)
 }
 
 
-void Base_cases::fft_base_case32(ll* curr_x, int q2, ll* curr_y, int stride)
+void Base_cases::fft_base_case32(ll* curr_x, ll* curr_y, int q2, int stride)
 {
 	// Stage 1: 
 	ll x0 = curr_x[0];
@@ -443,7 +443,7 @@ void Base_cases::fft_base_case32(ll* curr_x, int q2, ll* curr_y, int stride)
 }
 
 
-void Base_cases::fft_base_case64(ll* curr_x, int q2, ll* curr_y, int stride)
+void Base_cases::fft_base_case64(ll* curr_x, ll* curr_y, int q2, int stride)
 {
 	// Stage 1: 
 	ll x0 = curr_x[0];
@@ -976,10 +976,9 @@ void Base_cases::fft_base_case64(ll* curr_x, int q2, ll* curr_y, int stride)
 }
 
 
-void Base_cases::fft_scaled2(ll* curr_y, int q2, int stride, int k, int idx)
+void Base_cases::fft_scaled2(ll* curr_y, int q2, int stride, int idx)
 {
 	// Stage 1: 
-	idx = idx * k;
 	ll x0 = curr_y[0];
 	ll x1 = reduce(curr_y[1 * stride] * g[idx*1]);
 
@@ -988,10 +987,9 @@ void Base_cases::fft_scaled2(ll* curr_y, int q2, int stride, int k, int idx)
 	curr_y[1 * stride] = x0 + q2 - x1;
 
 }
-void Base_cases::fft_scaled4(ll* curr_y, int q2, int stride, int k, int idx)
+void Base_cases::fft_scaled4(ll* curr_y, int q2, int stride, int idx)
 {
 	// Stage 1: 
-	idx = idx * k;
 	ll x0 = curr_y[0];
 	ll x1 = reduce(curr_y[1 * stride] * g[idx*1]);
 	ll x2 = reduce(curr_y[2 * stride] * g[idx*2]);
@@ -1012,10 +1010,9 @@ void Base_cases::fft_scaled4(ll* curr_y, int q2, int stride, int k, int idx)
 	curr_y[3 * stride] = x0m + q2 - x1m;
 
 }
-void Base_cases::fft_scaled8(ll* curr_y, int q2, int stride, int k, int idx)
+void Base_cases::fft_scaled8(ll* curr_y, int q2, int stride, int idx)
 {
 	// Stage 1: 
-	idx = idx * k;
 	ll x0 = curr_y[0];
 	ll x1 = reduce(curr_y[1 * stride] * g[idx*1]);
 	ll x2 = reduce(curr_y[2 * stride] * g[idx*2]);
@@ -1063,10 +1060,9 @@ void Base_cases::fft_scaled8(ll* curr_y, int q2, int stride, int k, int idx)
 	curr_y[7 * stride] = x0mm + q2 - x1mm;
 
 }
-void Base_cases::fft_scaled16(ll* curr_y, int q2, int stride, int k, int idx)
+void Base_cases::fft_scaled16(ll* curr_y, int q2, int stride, int idx)
 {
 	// Stage 1: 
-	idx = idx * k;
 	ll x0 = curr_y[0];
 	ll x1 = reduce(curr_y[1 * stride] * g[idx*1]);
 	ll x2 = reduce(curr_y[2 * stride] * g[idx*2]);
@@ -1173,10 +1169,9 @@ void Base_cases::fft_scaled16(ll* curr_y, int q2, int stride, int k, int idx)
 	curr_y[15 * stride] = x0mmm + q2 - x1mmm;
 
 }
-void Base_cases::fft_scaled32(ll* curr_y, int q2, int stride, int k, int idx)
+void Base_cases::fft_scaled32(ll* curr_y, int q2, int stride, int idx)
 {
 	// Stage 1: 
-	idx = idx * k;
 	ll x0 = curr_y[0];
 	ll x1 = reduce(curr_y[1 * stride] * g[idx*1]);
 	ll x2 = reduce(curr_y[2 * stride] * g[idx*2]);
@@ -1414,10 +1409,9 @@ void Base_cases::fft_scaled32(ll* curr_y, int q2, int stride, int k, int idx)
 	curr_y[31 * stride] = x0mmmm + q2 - x1mmmm;
 
 }
-void Base_cases::fft_scaled64(ll* curr_y, int q2, int stride, int k, int idx)
+void Base_cases::fft_scaled64(ll* curr_y, int q2, int stride, int idx)
 {
 	// Stage 1: 
-	idx = idx * k;
 	ll x0 = curr_y[0];
 	ll x1 = reduce(curr_y[1 * stride] * g[idx*1]);
 	ll x2 = reduce(curr_y[2 * stride] * g[idx*2]);

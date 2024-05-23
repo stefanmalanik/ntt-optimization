@@ -6,6 +6,19 @@
 
 using namespace std;
 
+#define base_case(num) \
+     case num: \
+        if(use_base_case##num()) {fft_base_case##num(curr_x, curr_y, q2, stride); return;}\
+        else break;\
+
+#define scaled_case(num) \
+    case num: \
+        for (int k = 0; k < m; k++) \
+        {\
+            fft_scaled##num(curr_y + k, q2, m, k*idx);\
+        }\
+        break;\
+
 Base_cases::Base_cases(int log2n, ll q_p, ll w_p): 
     BaseNTT(log2n, q_p, w_p),
     y(n, 0)
@@ -27,7 +40,7 @@ Base_cases::~Base_cases()
 
 }
 
-std::string Base_cases::get_base_cases()
+std::string Base_cases::get_name_base_cases()
 {
     string res = "-bc";
     if(use_base_case2()) res = res + "-2";
@@ -45,7 +58,7 @@ std::string Base_cases::get_name_radix()
 }
 
 std::string Base_cases::get_name(){
-    return get_static_name() + get_base_cases() + get_name_radix() + "_" + to_string(n);
+    return get_static_name() + get_name_base_cases() + get_name_radix() + "_" + to_string(n);
 }
 
 std::string Base_cases::get_static_name()
@@ -55,8 +68,8 @@ std::string Base_cases::get_static_name()
 
 ull Base_cases::get_ops()
 {
-    // return 16*n + get_ops_rec(n);
-    return 6*n*log2n + 5*n;
+    return 16*n + get_ops_rec(n);
+    // return 6*n*log2n + 5*n;
 }
 
 void Base_cases::print_status(){
@@ -154,41 +167,19 @@ ll Base_cases::reduce(ll x){
 
 void Base_cases::fft_rec(int curr_n, int log2_curr_n, int q2,  ll* curr_x, ll* curr_y, int stride)
 {
-    // print_status();
-    if(curr_n == 64 && use_base_case64())
+    switch (curr_n)
     {
-        fft_base_case64(curr_x, q2, curr_y, stride);
-        return;
-    }
-    else if(curr_n == 32 && use_base_case32())
-    {
-        fft_base_case32(curr_x, q2, curr_y, stride);
-        return;
-    }
-    else if(curr_n == 16 && use_base_case16())
-    {
-        fft_base_case16(curr_x, q2, curr_y, stride);
-        return;
-    }
-    else if(curr_n == 8 && use_base_case8())
-    {
-        fft_base_case8(curr_x, q2, curr_y, stride);
-        return;
-    }
-    else if(curr_n == 4 && use_base_case4())
-    {
-        fft_base_case4(curr_x, q2, curr_y, stride);
-        return;
-    }
-    else if(curr_n == 2 && use_base_case2())
-    {
-        fft_base_case2(curr_x, q2, curr_y, stride);
-        return;
-    }
-    else if (curr_n == 1)
-    {
-        curr_y[0] = curr_x[0];
-        return;
+        base_case(2);
+        base_case(4);
+        base_case(8);
+        base_case(16);
+        base_case(32);
+        base_case(64);
+        case 1:
+            curr_y[0] = curr_x[0];
+            return;
+        default:
+            break;
     }
 
     int log_radix = get_log_radix();
@@ -205,47 +196,17 @@ void Base_cases::fft_rec(int curr_n, int log2_curr_n, int q2,  ll* curr_x, ll* c
     }
 
     int idx = n >> log2_curr_n;
-    // Calculate DFT
-    if(radix == 2)
+
+
+    switch (radix)
     {
-        for (int k = 0; k < m; k++)
-        {
-            fft_scaled2(curr_y + k, q2, m, k, idx);
-        }
-    }
-    else if(radix == 4)
-    {
-        for (int k = 0; k < m; k++)
-        {
-            fft_scaled4(curr_y + k, q2, m, k, idx);
-        }
-    }
-    else if(radix == 8)
-    {
-        for (int k = 0; k < m; k++)
-        {
-            fft_scaled8(curr_y + k, q2, m, k, idx);
-        }
-    }
-    else if(radix == 16)
-    {
-        for (int k = 0; k < m; k++)
-        {
-            fft_scaled16(curr_y + k, q2, m, k, idx);
-        }
-    }
-    else if(radix == 32)
-    {
-        for (int k = 0; k < m; k++)
-        {
-            fft_scaled32(curr_y + k, q2, m, k, idx);
-        }
-    }
-    else if(radix == 64)
-    {
-        for (int k = 0; k < m; k++)
-        {
-            fft_scaled64(curr_y + k, q2, m, k, idx);
-        }
+        scaled_case(2);
+        scaled_case(4);
+        scaled_case(8);
+        scaled_case(16);
+        scaled_case(32);
+        scaled_case(64);
+        default:
+            break;
     }
 }
