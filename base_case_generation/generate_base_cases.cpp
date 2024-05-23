@@ -74,14 +74,15 @@ void write_gs(std::ofstream &file, int p)
 
     if(p == 2)
     {
-        file << assignement("ll g4_1", reduce("g[n >> 2] * r2")); 
+        file << assignement("ll g4_1", "g[n >> 2]"); 
         return;
     }
     else
     {
+        file << assignement("int g"+ to_string(n) +"_idx", "n >> " + to_string(p));
         for (int i = 1; i < (n >> 1); i++)
         {
-            file << assignement("ll " + varg_name(n, i),  reduce("g[(n >> " + to_string(p) + ") * " + to_string(i) + "] * r2"));
+            file << assignement("ll " + varg_name(n, i),  "g[g"+ to_string(n) +"_idx * " + to_string(i) + "]");
         }
     }
 }
@@ -115,13 +116,13 @@ void write_stage(std::ofstream &file, int p, int num)
         for (; i < max_n - highest_count; i++)
         {
             file << assignement("ll " + x_var(i, "p"), x_var(i, "") + " + " + x_var(i + max_n, ""));
-            file << assignement("ll " + x_var(i, "m"), x_var(i, "") + " + 2*q - " + x_var(i + max_n, ""));
+            file << assignement("ll " + x_var(i, "m"), x_var(i, "") + " + q2 - " + x_var(i + max_n, ""));
         }
 
         for (; i < max_n; i++)
         {
             file << assignement("ll " + x_var(i, "p"), x_var(i, "") + " + " + x_var(i + max_n, ""));
-            file << assignement("ll " + x_var(i, "m"), reduce(brackets(x_var(i, "") + " + 2*q - " + x_var(i + max_n, "")) + " * " + "g4_1"));
+            file << assignement("ll " + x_var(i, "m"), reduce(brackets(x_var(i, "") + " + q2 - " + x_var(i + max_n, "")) + " * " + "g4_1"));
         }
     }
     else
@@ -137,7 +138,7 @@ void write_stage(std::ofstream &file, int p, int num)
             }
             for (string pref : prefixes)
             {
-                file << assignement("ll " + x_var(i, pref + "m"), x_var(i, pref) + " + 2*q - "+ x_var(i + max_n, pref));
+                file << assignement("ll " + x_var(i, pref + "m"), x_var(i, pref) + " + q2 - "+ x_var(i + max_n, pref));
             }
         }
 
@@ -153,7 +154,7 @@ void write_stage(std::ofstream &file, int p, int num)
             }
             for (string pref : prefixes)
             {
-                file << assignement("ll " + x_var(i, pref + "m"), reduce(brackets(x_var(i, pref) + " + 2*q - "+ x_var(i + max_n, pref)) + " * " + varg_name(stage_n, counter)));
+                file << assignement("ll " + x_var(i, pref + "m"), reduce(brackets(x_var(i, pref) + " + q2 - "+ x_var(i + max_n, pref)) + " * " + varg_name(stage_n, counter)));
                 counter++;
             }
         }
@@ -174,7 +175,7 @@ void write_assignement(std::ofstream &file, int p, int num)
     }
     for (string pref : prefixes)
     {
-        file << assignement("curr_y[" + to_string(counter) + "]", x_var(0, pref) + " + 2*q - "+ x_var(1, pref));
+        file << assignement("curr_y[" + to_string(counter) + "]", x_var(0, pref) + " + q2 - "+ x_var(1, pref));
         counter++;
     }
 }
@@ -182,7 +183,7 @@ void write_assignement(std::ofstream &file, int p, int num)
 void write_header(std::ofstream &file, int p)
 {
     int n = 1 << p;
-    file << "void Base_cases::fft_base_case" + to_string(n) + "(ll* curr_x, ll* curr_y, int stride)" + "\n";
+    file << "void Base_cases::fft_base_case" + to_string(n) + "(ll* curr_x, int q2, ll* curr_y, int stride)" + "\n";
 }
 
 
@@ -232,12 +233,14 @@ void write_aux(std::ofstream &file)
 // Scaled version for radices
 void write_scaled_reading(std::ofstream &file, int p)
 {
-    int n = 1 << p;
+    int n = 1 << p; 
+
+    file << assignement("idx", "idx * k");
 
     file << assignement("ll x0", "curr_y[0]");
     for (int i = 1; i < n; i++)
     {
-        file << assignement("ll x" + to_string(i), reduce("curr_y[" + to_string(i) + " * stride] * " + reduce("g[n/curr_n*k*" + to_string(i) + "]" + " * r2")));
+        file << assignement("ll x" + to_string(i), reduce("curr_y[" + to_string(i) + " * stride] * " + "g[idx*" + to_string(i) + "]"));
     }
 }
 
@@ -256,7 +259,7 @@ void write_scaled_assignement(std::ofstream &file, int p, int num)
     }
     for (string pref : prefixes)
     {
-        file << assignement("curr_y[" + to_string(counter) + " * stride]", x_var(0, pref) + " + 2*q - "+ x_var(1, pref));
+        file << assignement("curr_y[" + to_string(counter) + " * stride]", x_var(0, pref) + " + q2 - "+ x_var(1, pref));
         counter++;
     }
 }
@@ -264,7 +267,7 @@ void write_scaled_assignement(std::ofstream &file, int p, int num)
 void write_scaled_header(std::ofstream &file, int p)
 {
     int n = 1 << p;
-    file << "void Base_cases::fft_scaled" + to_string(n) + "(ll* curr_y, int stride, int k, int curr_n)" + "\n";
+    file << "void Base_cases::fft_scaled" + to_string(n) + "(ll* curr_y, int q2, int stride, int k, int idx)" + "\n";
 }
 
 
@@ -309,22 +312,20 @@ int main()
     if(!std::filesystem::exists(bc_dir)){
         std::filesystem::create_directories(bc_dir);
     }
+        std::string filename = bc_dir + "/"
+                        + "base_case_functions";
+    
+    std::ofstream file(filename + ".cpp");
+
+    write_aux(file);
 
     // base cases for unrolling
     for (int p = 1; p <= 6; p++)
     {
         int n = 1 << p;
 
-        std::string filename = bc_dir + "/"
-                            + "fft_base_case"
-                            + std::to_string(n);
-
-        std::ofstream file(filename + ".cpp");
-
-        write_aux(file);
         write_func(file, p);
-
-        file.close();
+        file << "\n\n";
     }
 
     // scaled base cases for radices
@@ -332,15 +333,7 @@ int main()
     {
         int n = 1 << p;
 
-        std::string filename = bc_dir + "/"
-                            + "fft_scaled"
-                            + std::to_string(n);
-
-        std::ofstream file(filename + ".cpp");
-
-        write_aux(file);
         write_scaled_func(file, p);
-
-        file.close();
     }
+    file.close();
 }
