@@ -31,12 +31,12 @@ ull BasicNTT::get_ops(){
         {
             for (int j = k; j < k + t; j++)
             {
-                ops += 2;
+                ops += 3;
                 ops += 2;
                 ops += 5;
             }
             k = k + 2 * t;
-            ops += 2;
+            ops += 4;
         }
         t = t / 2;
         m = 2 * m;

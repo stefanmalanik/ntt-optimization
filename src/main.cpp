@@ -72,13 +72,13 @@ int main(int argc, char** argv){
     srand(time(NULL));
 
     vector<unique_ptr<NTTFactoryBase>> factories;
-    // factories.push_back(make_unique<NTTFactory<BasicNTT_Modif>>());
+    factories.push_back(make_unique<NTTFactory<BasicNTT_Modif>>());
     // factories.push_back(make_unique<NTTFactory<RecursiveNTT>>());
-    // factories.push_back(make_unique<NTTFactory<RecursiveNTT2>>());
-    // factories.push_back(make_unique<NTTFactory<ScottNTT_TP_stride_el>>());
-    // factories.push_back(make_unique<NTTFactory<ScottNTT>>());
-    // factories.push_back(make_unique<NTTFactory<ScottNTT_Prec>>());
-    // factories.push_back(make_unique<NTTFactory<ScottNTT_Prec_SR>>());
+    factories.push_back(make_unique<NTTFactory<RecursiveNTT2>>());
+    factories.push_back(make_unique<NTTFactory<ScottNTT_TP_stride_el>>());
+    factories.push_back(make_unique<NTTFactory<ScottNTT>>());
+    factories.push_back(make_unique<NTTFactory<ScottNTT_Prec>>());
+    factories.push_back(make_unique<NTTFactory<ScottNTT_Prec_SR>>());
     factories.push_back(make_unique<NTTFactory<Base_cases>>());
 
     for (auto &factory : factories)

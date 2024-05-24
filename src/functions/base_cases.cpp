@@ -68,7 +68,7 @@ std::string Base_cases::get_static_name()
 
 ull Base_cases::get_ops()
 {
-    return 16*n + get_ops_rec(n);
+    return 18*n + get_ops_rec(n);
     // return 6*n*log2n + 5*n;
 }
 
@@ -88,7 +88,7 @@ void Base_cases::print_status(){
 }
 
 ull Base_cases::get_ops_rec(ll curr_n){
-    ull ops = 0;
+    ull ops = 9;
     if (curr_n <= 1)
     {
         return 0;
@@ -98,7 +98,7 @@ ull Base_cases::get_ops_rec(ll curr_n){
 
     for (int k = 0; k < curr_n / 2; k++)
     {
-        ops += 16;
+        ops += 14;
     }
     return ops;
 }
