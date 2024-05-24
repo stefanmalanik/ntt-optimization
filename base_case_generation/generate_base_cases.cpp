@@ -12,7 +12,6 @@
 
 using namespace std;
 
-
 string indent = "\t";
 string endline = ";\n";
 
@@ -226,7 +225,7 @@ void write_aux(std::ofstream &file)
     // file << "int q" << endline;
     // file << "ll reduce(ll s){return 0;}" << endline;
     // file << "int r2" << endline;
-    file << "#include \"../functions/base_cases.h\"" << "\n";
+    // file << "#include \"../functions/base_cases.h\"" << "\n";
     file << "\n";
 }
 
@@ -236,9 +235,11 @@ void write_scaled_reading(std::ofstream &file, int p)
     int n = 1 << p; 
 
     file << assignement("ll x0", "curr_y[0]");
+    file << indent << "int g_idx = 0" << endline;
     for (int i = 1; i < n; i++)
     {
-        file << assignement("ll x" + to_string(i), reduce("curr_y[" + to_string(i) + " * stride] * " + "g[idx*" + to_string(i) + "]"));
+        file << assignement("g_idx", "g_idx + idx");
+        file << assignement("ll x" + to_string(i), reduce("curr_y[" + to_string(i) + " * stride] * " + "g[g_idx]"));
     }
 }
 
@@ -303,27 +304,48 @@ void write_scaled_func(std::ofstream &file, int p)
 }
 
 
+void copy_file(std::ifstream &source, std::ofstream &target)
+{
+    string buf;
+    while (true)
+    {
+        if(!getline(source, buf)) break;
+        target << buf << "\n";
+    }
+}
+
 
 int main()
 {
-    std::string bc_dir = "../src/base_case_functions";
+    std::string bc_dir = "../src/functions";
     if(!std::filesystem::exists(bc_dir)){
         std::filesystem::create_directories(bc_dir);
     }
-        std::string filename = bc_dir + "/"
-                        + "base_case_functions";
-    
-    std::ofstream file(filename + ".cpp");
 
-    write_aux(file);
+    std::string target_filename = bc_dir + "/"
+                                + "base_cases";
+    std::string source_filename = "base_cases";
+    
+    std::ifstream sourcefile(source_filename + ".cpp");
+    std::ofstream targetfile(target_filename + ".cpp");
+
+    std::ifstream sourcefileh(source_filename + ".h");
+    std::ofstream targetfileh(target_filename + ".h");
+
+    copy_file(sourcefile, targetfile);
+    copy_file(sourcefileh, targetfileh);
+
+    targetfile << "\n\n";
+
+    write_aux(targetfile);
 
     // base cases for unrolling
     for (int p = 1; p <= 6; p++)
     {
         int n = 1 << p;
 
-        write_func(file, p);
-        file << "\n\n";
+        write_func(targetfile, p);
+        targetfile << "\n\n";
     }
 
     // scaled base cases for radices
@@ -331,7 +353,7 @@ int main()
     {
         int n = 1 << p;
 
-        write_scaled_func(file, p);
+        write_scaled_func(targetfile, p);
     }
-    file.close();
+    targetfile.close();
 }

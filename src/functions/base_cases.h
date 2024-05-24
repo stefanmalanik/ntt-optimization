@@ -25,7 +25,7 @@ class Base_cases : public BaseNTT
 public:
     std::vector<ll> y;
     ll mu, r2, word_size;
-    ull R_m;
+    ull R;
 
     Base_cases(int log2n, ll q_p, ll w_p);
     ~Base_cases();
