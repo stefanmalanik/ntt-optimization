@@ -48,7 +48,7 @@ void ScottNTT_TP_stride_el::print_status(){
 }
 
 ull ScottNTT_TP_stride_el::get_ops_rec(ll curr_n){
-    ull ops = 0;
+    ull ops = 4;
     if (curr_n <= 1)
     {
         return 0;
@@ -64,7 +64,7 @@ ull ScottNTT_TP_stride_el::get_ops_rec(ll curr_n){
 }
 
 ull ScottNTT_TP_stride_el::get_ops_buf(ll curr_n, int th){
-    ull ops = 0;
+    ull ops = 5;
     if (curr_n <= 1)
     {
         return 0;

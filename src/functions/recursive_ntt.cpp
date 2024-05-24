@@ -24,7 +24,7 @@ ull RecursiveNTT::get_ops()
 }
 
 ull RecursiveNTT::get_ops_rec(ll curr_n){
-    ull ops = 0;
+    ull ops = 3;
     if (curr_n <= 1)
     {
         return 0;
@@ -130,7 +130,7 @@ ull RecursiveNTT2::get_ops_rec(ll curr_n){
 
     for (int k = 0; k < curr_n / 2; k++)
     {
-        ops += 9;
+        ops += 11;
     }
     return ops;
 }

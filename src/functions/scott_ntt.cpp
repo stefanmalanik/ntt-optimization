@@ -145,7 +145,7 @@ std::string ScottNTT_Prec::get_static_name()
 
 ull ScottNTT_Prec::get_ops()
 {
-    return 16*n + get_ops_rec(n);
+    return 18*n + get_ops_rec(n);
 }
 
 void ScottNTT_Prec::print_status(){
@@ -164,7 +164,7 @@ void ScottNTT_Prec::print_status(){
 }
 
 ull ScottNTT_Prec::get_ops_rec(ll curr_n){
-    ull ops = 0;
+    ull ops = 5;
     if (curr_n <= 1)
     {
         return 0;
@@ -263,7 +263,7 @@ std::string ScottNTT_Prec_SR::get_static_name()
 
 ull ScottNTT_Prec_SR::get_ops()
 {
-    return 16*n + get_ops_rec(n);
+    return 18*n + get_ops_rec(n);
 }
 
 void ScottNTT_Prec_SR::print_status(){
@@ -282,7 +282,7 @@ void ScottNTT_Prec_SR::print_status(){
 }
 
 ull ScottNTT_Prec_SR::get_ops_rec(ll curr_n){
-    ull ops = 0;
+    ull ops = 9;
     if (curr_n <= 1)
     {
         return 0;
@@ -292,7 +292,7 @@ ull ScottNTT_Prec_SR::get_ops_rec(ll curr_n){
 
     for (int k = 0; k < curr_n / 2; k++)
     {
-        ops += 16;
+        ops += 14;
     }
     return ops;
 }

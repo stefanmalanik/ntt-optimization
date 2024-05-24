@@ -29,6 +29,8 @@ def build_dict_structure(root_dir):
             for row in csvreader:
                 if n not in results[function_name]:
                     results[function_name][n] = {"cycles": [], "perf": []}
+                if len(row) == 0: 
+                    continue
                 results[function_name][n]["cycles"].append(float(row[0]))
                 results[function_name][n]["perf"].append(float(row[1]))
     
@@ -205,25 +207,45 @@ def main():
     except KeyError:
         pass
 
-    # try:
-    #     d = data['ibm']
-    #     x = d['n_arr']
-    #     y = d['perf']
-    #     kargs = kargs_plot[2]
-    #     line, = plt.plot(x, y, **kargs)
-    #     line_annotate("IBM NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    # except KeyError:
-    #     pass
-
     try:
-        d = data['recursive-ntt']
+        d = data['ibm']
         x = d['n_arr']
         y = d['perf']
-        kargs = kargs_plot[1]
-        line, = plt.plot(x, y, **kargs, label="Recursive NTT")
-        # line_annotate("Recursive NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+        kargs = kargs_plot[2]
+        line, = plt.plot(x, y, **kargs, label="_IBM NTT")
+        line_annotate("IBM NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
+
+    try:
+        d = data['fntt']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[8]
+        line, = plt.plot(x, y, **kargs, label="_FasterNTT")
+        line_annotate("FasterNTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
+    try:
+        d = data['fntt-avx2']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[10]
+        line, = plt.plot(x, y, **kargs, label="_FasterNTT AVX2")
+        line_annotate("FasterNTT AVX2", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
+    # try:
+    #     d = data['recursive-ntt']
+    #     x = d['n_arr']
+    #     y = d['perf']
+    #     kargs = kargs_plot[1]
+    #     line, = plt.plot(x, y, **kargs, label="Recursive NTT")
+    #     # line_annotate("Recursive NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    # except KeyError:
+    #     pass
 
     try:
         d = data['recursive-ntt-2']
@@ -265,26 +287,27 @@ def main():
     except KeyError:
         pass
 
-    try:
-        d = data['scott-ntt-prec']
-        x = d['n_arr']
-        y = d['perf']
-        kargs = kargs_plot[3]
-        line, = plt.plot(x, y, **kargs, label="Scott PreComp")
-        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
+    # try:
+    #     d = data['scott-ntt-prec']
+    #     x = d['n_arr']
+    #     y = d['perf']
+    #     kargs = kargs_plot[3]
+    #     line, = plt.plot(x, y, **kargs, label="Scott PreComp")
+    #     # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    # except KeyError:
+    #     pass
 
     try:
         d = data['scott-ntt-prec-sr']
         x = d['n_arr']
         y = d['perf']
-        kargs = kargs_plot[6]
+        kargs = kargs_plot[7]
         line, = plt.plot(x, y, **kargs, label="Scott PreComp+SR")
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
 
+<<<<<<< HEAD
     try:
         d = data['base-cases-bc-r-2']
         x = d['n_arr']
@@ -304,6 +327,17 @@ def main():
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
+=======
+    # try:
+    #     d = data['base-cases-bc-2-r-2']
+    #     x = d['n_arr']
+    #     y = d['perf']
+    #     kargs = kargs_plot[8]
+    #     line, = plt.plot(x, y, **kargs, label="Base cases B2 R2")
+    #     # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    # except KeyError:
+    #     pass
+>>>>>>> 9832b1d6939d50ad21bd121c51339589044b27da
 
     try:
         d = data['base-cases-bc-4-r-2']
@@ -315,15 +349,15 @@ def main():
     except KeyError:
         pass
 
-    try:
-        d = data['base-cases-bc-8-r-2']
-        x = d['n_arr']
-        y = d['perf']
-        kargs = kargs_plot[10]
-        line, = plt.plot(x, y, **kargs, label="Base cases B8 R2")
-        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
+    # try:
+    #     d = data['base-cases-bc-8-r-2']
+    #     x = d['n_arr']
+    #     y = d['perf']
+    #     kargs = kargs_plot[10]
+    #     line, = plt.plot(x, y, **kargs, label="Base cases B8 R2")
+    #     # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    # except KeyError:
+    #     pass
     
     try:
         d = data['base-cases-bc-16-r-2']
@@ -335,15 +369,15 @@ def main():
     except KeyError:
         pass
     
-    try:
-        d = data['base-cases-bc-32-r-2']
-        x = d['n_arr']
-        y = d['perf']
-        kargs = kargs_plot[12]
-        line, = plt.plot(x, y, **kargs, label="Base cases B32 R2")
-        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
+    # try:
+    #     d = data['base-cases-bc-32-r-2']
+    #     x = d['n_arr']
+    #     y = d['perf']
+    #     kargs = kargs_plot[12]
+    #     line, = plt.plot(x, y, **kargs, label="Base cases B32 R2")
+    #     # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    # except KeyError:
+    #     pass
 
     
     try:
@@ -356,15 +390,15 @@ def main():
     except KeyError:
         pass
 
-    try:
-        d = data['base-cases-bc-2-4-8-16-32-64-r-2']
-        x = d['n_arr']
-        y = d['perf']
-        kargs = kargs_plot[14]
-        line, = plt.plot(x, y, **kargs, label="Base cases Ball R2")
-        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
+    # try:
+    #     d = data['base-cases-bc-2-4-8-16-32-64-r-2']
+    #     x = d['n_arr']
+    #     y = d['perf']
+    #     kargs = kargs_plot[14]
+    #     line, = plt.plot(x, y, **kargs, label="Base cases Ball R2")
+    #     # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    # except KeyError:
+    #     pass
     
     try:
         d = data['base-cases-bc-16-r-4']
