@@ -6,7 +6,7 @@
 
 #include <vector>
 
-class RecursiveNTT : public BaseWithSimpleG
+class RecursiveNTT : public BaseSimpleG
 {
 public:
     RecursiveNTT(int log2n, ll q_p, ll w_p);
@@ -21,7 +21,7 @@ private:
     void fft_rec(ll* x, ll curr_n);
 };
 
-class RecursiveNTT2 : public BaseWithSimpleGY
+class RecursiveNTT2 : public BaseSimpleY, public BaseSimpleG
 {
 public:
 

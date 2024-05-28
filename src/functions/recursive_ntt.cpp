@@ -5,7 +5,7 @@
 using namespace std;
 
 RecursiveNTT::RecursiveNTT(int log2n, ll q_p, ll w_p): 
-    BaseWithSimpleG(log2n, q_p, w_p)
+    BaseNTT(log2n, q_p, w_p)
 {
     // bit_reverse_permute(g, log2n);
 }
@@ -86,7 +86,7 @@ void RecursiveNTT::fft_rec(ll* curr_x, ll curr_n)
 }
 
 RecursiveNTT2::RecursiveNTT2(int log2n, ll q_p, ll w_p): 
-    BaseWithSimpleGY(log2n, q_p, w_p)
+    BaseNTT(log2n, q_p, w_p)
 {}
 
 std::string RecursiveNTT2::get_name(){

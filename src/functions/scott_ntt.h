@@ -7,7 +7,7 @@
 typedef unsigned __int128 __uint128_t;
 
 
-class ScottNTT : public BaseWithSimpleGY
+class ScottNTT : public BaseSimpleY, public BaseSimpleG
 {
 public:
     ll mu, r2, word_size;
@@ -26,7 +26,7 @@ private:
     void fft_rec2(int curr_n, ll* curr_x, ll* curr_y, int stride);
 };
 
-class ScottNTT_Prec : public BaseWithSimpleGY
+class ScottNTT_Prec : public BaseSimpleY, public BaseSimpleG
 {
 public:
     ll mu, r2, word_size;

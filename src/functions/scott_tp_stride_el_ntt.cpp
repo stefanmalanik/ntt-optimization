@@ -7,7 +7,7 @@
 using namespace std;
 
 ScottNTT_TP_stride_el::ScottNTT_TP_stride_el(int log2n, ll q_p, ll w_p): 
-    BaseWithSimpleGY(log2n, q_p, w_p)
+    BaseNTT(log2n, q_p, w_p)
 {
     word_size = 32UL;
     R = (1UL << word_size);

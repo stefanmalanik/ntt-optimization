@@ -8,7 +8,7 @@
 using namespace std;
 
 ScottNTT::ScottNTT(int log2n, ll q_p, ll w_p): 
-    BaseWithSimpleGY(log2n, q_p, w_p)
+    BaseNTT(log2n, q_p, w_p)
 {
     word_size = 32UL;
     R = (1UL << word_size);
@@ -115,7 +115,7 @@ void ScottNTT::fft_rec2(int curr_n, ll* curr_x, ll* curr_y, int stride)
 
 
 ScottNTT_Prec::ScottNTT_Prec(int log2n, ll q_p, ll w_p): 
-    BaseWithSimpleGY(log2n, q_p, w_p)
+    BaseNTT(log2n, q_p, w_p)
 {
     word_size = 32UL;
     R = (1UL << word_size);

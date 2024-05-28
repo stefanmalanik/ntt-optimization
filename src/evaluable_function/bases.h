@@ -2,23 +2,23 @@
 #include "evaluable_function.h"
 
 
-class BaseWithSimpleG : public BaseNTT
+class BaseSimpleG : virtual public BaseNTT
 {
 public:
     ll* g;
 
-    BaseWithSimpleG(int log2n, ll q, ll w);
-    virtual ~BaseWithSimpleG();
+    BaseSimpleG();
+    virtual ~BaseSimpleG();
     
 };
 
-class BaseWithSimpleGY : public BaseWithSimpleG
+class BaseSimpleY : virtual public BaseNTT
 {
 public:
     ll* y;
 
-    BaseWithSimpleGY(int log2n, ll q, ll w);
-    virtual ~BaseWithSimpleGY();
+    BaseSimpleY();
+    virtual ~BaseSimpleY();
 
     std::vector<ll> get_output() override;
 };

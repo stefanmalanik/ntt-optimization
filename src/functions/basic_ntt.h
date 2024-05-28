@@ -5,7 +5,7 @@
 
 #include <vector>
 
-class BasicNTT : public BaseWithSimpleG
+class BasicNTT : public BaseSimpleG
 {
 public:
     BasicNTT(int log2n, ll q_p, ll w_p);
@@ -15,7 +15,7 @@ public:
     void run();
 };
 
-class BasicNTT_Modif : public BaseWithSimpleG
+class BasicNTT_Modif : public BaseSimpleG
 {
 public:
     BasicNTT_Modif(int log2n, ll q_p, ll w_p);

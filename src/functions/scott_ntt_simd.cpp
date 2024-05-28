@@ -8,7 +8,7 @@
 using namespace std;
 
 ScottNTT_SIMD::ScottNTT_SIMD(int log2n, ll q_p, ll w_p): 
-    BaseWithSimpleGY(log2n, q_p, w_p)
+    BaseNTT(log2n, q_p, w_p)
 {
     mu = inverse((1UL << word_size) - q_p, 1UL << word_size);
     r2 = (1UL << word_size) % q_p;

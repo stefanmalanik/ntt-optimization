@@ -9,7 +9,7 @@ typedef __m256i ireg;
 typedef unsigned __int128 __uint128_t;
 
 
-class ScottNTT_SIMD : public BaseWithSimpleGY
+class ScottNTT_SIMD : public BaseSimpleY, public BaseSimpleG
 {
 public:
     static constexpr int word_size = 32;
