@@ -8,8 +8,7 @@
 using namespace std;
 
 ScottNTT::ScottNTT(int log2n, ll q_p, ll w_p): 
-    BaseNTT(log2n, q_p, w_p),
-    y(n, 0)
+    BaseWithSimpleGY(log2n, q_p, w_p)
 {
     word_size = 32UL;
     R = (1UL << word_size);
@@ -63,11 +62,6 @@ ull ScottNTT::get_ops_rec(ll curr_n){
     return ops;
 }
 
-vector<ll> ScottNTT::get_output()
-{
-    return y;
-}
-
 void ScottNTT::run()
 {
     // Start recursion
@@ -75,7 +69,7 @@ void ScottNTT::run()
         x_in[i] = reduce(x_in[i] * r2);
     }
 
-    fft_rec2(n, x_in.data(), y.data(), 1);
+    fft_rec2(n, x_in, y, 1);
 
     for(int i = 0; i < n; i++){
         y[i]=reduce(y[i]);  
@@ -121,8 +115,7 @@ void ScottNTT::fft_rec2(int curr_n, ll* curr_x, ll* curr_y, int stride)
 
 
 ScottNTT_Prec::ScottNTT_Prec(int log2n, ll q_p, ll w_p): 
-    BaseNTT(log2n, q_p, w_p),
-    y(n, 0)
+    BaseWithSimpleGY(log2n, q_p, w_p)
 {
     word_size = 32UL;
     R = (1UL << word_size);
@@ -179,11 +172,6 @@ ull ScottNTT_Prec::get_ops_rec(ll curr_n){
     return ops;
 }
 
-vector<ll> ScottNTT_Prec::get_output()
-{
-    return y;
-}
-
 void ScottNTT_Prec::run()
 {
     // Start recursion
@@ -191,7 +179,7 @@ void ScottNTT_Prec::run()
         x_in[i] = reduce(x_in[i] * r2);
     }
 
-    fft_rec2(n, x_in.data(), y.data(), 1);
+    fft_rec2(n, x_in, y, 1);
 
     for(int i = 0; i < n; i++){
         y[i]=reduce(y[i]);  

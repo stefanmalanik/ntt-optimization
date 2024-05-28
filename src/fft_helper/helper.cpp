@@ -13,9 +13,9 @@ ull modpow(ull base, ull exp, ull modulus) {
   return result;
 }
 
-void bit_reverse_permute(vector<ll> &a, int bits) {
+void bit_reverse_permute(ll *a, int n, int bits) {
     int nforward, nreversed, count, temp;
-    for (int i = 1; i < (int)a.size() - 1; i++) // reorganise array x[n] in bit-reversed order
+    for (int i = 1; i < n - 1; i++) // reorganise array x[n] in bit-reversed order
     {
         nreversed = i;
         count = bits - 1;
@@ -27,7 +27,7 @@ void bit_reverse_permute(vector<ll> &a, int bits) {
             count--;
         }
         nreversed <<= count;       // compensation for missed iterations
-        nreversed &= a.size() - 1; // clear all bits more significant than N-1
+        nreversed &= n - 1; // clear all bits more significant than N-1
 
         if (i < nreversed) // swap condition
         {
@@ -47,21 +47,17 @@ vector<ll> get_roots_of_unity(int n_exp, ll q, ll gg){
         g.push_back((g[i - 1] * gg) % q);
     }
     
-    bit_reverse_permute(g, n_exp);
+    bit_reverse_permute(g.data(), g.size(), n_exp);
     return g;
 }
 
 
-vector<ll> roots_array(ll w, ll q, int log2n){
-    int n = 1 << log2n;
+void roots_array(ll w, ll q, ll* g, int n){
 
-    vector<ll> g;
-    g.push_back(1);
+    g[0] = 1;
     for(int i = 1; i < n; i++){
-        g.push_back((g[i - 1] * w) % q);
+        g[i] = (g[i - 1] * w) % q;
     }
-    
-    return g;
 }
 
 ull inverse(ull x, ull y)

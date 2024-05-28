@@ -21,11 +21,10 @@ public:
     const int log2n;
     const ll q;
     const ll w;
-    std::vector<ll> g;
-    std::vector<ll> x_in;
+    ll* x_in;
 
     BaseNTT(int log2n, ll q, ll w);
-    virtual ~BaseNTT() = default;
+    virtual ~BaseNTT();
     static std::string get_static_name();
 
     virtual std::string get_name() = 0;

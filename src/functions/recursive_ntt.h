@@ -1,12 +1,12 @@
 
 #pragma once
 
-#include "evaluable_function/evaluable_function.h"
+#include "evaluable_function/bases.h"
 #include "fft_helper/helper.h"
 
 #include <vector>
 
-class RecursiveNTT : public BaseNTT
+class RecursiveNTT : public BaseWithSimpleG
 {
 public:
     RecursiveNTT(int log2n, ll q_p, ll w_p);
@@ -18,20 +18,18 @@ public:
 private:
     ull get_ops_rec(ll curr_n);
     void print_status();
-    void fft_rec(std::vector<ll>& x, ll curr_n);
+    void fft_rec(ll* x, ll curr_n);
 };
 
-class RecursiveNTT2 : public BaseNTT
+class RecursiveNTT2 : public BaseWithSimpleGY
 {
 public:
-    std::vector<ll> y;
 
     RecursiveNTT2(int log2n, ll q_p, ll w_p);
     static std::string get_static_name();
     
     std::string get_name() override;
     ull get_ops() override;
-    std::vector<ll> get_output() override;
     void run() override;
 private:
     ull get_ops_rec(ll curr_n);

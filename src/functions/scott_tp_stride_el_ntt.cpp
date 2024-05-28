@@ -7,8 +7,7 @@
 using namespace std;
 
 ScottNTT_TP_stride_el::ScottNTT_TP_stride_el(int log2n, ll q_p, ll w_p): 
-    BaseNTT(log2n, q_p, w_p),
-    y(n, 0)
+    BaseWithSimpleGY(log2n, q_p, w_p)
 {
     word_size = 32UL;
     R = (1UL << word_size);
@@ -105,11 +104,6 @@ ull ScottNTT_TP_stride_el::get_ops_buf(ll curr_n, int th){
     return ops;
 }
 
-vector<ll> ScottNTT_TP_stride_el::get_output()
-{
-    return y;
-}
-
 void ScottNTT_TP_stride_el::run()
 {
     // Start recursion
@@ -117,7 +111,7 @@ void ScottNTT_TP_stride_el::run()
         x_in[i] = reduce(x_in[i] * r2);
     }
 
-    fft_rec_buf(n, x_in.data(), y.data(), 1, 2);
+    fft_rec_buf(n, x_in, y, 1, 2);
 
     for(int i = 0; i < n; i++){
         y[i]=reduce(y[i]);  

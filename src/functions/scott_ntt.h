@@ -1,16 +1,15 @@
 #pragma once
 
-#include "evaluable_function/evaluable_function.h"
+#include "evaluable_function/bases.h"
 
 #include <vector>
 
 typedef unsigned __int128 __uint128_t;
 
 
-class ScottNTT : public BaseNTT
+class ScottNTT : public BaseWithSimpleGY
 {
 public:
-    std::vector<ll> y;
     ll mu, r2, word_size;
     ull R;
 
@@ -19,7 +18,6 @@ public:
     
     std::string get_name() override;
     ull get_ops() override;
-    std::vector<ll> get_output() override;
     void run() override;
 private:
     ull get_ops_rec(ll curr_n);
@@ -28,10 +26,9 @@ private:
     void fft_rec2(int curr_n, ll* curr_x, ll* curr_y, int stride);
 };
 
-class ScottNTT_Prec : public BaseNTT
+class ScottNTT_Prec : public BaseWithSimpleGY
 {
 public:
-    std::vector<ll> y;
     ll mu, r2, word_size;
     ull R;
 
@@ -40,7 +37,6 @@ public:
     
     std::string get_name() override;
     ull get_ops() override;
-    std::vector<ll> get_output() override;
     void run() override;
 private:
     ull get_ops_rec(ll curr_n);

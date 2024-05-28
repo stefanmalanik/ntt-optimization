@@ -6,9 +6,9 @@ using namespace std;
 
 
 BasicNTT::BasicNTT(int log2n, ll q_p, ll w_p):
-    BaseNTT(log2n, q_p, w_p)
+    BaseWithSimpleG(log2n, q_p, w_p)
 {
-    bit_reverse_permute(g, log2n);
+    bit_reverse_permute(g, n, log2n);
 }
 
 std::string BasicNTT::get_name(){
@@ -68,7 +68,7 @@ void BasicNTT::run(){
 
 
 BasicNTT_Modif::BasicNTT_Modif(int log2n, ll q_p, ll w_p):
-    BaseNTT(log2n, q_p, w_p)
+    BaseWithSimpleG(log2n, q_p, w_p)
 {}
 
 std::string BasicNTT_Modif::get_name(){
@@ -107,7 +107,7 @@ ull BasicNTT_Modif::get_ops(){
 
 void BasicNTT_Modif::run(){
     // Permute input at the beginning
-    bit_reverse_permute(x_in, log2n);
+    bit_reverse_permute(x_in, n, log2n);
     int t = 2;
     for (int it = 1; it < n; it*=2)
     {

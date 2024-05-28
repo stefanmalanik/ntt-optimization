@@ -1,6 +1,6 @@
 #pragma once
 
-#include "evaluable_function/evaluable_function.h"
+#include "evaluable_function/bases.h"
 #include "fft_helper/helper.h"
 
 #include <vector>
@@ -8,10 +8,9 @@
 typedef unsigned __int128 __uint128_t;
 
 
-class ScottNTT_TP_stride_el : public BaseNTT
+class ScottNTT_TP_stride_el : public BaseWithSimpleGY
 {
 public:
-    std::vector<ll> y;
     ll mu, r2, word_size;
     ull R;
     int BS;                                                         // cache block size in #long longs 
@@ -21,7 +20,6 @@ public:
     
     std::string get_name() override;
     ull get_ops() override;
-    std::vector<ll> get_output() override;
     void run() override;
 private:
     ull get_ops_rec(ll curr_n);
