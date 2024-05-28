@@ -22,3 +22,15 @@ public:
 
     std::vector<ll> get_output() override;
 };
+
+class BaseStatics: virtual public BaseNTT
+{
+public:
+    static constexpr int word_size = 32;
+
+    ll mu, r2; 
+    ull R;
+
+    BaseStatics();
+    virtual ~BaseStatics() = default;
+};

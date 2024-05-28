@@ -9,13 +9,7 @@ using namespace std;
 
 ScottNTT::ScottNTT(int log2n, ll q_p, ll w_p): 
     BaseNTT(log2n, q_p, w_p)
-{
-    word_size = 32UL;
-    R = (1UL << word_size);
-    mu = inverse((1UL << word_size) - q_p, 1UL << word_size);
-    r2 = (1UL << word_size) % q_p;
-    r2 = (r2 * r2) % q_p;
-}
+{}
 
 std::string ScottNTT::get_name(){
     return get_static_name() + "_" + to_string(n);
@@ -117,11 +111,6 @@ void ScottNTT::fft_rec2(int curr_n, ll* curr_x, ll* curr_y, int stride)
 ScottNTT_Prec::ScottNTT_Prec(int log2n, ll q_p, ll w_p): 
     BaseNTT(log2n, q_p, w_p)
 {
-    word_size = 32UL;
-    R = (1UL << word_size);
-    mu = inverse((1UL << word_size) - q_p, 1UL << word_size);
-    r2 = (1UL << word_size) % q_p;
-    r2 = (r2 * r2) % q_p;
     for(int i = 0; i < n; i++){
         g[i] = reduce(g[i] * r2);
     }

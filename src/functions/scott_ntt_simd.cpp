@@ -14,7 +14,6 @@ ScottNTT_SIMD::ScottNTT_SIMD(int log2n, ll q_p, ll w_p):
     r2 = (1UL << word_size) % q_p;
     r2 = (r2 * r2) % q_p;
     R = (1UL << word_size);
-    q2 = 2 * q_p;
 
     // q_reg = _mm256_set1_epi64x(q_p);
     // q2_reg = _mm256_set1_epi64x(q2);
@@ -140,7 +139,7 @@ void ScottNTT_SIMD::fft_rec2(int curr_log2n, ll*__restrict__ curr_x, ll *__restr
 {
     // Set static registers
     ireg q_reg = _mm256_set1_epi64x(q);
-    ireg q2_reg = _mm256_set1_epi64x(q2);
+    ireg q2_reg = _mm256_set1_epi64x(q * 2);
     ireg mu_reg = _mm256_set1_epi64x(mu);
 
     // print_status();
@@ -252,7 +251,7 @@ void ScottNTT_SIMD::fft_rec2(int curr_log2n, ll*__restrict__ curr_x, ll *__restr
         x = v * curr_g;
         u = reduce(x);
         t1 = t + u;
-        t2 = t + q2 - u;
+        t2 = t + q * 2 - u;
 
         curr_y[k] = t1;
         curr_y[k + m] = t2;

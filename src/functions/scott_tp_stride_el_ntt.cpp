@@ -8,14 +8,7 @@ using namespace std;
 
 ScottNTT_TP_stride_el::ScottNTT_TP_stride_el(int log2n, ll q_p, ll w_p): 
     BaseNTT(log2n, q_p, w_p)
-{
-    word_size = 32UL;
-    R = (1UL << word_size);
-    mu = inverse((1UL << word_size) - q_p, 1UL << word_size);
-    r2 = (1UL << word_size) % q_p;
-    r2 = (r2 * r2) % q_p;
-    BS = 8;                                                         // cache block size in #long longs 
-}
+{}
 
 std::string ScottNTT_TP_stride_el::get_name(){
     return get_static_name() + "_" + to_string(n);

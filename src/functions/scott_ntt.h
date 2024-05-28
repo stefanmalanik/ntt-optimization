@@ -7,12 +7,9 @@
 typedef unsigned __int128 __uint128_t;
 
 
-class ScottNTT : public BaseSimpleY, public BaseSimpleG
+class ScottNTT : public BaseSimpleY, public BaseSimpleG, public BaseStatics
 {
 public:
-    ll mu, r2, word_size;
-    ull R;
-
     ScottNTT(int log2n, ll q_p, ll w_p);
     static std::string get_static_name();
     
@@ -26,12 +23,9 @@ private:
     void fft_rec2(int curr_n, ll* curr_x, ll* curr_y, int stride);
 };
 
-class ScottNTT_Prec : public BaseSimpleY, public BaseSimpleG
+class ScottNTT_Prec : public BaseSimpleY, public BaseSimpleG, public BaseStatics
 {
 public:
-    ll mu, r2, word_size;
-    ull R;
-
     ScottNTT_Prec(int log2n, ll q_p, ll w_p);
     static std::string get_static_name();
     
