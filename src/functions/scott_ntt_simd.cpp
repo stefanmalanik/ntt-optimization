@@ -20,6 +20,11 @@ ScottNTT_SIMD::ScottNTT_SIMD(int log2n, ll q_p, ll w_p):
     // mu_reg = _mm256_set1_epi64x(mu);
     // r2_reg = _mm256_set1_epi64x(r2);
     // ones_reg = _mm256_set1_epi64x(1);
+
+    q_reg = _mm256_set1_epi64x(q);
+    q2_reg = _mm256_set1_epi64x(q * 2);
+    mu_reg = _mm256_set1_epi64x(mu);
+    r2_reg = _mm256_set1_epi64x(r2);
     
     for(int i = 0; i < n; i++){
         g[i] = reduce(g[i] * r2);
@@ -74,35 +79,75 @@ ull ScottNTT_SIMD::get_ops_rec(ll curr_n){
 void ScottNTT_SIMD::run()
 {
     // Start recursion
-    ireg r2_reg = _mm256_set1_epi64x(r2);
-    ireg q_reg = _mm256_set1_epi64x(q);
-    ireg mu_reg = _mm256_set1_epi64x(mu);
+    ireg r2_reg = ScottNTT_SIMD::r2_reg;
+    ireg q_reg = ScottNTT_SIMD::q_reg;
+    ireg mu_reg = ScottNTT_SIMD::mu_reg;
+    constexpr int unr = 4;
+
+    auto loop_lambda1 = [&](ireg in){
+        // x_in[i] = reduce(x_in[i] * r2);
+        ireg temp1_reg = _mm256_mul_epu32(in, r2_reg);
+        ireg out = reduce_simd(temp1_reg, mu_reg, q_reg);
+        return out;
+    };
 
     int i = 0;
-    for(; i < n - 3; i += 4){
-        ireg x_reg = _mm256_loadu_si256((ireg*)(x_in + i));
-        ireg temp1_reg = _mm256_mul_epu32(x_reg, r2_reg);
-        ireg temp2_reg = reduce_simd(temp1_reg, mu_reg, q_reg);
-        _mm256_storeu_si256((ireg*)(x_in + i), temp2_reg);
+    for(; i < n - 4 * unr + 1; i += 4 * unr){
+        // Load stage
+        ireg x_in_0 = _mm256_loadu_si256((ireg*)(x_in + i));
+        ireg x_in_1 = _mm256_loadu_si256((ireg*)(x_in + i + 4));
+        ireg x_in_2 = _mm256_loadu_si256((ireg*)(x_in + i + 8));
+        ireg x_in_3 = _mm256_loadu_si256((ireg*)(x_in + i + 12));
+        
+        // Compute stage
+        ireg x_out_0 = loop_lambda1(x_in_0);
+        ireg x_out_1 = loop_lambda1(x_in_1);
+        ireg x_out_2 = loop_lambda1(x_in_2);
+        ireg x_out_3 = loop_lambda1(x_in_3);
+        
+        // Store stage
+        _mm256_storeu_si256((ireg*)(x_in + i), x_out_0);
+        _mm256_storeu_si256((ireg*)(x_in + i + 4), x_out_1);
+        _mm256_storeu_si256((ireg*)(x_in + i + 8), x_out_2);
+        _mm256_storeu_si256((ireg*)(x_in + i + 12), x_out_3);
     }
     for(; i < n; i++){
         x_in[i] = reduce(x_in[i] * r2);
     }
 
     fft_rec2(log2n, x_in, y, 1);
-    
-    for(int i = 0; i < n - 3; i += 4){
-        ireg y_reg = _mm256_loadu_si256((ireg*)(y + i));
+
+    auto loop_lambda2 = [&](ireg in){
         // y[i]=reduce(y[i]);
-        ireg temp1_reg = reduce_simd(y_reg, mu_reg, q_reg);
+        ireg temp1_reg = reduce_simd(in, mu_reg, q_reg);
         // y[i]-=q;
         ireg temp2_reg = _mm256_sub_epi64(temp1_reg, q_reg);  
 
 		// y[i]+=(y[i]>>(word_size-1))&q;
         ireg temp3_reg = _mm256_srli_epi64(temp2_reg, word_size - 1);
         ireg temp4_reg = _mm256_and_si256(temp3_reg, q_reg);
-        ireg temp5_reg = _mm256_add_epi64(temp4_reg, temp2_reg);
-        _mm256_storeu_si256((ireg*)(y + i), temp5_reg);
+        ireg out = _mm256_add_epi64(temp4_reg, temp2_reg);
+        return out;
+    };
+    i = 0;
+    for(; i < n - 4 * unr + 1; i += 4 * unr){
+        // Load stage
+        ireg y_in_0 = _mm256_loadu_si256((ireg*)(y + i));
+        ireg y_in_1 = _mm256_loadu_si256((ireg*)(y + i + 4));
+        ireg y_in_2 = _mm256_loadu_si256((ireg*)(y + i + 8));
+        ireg y_in_3 = _mm256_loadu_si256((ireg*)(y + i + 12));
+        
+        // Compute stage
+        ireg y_out_0 = loop_lambda2(y_in_0);
+        ireg y_out_1 = loop_lambda2(y_in_1);
+        ireg y_out_2 = loop_lambda2(y_in_2);
+        ireg y_out_3 = loop_lambda2(y_in_3);
+        
+        // Store stage
+        _mm256_storeu_si256((ireg*)(y + i), y_out_0);
+        _mm256_storeu_si256((ireg*)(y + i + 4), y_out_1);
+        _mm256_storeu_si256((ireg*)(y + i + 8), y_out_2);
+        _mm256_storeu_si256((ireg*)(y + i + 12), y_out_3);
     }
     for(; i < n; i++){
         y[i]=reduce(y[i]);  
@@ -137,17 +182,37 @@ ireg ScottNTT_SIMD::reduce_simd(ireg x_reg, ireg mu_reg, ireg q_reg){
 
 void ScottNTT_SIMD::fft_rec2(int curr_log2n, ll*__restrict__ curr_x, ll *__restrict__ curr_y, int stride)
 {
-    // Set static registers
-    ireg q_reg = _mm256_set1_epi64x(q);
-    ireg q2_reg = _mm256_set1_epi64x(q * 2);
-    ireg mu_reg = _mm256_set1_epi64x(mu);
+    // if (curr_log2n == 0)
+    // {
+    //     curr_y[0] = curr_x[0];
+    //     return;
+    // }
 
-    // print_status();
-    if (curr_log2n == 0)
+    // Base case of n = 2 enough
+    if (curr_log2n == 1)
     {
-        curr_y[0] = curr_x[0];
+        ll curr_y_0 = curr_x[0];
+        ll curr_y_1 = curr_x[stride];
+
+        // g[0] used, which is always 1
+        ll curr_g = g[0];
+
+        ll t, v;
+        ll x, u, t1, t2;
+        t = curr_y_0;
+        v = curr_y_1;
+        
+        x = v * curr_g;
+        u = reduce(x);
+
+        t1 = t + u;
+        t2 = t + q * 2 - u;
+
+        curr_y[0] = t1;
+        curr_y[1] = t2;
         return;
     }
+
     // int radix = 2;
     int m = 1 << (curr_log2n - 1);
 
@@ -155,8 +220,7 @@ void ScottNTT_SIMD::fft_rec2(int curr_log2n, ll*__restrict__ curr_x, ll *__restr
     fft_rec2(curr_log2n - 1, curr_x, curr_y, stride << 1);
     fft_rec2(curr_log2n - 1, curr_x + stride, curr_y + m, stride << 1);
 
-    int g_stride = (1 << (log2n - curr_log2n));
-    ireg g_offset = _mm256_set_epi64x(g_stride * 3, g_stride * 2, g_stride, 0); 
+    ireg g_offset = _mm256_set_epi64x(stride * 3, stride * 2, stride, 0); 
 
     auto loop_lambda = [&](ireg curr_g_reg, ireg& in_0, ireg& in_1){
         // ll curr_g, t, v;
@@ -195,17 +259,17 @@ void ScottNTT_SIMD::fft_rec2(int curr_log2n, ll*__restrict__ curr_x, ll *__restr
         in_1 = t3_reg;
     };
 
-    int g_stride4 = g_stride * 4;
+    int stride4 = stride * 4;
     int k = 0, g_idx = 0;
 
     constexpr int unr = 4;
-    for (; k < m - 4 * unr + 1; k += 4 * unr, g_idx += g_stride4 * unr)
+    for (; k < m - 4 * unr + 1; k += 4 * unr, g_idx += stride4 * unr)
     {
-        // Load all
+        // Load stage
         ireg g_reg_0 = _mm256_i64gather_epi64(g + g_idx, g_offset, 8);
-        ireg g_reg_1 = _mm256_i64gather_epi64(g + g_idx + g_stride4, g_offset, 8);
-        ireg g_reg_2 = _mm256_i64gather_epi64(g + g_idx + g_stride4 * 2, g_offset, 8);
-        ireg g_reg_3 = _mm256_i64gather_epi64(g + g_idx + g_stride4 * 3, g_offset, 8);
+        ireg g_reg_1 = _mm256_i64gather_epi64(g + g_idx + stride4, g_offset, 8);
+        ireg g_reg_2 = _mm256_i64gather_epi64(g + g_idx + stride4 * 2, g_offset, 8);
+        ireg g_reg_3 = _mm256_i64gather_epi64(g + g_idx + stride4 * 3, g_offset, 8);
         
         ireg in_0_0 = _mm256_loadu_si256((ireg*)(curr_y + k));
         ireg in_0_1 = _mm256_loadu_si256((ireg*)(curr_y + k + 4));
@@ -217,17 +281,13 @@ void ScottNTT_SIMD::fft_rec2(int curr_log2n, ll*__restrict__ curr_x, ll *__restr
         ireg in_1_2 = _mm256_loadu_si256((ireg*)(curr_y + k + m + 8));
         ireg in_1_3 = _mm256_loadu_si256((ireg*)(curr_y + k + m + 12));
 
-        // Apply lambda
+        // Compute stage
         loop_lambda(g_reg_0, in_0_0, in_1_0);
         loop_lambda(g_reg_1, in_0_1, in_1_1);
         loop_lambda(g_reg_2, in_0_2, in_1_2);
         loop_lambda(g_reg_3, in_0_3, in_1_3);
-        // loop_lambda(k, g_idx);
-        // loop_lambda(k + 4, g_idx + g_stride4);
-        // loop_lambda(k + 8, g_idx + g_stride4 * 2);
-        // loop_lambda(k + 12, g_idx + g_stride4 * 3);
 
-        // Store all
+        // Store stage
         _mm256_storeu_si256((ireg*)(curr_y + k), in_0_0);
         _mm256_storeu_si256((ireg*)(curr_y + k + 4), in_0_1);
         _mm256_storeu_si256((ireg*)(curr_y + k + 8), in_0_2);
@@ -239,7 +299,7 @@ void ScottNTT_SIMD::fft_rec2(int curr_log2n, ll*__restrict__ curr_x, ll *__restr
         _mm256_storeu_si256((ireg*)(curr_y + k + m + 12), in_1_3);
     }
 
-    for (; k < m; k ++, g_idx += g_stride)
+    for (; k < m; k ++, g_idx += stride)
     {
         ll curr_g, t, v;
         ll x, u, t1, t2;

@@ -6,8 +6,6 @@
 #include <immintrin.h>
 
 typedef __m256i ireg;
-typedef unsigned __int128 __uint128_t;
-
 
 class ScottNTT_SIMD : public BaseSimpleY, public BaseSimpleG, public BaseStatics
 {
@@ -20,6 +18,10 @@ public:
     void run() override;
 
 private:
+    static inline ireg q_reg;
+    static inline ireg q2_reg;
+    static inline ireg mu_reg;
+    static inline ireg r2_reg;
 
     ull get_ops_rec(ll curr_n);
     void print_status();
