@@ -307,7 +307,6 @@ def main():
     except KeyError:
         pass
 
-<<<<<<< HEAD
     try:
         d = data['base-cases-bc-r-2']
         x = d['n_arr']
@@ -327,17 +326,6 @@ def main():
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
-=======
-    # try:
-    #     d = data['base-cases-bc-2-r-2']
-    #     x = d['n_arr']
-    #     y = d['perf']
-    #     kargs = kargs_plot[8]
-    #     line, = plt.plot(x, y, **kargs, label="Base cases B2 R2")
-    #     # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    # except KeyError:
-    #     pass
->>>>>>> 9832b1d6939d50ad21bd121c51339589044b27da
 
     try:
         d = data['base-cases-bc-4-r-2']

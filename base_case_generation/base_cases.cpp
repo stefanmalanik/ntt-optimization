@@ -20,15 +20,8 @@ using namespace std;
         break;\
 
 Base_cases::Base_cases(int log2n, ll q_p, ll w_p): 
-    BaseNTT(log2n, q_p, w_p),
-    y(n, 0)
+    BaseNTT(log2n, q_p, w_p)
 {
-    word_size = 32UL;
-    R = (1UL << word_size) ;
-    mu = inverse((1UL << word_size) - q_p, 1UL << word_size);
-    r2 = (1UL << word_size) % q_p;
-    r2 = (r2 * r2) % q_p;
-
     for(int i = 0; i < n; i++){
         g[i] = reduce(g[i] * r2);
     }
@@ -76,7 +69,7 @@ void Base_cases::print_status(){
     cout << "x:";
     for (int i = 0; i < n; i++)
     {
-        cout << x[i] << " ";
+        cout << x_in[i] << " ";
     }
     cout << endl;
     cout << "y:";
@@ -103,20 +96,14 @@ ull Base_cases::get_ops_rec(ll curr_n){
     return ops;
 }
 
-
-vector<ll> Base_cases::get_output()
-{
-    return y;
-}
-
 void Base_cases::run()
 {
     // Start recursion
     for(int i = 0; i < n; i++){
-        x[i] = reduce(x[i] * r2);
+        x_in[i] = reduce(x_in[i] * r2);
     }
 
-    fft_rec(n, log2n, 2*q, x.data(), y.data(), 1);
+    fft_rec(n, log2n, 2*q, x_in, y, 1);
 
     for(int i = 0; i < n; i++){
         y[i]=reduce(y[i]);  
