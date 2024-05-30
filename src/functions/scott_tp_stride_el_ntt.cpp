@@ -7,16 +7,8 @@
 using namespace std;
 
 ScottNTT_TP_stride_el::ScottNTT_TP_stride_el(int log2n, ll q_p, ll w_p): 
-    BaseNTT(log2n, q_p, w_p),
-    y(n, 0)
-{
-    word_size = 32UL;
-    R = (1UL << word_size);
-    mu = inverse((1UL << word_size) - q_p, 1UL << word_size);
-    r2 = (1UL << word_size) % q_p;
-    r2 = (r2 * r2) % q_p;
-    BS = 8;                                                         // cache block size in #long longs 
-}
+    BaseNTT(log2n, q_p, w_p)
+{}
 
 std::string ScottNTT_TP_stride_el::get_name(){
     return get_static_name() + "_" + to_string(n);
@@ -36,7 +28,7 @@ void ScottNTT_TP_stride_el::print_status(){
     cout << "x:";
     for (int i = 0; i < n; i++)
     {
-        cout << x[i] << " ";
+        cout << x_in[i] << " ";
     }
     cout << endl;
     cout << "y:";
@@ -105,19 +97,14 @@ ull ScottNTT_TP_stride_el::get_ops_buf(ll curr_n, int th){
     return ops;
 }
 
-vector<ll> ScottNTT_TP_stride_el::get_output()
-{
-    return y;
-}
-
 void ScottNTT_TP_stride_el::run()
 {
     // Start recursion
     for(int i = 0; i < n; i++){
-        x[i] = reduce(x[i] * r2);
+        x_in[i] = reduce(x_in[i] * r2);
     }
 
-    fft_rec_buf(n, x.data(), y.data(), 1, 2);
+    fft_rec_buf(n, x_in, y, 1, 2);
 
     for(int i = 0; i < n; i++){
         y[i]=reduce(y[i]);  

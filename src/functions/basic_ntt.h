@@ -1,11 +1,11 @@
 #pragma once
 
-#include "evaluable_function/evaluable_function.h"
+#include "evaluable_function/bases.h"
 #include "fft_helper/helper.h"
 
 #include <vector>
 
-class BasicNTT : public BaseNTT
+class BasicNTT : public BaseSimpleG
 {
 public:
     BasicNTT(int log2n, ll q_p, ll w_p);
@@ -15,7 +15,7 @@ public:
     void run();
 };
 
-class BasicNTT_Modif : public BaseNTT
+class BasicNTT_Modif : public BaseSimpleG
 {
 public:
     BasicNTT_Modif(int log2n, ll q_p, ll w_p);

@@ -4,7 +4,8 @@
 
 using namespace std;
 
-RecursiveNTT::RecursiveNTT(int log2n, ll q_p, ll w_p) : BaseNTT(log2n, q_p, w_p)
+RecursiveNTT::RecursiveNTT(int log2n, ll q_p, ll w_p): 
+    BaseNTT(log2n, q_p, w_p)
 {
     // bit_reverse_permute(g, log2n);
 }
@@ -44,7 +45,7 @@ void RecursiveNTT::print_status()
     cout << "x:";
     for (int i = 0; i < n; i++)
     {
-        cout << x[i] << " ";
+        cout << x_in[i] << " ";
     }
     cout << endl;
 }
@@ -52,10 +53,10 @@ void RecursiveNTT::print_status()
 void RecursiveNTT::run()
 {
     // Start recursion
-    fft_rec(x, n);
+    fft_rec(x_in, n);
 }
 
-void RecursiveNTT::fft_rec(vector<ll>& curr_x, ll curr_n)
+void RecursiveNTT::fft_rec(ll* curr_x, ll curr_n)
 {
     if (curr_n <= 1)
     {
@@ -72,8 +73,8 @@ void RecursiveNTT::fft_rec(vector<ll>& curr_x, ll curr_n)
     }
 
     // Split on tasks
-    fft_rec(even, curr_n / 2);
-    fft_rec(odd, curr_n / 2);
+    fft_rec(even.data(), curr_n / 2);
+    fft_rec(odd.data(), curr_n / 2);
 
     // Calculate DFT
     for (int k = 0; k < curr_n / 2; k++)
@@ -85,8 +86,7 @@ void RecursiveNTT::fft_rec(vector<ll>& curr_x, ll curr_n)
 }
 
 RecursiveNTT2::RecursiveNTT2(int log2n, ll q_p, ll w_p): 
-    BaseNTT(log2n, q_p, w_p),
-    y(n, 0)
+    BaseNTT(log2n, q_p, w_p)
 {}
 
 std::string RecursiveNTT2::get_name(){
@@ -108,7 +108,7 @@ void RecursiveNTT2::print_status(){
     cout << "x:";
     for (int i = 0; i < n; i++)
     {
-        cout << x[i] << " ";
+        cout << x_in[i] << " ";
     }
     cout << endl;
     cout << "y:";
@@ -135,16 +135,11 @@ ull RecursiveNTT2::get_ops_rec(ll curr_n){
     return ops;
 }
 
-vector<ll> RecursiveNTT2::get_output()
-{
-    return y;
-}
-
 void RecursiveNTT2::run()
 {
     // Start recursion
 
-    fft_rec2(n, x.data(), y.data(), 1);
+    fft_rec2(n, x_in, y, 1);
 }
 
 

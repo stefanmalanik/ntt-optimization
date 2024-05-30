@@ -14,23 +14,35 @@ BaseNTT::BaseNTT(int log2n, ll q, ll w):
     log2n(log2n),
     q(q),
     w(w),
-    g(roots_array(w, q, log2n)),
-    x(n)
+    x_in(new ll[n])
 {
     reinitialize();
 }
 
+BaseNTT::~BaseNTT()
+{
+    delete[] x_in;
+}
+
 void BaseNTT::set_input(std::vector<ll> x_p){
-    x = x_p;
+    if(x_p.size() == (unsigned)n){
+        for(int i = 0; i < n; i++){
+            x_in[i] = x_p[i];
+        }
+    }
+    else{
+        std::cerr << "Input size does not match n" << std::endl;
+        exit(1);
+    }
 }
 
 std::vector<ll> BaseNTT::get_output(){
-    return x;
+    return std::vector<ll>(x_in, x_in + n);
 }
 
 void BaseNTT::reinitialize(){
     for(int i = 0; i < n; i++){
-        x[i] = rand() % q;
+        x_in[i] = rand() % q;
     }
 }
 

@@ -8,15 +8,8 @@
 using namespace std;
 
 ScottNTT::ScottNTT(int log2n, ll q_p, ll w_p): 
-    BaseNTT(log2n, q_p, w_p),
-    y(n, 0)
-{
-    word_size = 32UL;
-    R = (1UL << word_size);
-    mu = inverse((1UL << word_size) - q_p, 1UL << word_size);
-    r2 = (1UL << word_size) % q_p;
-    r2 = (r2 * r2) % q_p;
-}
+    BaseNTT(log2n, q_p, w_p)
+{}
 
 std::string ScottNTT::get_name(){
     return get_static_name() + "_" + to_string(n);
@@ -36,7 +29,7 @@ void ScottNTT::print_status(){
     cout << "x:";
     for (int i = 0; i < n; i++)
     {
-        cout << x[i] << " ";
+        cout << x_in[i] << " ";
     }
     cout << endl;
     cout << "y:";
@@ -63,19 +56,14 @@ ull ScottNTT::get_ops_rec(ll curr_n){
     return ops;
 }
 
-vector<ll> ScottNTT::get_output()
-{
-    return y;
-}
-
 void ScottNTT::run()
 {
     // Start recursion
     for(int i = 0; i < n; i++){
-        x[i] = reduce(x[i] * r2);
+        x_in[i] = reduce(x_in[i] * r2);
     }
 
-    fft_rec2(n, x.data(), y.data(), 1);
+    fft_rec2(n, x_in, y, 1);
 
     for(int i = 0; i < n; i++){
         y[i]=reduce(y[i]);  
@@ -121,14 +109,8 @@ void ScottNTT::fft_rec2(int curr_n, ll* curr_x, ll* curr_y, int stride)
 
 
 ScottNTT_Prec::ScottNTT_Prec(int log2n, ll q_p, ll w_p): 
-    BaseNTT(log2n, q_p, w_p),
-    y(n, 0)
+    BaseNTT(log2n, q_p, w_p)
 {
-    word_size = 32UL;
-    R = (1UL << word_size);
-    mu = inverse((1UL << word_size) - q_p, 1UL << word_size);
-    r2 = (1UL << word_size) % q_p;
-    r2 = (r2 * r2) % q_p;
     for(int i = 0; i < n; i++){
         g[i] = reduce(g[i] * r2);
     }
@@ -152,7 +134,7 @@ void ScottNTT_Prec::print_status(){
     cout << "x:";
     for (int i = 0; i < n; i++)
     {
-        cout << x[i] << " ";
+        cout << x_in[i] << " ";
     }
     cout << endl;
     cout << "y:";
@@ -179,19 +161,14 @@ ull ScottNTT_Prec::get_ops_rec(ll curr_n){
     return ops;
 }
 
-vector<ll> ScottNTT_Prec::get_output()
-{
-    return y;
-}
-
 void ScottNTT_Prec::run()
 {
     // Start recursion
     for(int i = 0; i < n; i++){
-        x[i] = reduce(x[i] * r2);
+        x_in[i] = reduce(x_in[i] * r2);
     }
 
-    fft_rec2(n, x.data(), y.data(), 1);
+    fft_rec2(n, x_in, y, 1);
 
     for(int i = 0; i < n; i++){
         y[i]=reduce(y[i]);  
