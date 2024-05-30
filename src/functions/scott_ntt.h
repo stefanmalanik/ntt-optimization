@@ -39,20 +39,19 @@ private:
     void fft_rec2(int curr_n, ll* curr_x, ll* curr_y, int stride);
 };
 
-class ScottNTT_Prec_SR : public BaseNTT
+class ScottNTT_Prec_SR : public BaseSimpleY, public BaseSimpleG, public BaseStatics
 {
 public:
-    std::vector<ll> y;
-    ll mu, r2, word_size, q2, word_mask;
-    ull R, R_mask;
+    ll word_mask, q2;
+    ull R_mask;
 
     ScottNTT_Prec_SR(int log2n, ll q_p, ll w_p);
     static std::string get_static_name();
     
     std::string get_name() override;
     ull get_ops() override;
-    std::vector<ll> get_output() override;
     void run() override;
+
 private:
     ull get_ops_rec(ll curr_n);
     void print_status();

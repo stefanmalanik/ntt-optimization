@@ -28,9 +28,9 @@ class BaseStatics: virtual public BaseNTT
 public:
     static constexpr int word_size = 32;
 
-    ll mu = 0;
-    ll r2 = 0; 
-    ll R = 0;
+    ll mu;
+    ll r2; 
+    ll R;
 
     BaseStatics();
     virtual ~BaseStatics() = default;

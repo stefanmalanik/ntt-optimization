@@ -1,7 +1,7 @@
 
 #pragma once
 
-#include "evaluable_function/evaluable_function.h"
+#include "evaluable_function/bases.h"
 #include "fft_helper/helper.h"
 
 #include <vector>
@@ -20,12 +20,9 @@ typedef unsigned __int128 __uint128_t;
 
 
 // Version optimized with strength reduction, common subexpression elimination
-class Base_cases : public BaseNTT
+class Base_cases : public BaseSimpleY, public BaseSimpleG, public BaseStatics
 {
 public:
-    std::vector<ll> y;
-    ll mu, r2, word_size;
-    ull R;
 
     Base_cases(int log2n, ll q_p, ll w_p);
     ~Base_cases();
@@ -33,8 +30,8 @@ public:
     
     std::string get_name() override;
     ull get_ops() override;
-    std::vector<ll> get_output() override;
     void run() override;
+
     ull get_ops_rec(ll curr_n);
     void print_status();
 protected:
