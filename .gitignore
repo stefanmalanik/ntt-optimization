@@ -13,7 +13,7 @@ __pycache__/
 .vscode/
 
 testcases/
-a.out
+*.out
 bin/
 build/
 plot.pdf

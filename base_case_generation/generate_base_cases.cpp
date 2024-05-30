@@ -317,7 +317,7 @@ void copy_file(std::ifstream &source, std::ofstream &target)
 
 int main()
 {
-    std::string bc_dir = "../src/functions";
+    std::string bc_dir = "../src/generated_functions/base_cases";
     if(!std::filesystem::exists(bc_dir)){
         std::filesystem::create_directories(bc_dir);
     }

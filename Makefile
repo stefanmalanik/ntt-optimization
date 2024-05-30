@@ -15,14 +15,21 @@ INC       := -I include -I src
 
 all: debug
 
-debug: LIB += -fsanitize=address
-debug: debug-lite
+debug-noregen: LIB += -fsanitize=address
+debug-noregen: debug-lite-noregen
 
-debug-lite: CFLAGS += -g 
-debug-lite: $(TARGET)
+debug-lite-noregen: CFLAGS += -g 
+debug-lite-noregen: $(TARGET)
 
-release: $(TARGET)
-release: CFLAGS += 
+release-noregen: $(TARGET)
+release-noregen: CFLAGS += 
+
+debug: regen
+debug-lite: regen
+release: regen
+
+# regen: base_case_generation/generate_base_cases.out
+
 
 GREEN=`tput setaf 2`
 RESET=`tput sgr0`
@@ -31,10 +38,23 @@ define print_green
 	@echo "$(GREEN)$(1)$(RESET)"
 endef
 
-all: $(TARGET)
+debug:
+	$(call print_green,"Building in debug mode...")
+	$(MAKE) debug-noregen
+
+debug-lite:
+	$(call print_green,"Building in debug-lite mode...")
+	$(MAKE) debug-lite-noregen
+
+release: clean
+	$(call print_green,"Building in release mode...")
+	$(MAKE) release-noregen
 
 clean:
-	rm $(BUILDDIR) $(BINDIR) -rf
+	$(call print_green,"Cleaning up...")
+	rm -rf $(BUILDDIR) $(BINDIR) 
+	rm -f base_case_generation/*.out
+	find src/generated_functions/ -type f \( -name "*.cpp" -o -name "*.h" \) | xargs rm -f
 
 $(TARGET): $(BINDIR) $(BUILDDIR) $(OBJECTS)
 	$(call print_green,"Linking object files...")
@@ -59,6 +79,10 @@ $(BUILDDIR)/%.o: $(SRCDIR)/%.c*
 
 -include $(DEPS)
 
-.PHONY: clean all
+regen: base_case_generation/generate_base_cases.cpp
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; g++ -std=c++17 generate_base_cases.cpp -o generate_base_cases.out)
+	(cd base_case_generation; ./generate_base_cases.out)
 
 
+.PHONY: clean all regen
