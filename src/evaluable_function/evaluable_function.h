@@ -20,6 +20,7 @@ public:
     const ll n;
     const int log2n;
     const ll q;
+    const ll q2;
     const ll w;
     ll* x_in;
 

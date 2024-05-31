@@ -8,14 +8,14 @@ using namespace std;
 
 #define base_case(num) \
      case num: \
-        if(use_base_case##num()) {fft_base_case##num(curr_x, curr_y, q2, stride); return;}\
+        if(use_base_case##num()) {fft_base_case##num(curr_x, curr_y, stride); return;}\
         else break;\
 
 #define scaled_case(num) \
     case num: \
         for (int k = 0, g_idx = 0; k < m; k++, g_idx += g_stride)\
         {\
-            fft_scaled##num(curr_y + k, q2, m, g_idx);\
+            fft_scaled##num(curr_y + k, m, g_idx);\
         }\
         break;\
 

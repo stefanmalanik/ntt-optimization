@@ -1,0 +1,15 @@
+{% extends 'base_case_template.j2' %}
+
+{% block signature %}ll* curr_y, int stride, int idx{% endblock %}
+
+    {% block reading %}
+    int g_idx = 0;
+    ll x0 = curr_y[0];
+    {% for i in range(1,n) %}
+    g_idx = g_idx + idx;
+    ll x{{i}} = reduce(curr_y[{{i}} * stride] * g[g_idx]);
+    {% endfor %}
+    {% endblock %}
+
+    {% block stride %} * stride{% endblock %}
+    {% block stride2 %} * stride{% endblock %}
