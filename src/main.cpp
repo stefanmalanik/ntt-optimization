@@ -89,7 +89,7 @@ bool parsed_cli = false, test = false, benchmark = false;
     }
 
     if (!parsed_cli || (!test && !benchmark)) {
-        cout << "Usage: './basic-ntt [-t] [-b <results_folder>] [-f <static_function_name1> <static_function_name2> ...] [-r <min:max>]'\n";
+        cout << "Usage: 'bin/basic-ntt [-t] [-b <results_folder>] [-f <static_function_name1> <static_function_name2> ...] [-r <min:max>]'\n";
         cout << "Note: At least one of -t or -b should be present.\n";
         return 1;
     }
