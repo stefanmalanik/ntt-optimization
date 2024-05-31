@@ -13,6 +13,7 @@ BaseNTT::BaseNTT(int log2n, ll q, ll w):
     n(1 << log2n),
     log2n(log2n),
     q(q),
+    q2(2*q),
     w(w),
     x_in(new ll[n])
 {

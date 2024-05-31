@@ -13,10 +13,10 @@ typedef unsigned __int128 __uint128_t;
     bool use_base_case##num();
 
 #define fft_base_case(num) \
-    void fft_base_case##num(ll* curr_x, ll* curr_y, int q2, int stride);
+    void fft_base_case##num(ll* curr_x, ll* curr_y, int stride);
 
 #define fft_scaled(num) \
-    void fft_scaled##num(ll* curr_y, int q2, int stride, int idx);
+    void fft_scaled##num(ll* curr_y, int stride, int idx);
 
 
 // Version optimized with strength reduction, common subexpression elimination

@@ -79,10 +79,13 @@ $(BUILDDIR)/%.o: $(SRCDIR)/%.c*
 
 -include $(DEPS)
 
-regen: base_case_generation/generate_base_cases.cpp
-	$(call print_green,"Regenerating base cases...")
-	(cd base_case_generation; g++ -std=c++17 generate_base_cases.cpp -o generate_base_cases.out)
-	(cd base_case_generation; ./generate_base_cases.out)
+# regen: base_case_generation/generate_base_cases.cpp
+# 	$(call print_green,"Regenerating base cases...")
+# 	(cd base_case_generation; g++ -std=c++17 generate_base_cases.cpp -o generate_base_cases.out)
+# 	(cd base_case_generation; ./generate_base_cases.out)
 
+regen: base_case_generation/generate_base_cases.py
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py)
 
 .PHONY: clean all regen
