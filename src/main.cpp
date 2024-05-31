@@ -1,12 +1,3 @@
-#include "functions/basic_ntt.h"
-#include "functions/recursive_ntt.h"
-#include "functions/scott_ntt.h"
-#include "benchmarking/benchmark.h"
-#include "testing/test.h"
-#include "functions/scott_tp_stride_el_ntt.h"
-#include "functions/base_cases.h"
-
-
 #include <iostream>
 #include <fstream>
 #include <filesystem>
@@ -14,6 +5,20 @@
 #include <chrono>
 #include <string>
 #include <map>
+#include <algorithm>
+
+#include "functions/basic_ntt.h"
+#include "functions/recursive_ntt.h"
+#include "functions/scott_ntt.h"
+#include "functions/scott_tp_stride_el_ntt.h"
+#include "functions/scott_ntt_simd.h"
+
+#include "generated_functions/base_cases/base_cases.h"
+
+#include "benchmarking/benchmark.h"
+#include "testing/test.h"
+
+
 
 using namespace std;
 
@@ -32,63 +37,92 @@ void load_params(string path, map<ll, vector<ll>> &params){
     }
 }
 
-int main(int argc, char** argv){
-    bool parsed_cli = false, test = false, benchmark = false;
-    string test_flag = "-t", benchmark_flag = "-b", results_folder = "results/default";
+void parse_range(const string& input, int& x, int& y) {
+    size_t colon_pos = input.find(':');
+    if (colon_pos != string::npos) {
+        // Input is of the form x:y
+        x = stoi(input.substr(0, colon_pos));
+        y = stoi(input.substr(colon_pos + 1));
+    } else {
+        cerr << "Invalid range format." << endl;
+        exit(1);
+    }
+}
 
-    if(argc >= 2){
+int main(int argc, char** argv){
+bool parsed_cli = false, test = false, benchmark = false;
+    string test_flag = "-t", benchmark_flag = "-b", function_flag = "-f", range_flag = "-r";
+    string results_folder = "results/default", range = "3:25";
+    vector<string> function_names;
+
+    if (argc >= 2) {
         int curr_arg_id = 1;
         parsed_cli = true;
-        while(curr_arg_id < argc){
-            if (argv[curr_arg_id] == test_flag)
-            {
+        while (curr_arg_id < argc) {
+            if (argv[curr_arg_id] == test_flag) {
                 test = true;
                 curr_arg_id++;
-            }
-            else if(argv[curr_arg_id] == benchmark_flag)
-            {
+            } else if (argv[curr_arg_id] == benchmark_flag) {
                 benchmark = true;
                 curr_arg_id++;
-                // see if next argument exists and if is a folder and not a flag
-                if(curr_arg_id < argc && argv[curr_arg_id][0] != '-'){
+                if (curr_arg_id < argc && argv[curr_arg_id][0] != '-') {
                     results_folder = argv[curr_arg_id];
                     curr_arg_id++;
                 }
-            }
-            else
-            {
+            } else if (argv[curr_arg_id] == function_flag) {
+                curr_arg_id++;
+                while (curr_arg_id < argc && argv[curr_arg_id][0] != '-') {
+                    function_names.push_back(argv[curr_arg_id]);
+                    curr_arg_id++;
+                }
+            } else if (argv[curr_arg_id] == range_flag) {
+                curr_arg_id++;
+                if (curr_arg_id < argc && argv[curr_arg_id][0] != '-') {
+                    range = argv[curr_arg_id];
+                    curr_arg_id++;
+                }
+            } else {
                 parsed_cli = false;
                 break;
             }
         }
     }
 
-    if(!parsed_cli){
-        cout << "Usage: './basic-ntt [-t] [-b <results_folder>]' (at least one of -t, -b should be present)" << endl;
+    if (!parsed_cli || (!test && !benchmark)) {
+        cout << "Usage: './basic-ntt [-t] [-b <results_folder>] [-f <static_function_name1> <static_function_name2> ...] [-r <min:max>]'\n";
+        cout << "Note: At least one of -t or -b should be present.\n";
         return 1;
     }
+
+    int min_n, max_n;
+    parse_range(range, min_n, max_n);
 
 
     srand(time(NULL));
 
+    vector<unique_ptr<NTTFactoryBase>> all_factories;
+    all_factories.push_back(make_unique<NTTFactory<BasicNTT_Modif>>());
+    all_factories.push_back(make_unique<NTTFactory<RecursiveNTT>>());
+    all_factories.push_back(make_unique<NTTFactory<RecursiveNTT2>>());
+    all_factories.push_back(make_unique<NTTFactory<ScottNTT_TP_stride_el>>());
+    all_factories.push_back(make_unique<NTTFactory<ScottNTT_Prec_SR>>());
+    all_factories.push_back(make_unique<NTTFactory<Base_cases>>());
+    all_factories.push_back(make_unique<NTTFactory<ScottNTT>>());
+    all_factories.push_back(make_unique<NTTFactory<ScottNTT_SIMD>>());
+
     vector<unique_ptr<NTTFactoryBase>> factories;
-    factories.push_back(make_unique<NTTFactory<BasicNTT_Modif>>());
-    // factories.push_back(make_unique<NTTFactory<RecursiveNTT>>());
-    factories.push_back(make_unique<NTTFactory<RecursiveNTT2>>());
-    // factories.push_back(make_unique<NTTFactory<ScottNTT_TP_stride_el>>());
-    // factories.push_back(make_unique<NTTFactory<ScottNTT_Prec>>());
-    factories.push_back(make_unique<NTTFactory<ScottNTT>>());
-    factories.push_back(make_unique<NTTFactory<ScottNTT_SIMD>>());
-    factories.push_back(make_unique<NTTFactory<ScottNTT_Prec_SR>>());
-    factories.push_back(make_unique<NTTFactory<Base_cases>>());
 
-    // auto x = factories[1]->create(3, 17, 3);
-    // x->reinitialize();
-
-    // cout << "YES\n\n\n\n";
-    // x->run();
-
-    // exit(0);
+    for (auto &factory : all_factories)
+    {
+        if (function_names.empty()){
+            factories.push_back(move(factory));
+            continue;
+        }
+        if(find(function_names.begin(), function_names.end(), factory->get_name()) != function_names.end())
+        {
+            factories.push_back(move(factory));
+        } 
+    }
 
     for (auto &factory : factories)
     {
@@ -120,7 +154,7 @@ int main(int argc, char** argv){
 
         for(auto& factory : factories){
             cout << "Benchmarking: " << factory->get_name() << endl;
-            for (int logn = 3; logn < 25; logn++)
+            for (int logn = min_n; logn < max_n; logn++)
             {
                 ll q = params[logn][1];
                 ll w = params[logn][2];
