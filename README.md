@@ -12,10 +12,12 @@ We start with an iterative Cooley-Tuckey NTT algorithm from https://eprint.iacr.
 
 The compiler that is used is `g++`.
 
-## Installation
+## Building the project
 
-### From the project root(including code generation):
+### From the project root:
 `make`
+
+This includes code generation.
 
 ### Explicitly run code generation:
 `make regen`
