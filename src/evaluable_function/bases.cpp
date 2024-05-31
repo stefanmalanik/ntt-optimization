@@ -3,25 +3,25 @@
 
 #include <iostream>
 
-BaseSimpleG::BaseSimpleG(): 
-    g(new ll[n])
+BaseSimpleG::BaseSimpleG()
 {
+    g = new (std::align_val_t(ALIGNMENT)) ll[n];
     roots_array(w, q, g, n);
 }
 
 BaseSimpleG::~BaseSimpleG()
 {
-    delete[] g;
+    operator delete[] (g, std::align_val_t(ALIGNMENT));
 }
 
-BaseSimpleY::BaseSimpleY():
-    y(new ll[n])
+BaseSimpleY::BaseSimpleY()
 {
+    y = new (std::align_val_t(ALIGNMENT)) ll[n];
 }
 
 BaseSimpleY::~BaseSimpleY()
 {
-    delete[] y;
+    operator delete[] (y, std::align_val_t(ALIGNMENT));
 }
 
 std::vector<ll> BaseSimpleY::get_output()

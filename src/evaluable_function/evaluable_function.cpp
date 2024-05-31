@@ -14,15 +14,15 @@ BaseNTT::BaseNTT(int log2n, ll q, ll w):
     log2n(log2n),
     q(q),
     q2(2*q),
-    w(w),
-    x_in(new ll[n])
+    w(w)
 {
+    x_in = new (std::align_val_t(ALIGNMENT)) ll[n];
     reinitialize();
 }
 
 BaseNTT::~BaseNTT()
 {
-    delete[] x_in;
+    operator delete[] (x_in, std::align_val_t(ALIGNMENT)) ;
 }
 
 void BaseNTT::set_input(std::vector<ll> x_p){

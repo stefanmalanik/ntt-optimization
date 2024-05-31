@@ -1,7 +1,6 @@
 #pragma once 
 #include "evaluable_function.h"
 
-
 class BaseSimpleG : virtual public BaseNTT
 {
 public:
