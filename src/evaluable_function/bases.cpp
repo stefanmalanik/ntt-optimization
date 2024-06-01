@@ -14,6 +14,27 @@ BaseSimpleG::~BaseSimpleG()
     operator delete[] (g, std::align_val_t(ALIGNMENT));
 }
 
+BaseEnhancedG::BaseEnhancedG()
+{
+    g_enhanced = new (std::align_val_t(ALIGNMENT)) ll[2 * n];
+    roots_array(w, q, g_enhanced, n);
+
+    ll curr_id = n, stride = 2;
+    while(stride < n){
+        // TODO add assert
+        for(int i = 0; i < n; i += stride){
+            g_enhanced[curr_id] = g_enhanced[i];
+            curr_id++;
+        }
+        stride *= 2;
+    }
+}
+
+BaseEnhancedG::~BaseEnhancedG()
+{
+    operator delete[] (g_enhanced, std::align_val_t(ALIGNMENT));
+}
+
 BaseSimpleY::BaseSimpleY():
     y(nullptr)
 {}

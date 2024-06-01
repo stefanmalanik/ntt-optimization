@@ -12,6 +12,7 @@
 #include "functions/scott_ntt.h"
 #include "functions/scott_tp_stride_el_ntt.h"
 #include "functions/scott_ntt_simd.h"
+#include "functions/scott_ntt_plus.h"
 
 #include "generated_functions/base_cases/base_cases.h"
 
@@ -113,6 +114,8 @@ bool parsed_cli = false, test = false, benchmark = false;
     all_factories.push_back(make_unique<NTTFactory<Base_cases>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_SIMD>>());
+    all_factories.push_back(make_unique<NTTFactory<ScottNTT_Prec>>());
+    all_factories.push_back(make_unique<NTTFactory<ScottNTTPlus>>());
 
     vector<unique_ptr<NTTFactoryBase>> factories;
 
@@ -125,7 +128,7 @@ bool parsed_cli = false, test = false, benchmark = false;
         if(find(function_names.begin(), function_names.end(), factory->get_name()) != function_names.end())
         {
             factories.push_back(move(factory));
-        } 
+        }
     }
 
     for (auto &factory : factories)

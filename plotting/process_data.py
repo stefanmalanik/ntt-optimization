@@ -29,11 +29,11 @@ def build_dict_structure(root_dir):
             for row in csvreader:
                 if n not in results[function_name]:
                     results[function_name][n] = {"cycles": [], "perf": []}
-                if len(row) == 0: 
+                if len(row) == 0:
                     continue
                 results[function_name][n]["cycles"].append(float(row[0]))
                 results[function_name][n]["perf"].append(float(row[1]))
-    
+
     processed_results = {}
 
     for fname in results.keys():
@@ -266,7 +266,7 @@ def main():
         # line_annotate("Scott NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
-    
+
     try:
         d = data['scott-ntt-buffered']
         x = d['n_arr']
@@ -288,21 +288,21 @@ def main():
         pass
 
     # try:
-    #     d = data['scott-ntt-prec']
-    #     x = d['n_arr']
-    #     y = d['perf']
-    #     kargs = kargs_plot[3]
-    #     line, = plt.plot(x, y, **kargs, label="Scott PreComp")
-    #     # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    # except KeyError:
-    #     pass
+        d = data['scott-ntt-prec']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[3]
+        line, = plt.plot(x, y, **kargs, label="Scott PreComp")
+        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
 
     try:
-        d = data['scott-ntt-prec-sr']
+        d = data['scott-ntt-plus']
         x = d['n_arr']
         y = d['perf']
         kargs = kargs_plot[7]
-        line, = plt.plot(x, y, **kargs, label="Scott PreComp+SR")
+        line, = plt.plot(x, y, **kargs, label="Scott PLus")
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
@@ -346,7 +346,7 @@ def main():
     #     # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     # except KeyError:
     #     pass
-    
+
     try:
         d = data['base-cases-bc-16-r-2']
         x = d['n_arr']
@@ -356,7 +356,7 @@ def main():
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
-    
+
     # try:
     #     d = data['base-cases-bc-32-r-2']
     #     x = d['n_arr']
@@ -367,7 +367,7 @@ def main():
     # except KeyError:
     #     pass
 
-    
+
     try:
         d = data['base-cases-bc-64-r-2']
         x = d['n_arr']
@@ -387,7 +387,7 @@ def main():
     #     # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     # except KeyError:
     #     pass
-    
+
     try:
         d = data['base-cases-bc-16-r-4']
         x = d['n_arr']
