@@ -7,7 +7,7 @@
 
 typedef __m256i ireg;
 
-class ScottNTT_SIMD : public BaseSimpleY, public BaseSimpleG, public BaseStatics
+class ScottNTT_SIMD : public BaseSimpleY, public BaseEnhancedG, public BaseStatics
 {
 public:
     ScottNTT_SIMD(int log2n, ll q_p, ll w_p);
@@ -27,5 +27,5 @@ private:
     void print_status();
     ll reduce(ll x);
     static ireg reduce_simd(ireg x_reg, ireg mu_reg, ireg q_reg);
-    void fft_rec2(int curr_log2n, ll*__restrict__ curr_x, ll *__restrict__ curr_y, int stride);
+    void fft_rec2(int curr_log2n, ll*__restrict__ curr_x, ll *__restrict__ curr_y);
 };

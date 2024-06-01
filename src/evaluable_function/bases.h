@@ -19,8 +19,7 @@ public:
     BaseEnhancedG();
     virtual ~BaseEnhancedG();
 
-    FORCE_INLINE
-    ll* getStridePointer(ll log_stride){
+    ll* getStridePointer(int log_stride){
         // 2 -> n
         // 4 -> n + n / 2 = 3 / 2 * n
         // 8 -> n + n / 2 + n / 4 = 7 / 4 * n
