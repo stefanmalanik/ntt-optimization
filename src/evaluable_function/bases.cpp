@@ -14,15 +14,12 @@ BaseSimpleG::~BaseSimpleG()
     operator delete[] (g, std::align_val_t(ALIGNMENT));
 }
 
-BaseSimpleY::BaseSimpleY()
-{
-    y = new (std::align_val_t(ALIGNMENT)) ll[n];
-}
+BaseSimpleY::BaseSimpleY():
+    y(nullptr)
+{}
 
 BaseSimpleY::~BaseSimpleY()
-{
-    operator delete[] (y, std::align_val_t(ALIGNMENT));
-}
+{}
 
 std::vector<ll> BaseSimpleY::get_output()
 {

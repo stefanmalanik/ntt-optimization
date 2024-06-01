@@ -9,7 +9,7 @@ class EvaluableFunction
 public:
     virtual ~EvaluableFunction() = default;
     virtual std::string get_name() = 0;
-    virtual void reinitialize();
+    // virtual void reinitialize();
     virtual ull get_ops();
     virtual void run() = 0;
 };
@@ -25,14 +25,13 @@ public:
     ll* x_in;
 
     BaseNTT(int log2n, ll q, ll w);
-    virtual ~BaseNTT();
+    virtual ~BaseNTT() = default;
     static std::string get_static_name();
 
     virtual std::string get_name() = 0;
     
     virtual void set_input(std::vector<ll> x_p);
     virtual std::vector<ll> get_output();
-    virtual void reinitialize();
 };
 
 class NTTFactoryBase

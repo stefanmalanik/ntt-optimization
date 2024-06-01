@@ -7,9 +7,10 @@
 
 #define CALIBRATE
 
-Benchmark::Benchmark(int target_num_runs, ull cycles_required):
+Benchmark::Benchmark(DatagenInjector& inj, int target_num_runs, ull cycles_required):
     target_num_runs(target_num_runs),
-    cycles_required(cycles_required)
+    cycles_required(cycles_required),
+    inj(inj)
 {}
 
 ull Benchmark::evaluate(EvaluableFunction& ef, int& num_runs){
@@ -25,7 +26,8 @@ ull Benchmark::evaluate(EvaluableFunction& ef, int& num_runs){
     #ifdef CALIBRATE
         while(num_runs < target_num_runs) {
             for (int i = 0; i < num_runs; ++i) {
-                ef.reinitialize();
+                inj.inject(ef);
+                // ef.reinitialize();
                 start = start_tsc();
                 ef.run();
                 cycles += stop_tsc(start);
@@ -39,7 +41,8 @@ ull Benchmark::evaluate(EvaluableFunction& ef, int& num_runs){
 
     cycles = 0;
     for (int i = 0; i < num_runs; ++i) {
-        ef.reinitialize();
+        inj.inject(ef);
+        // ef.reinitialize();        
         start = start_tsc();
         ef.run();
         cycles += stop_tsc(start);

@@ -18,9 +18,13 @@
 #include "benchmarking/benchmark.h"
 #include "testing/test.h"
 
-
-
 using namespace std;
+
+constexpr int MAX_N_TESTING = 15;
+constexpr int MAX_N_BENCHMARKING = 25;
+
+// Must follow the formula: actual_cache_size (bytes) * associativity
+constexpr int CACHE_SIZE = 1 << 24;
 
 void load_params(string path, map<ll, vector<ll>> &params){
     // Check if path exists
@@ -132,10 +136,11 @@ bool parsed_cli = false, test = false, benchmark = false;
     if(test)
     {
         cout << "Testing starting...\n";
+        Injector inj(1 << MAX_N_TESTING);
         for (auto &factory : factories)
         {
             cout << "Testing: " << factory->get_name() << endl;
-            bool success = testing::test_function(*factory);
+            bool success = testing::test_function(*factory, inj);
             if (!success)
             {
                 cout << "Aborting\n";
@@ -146,19 +151,39 @@ bool parsed_cli = false, test = false, benchmark = false;
     if(benchmark)
     {
         cout << "Benchmarking starting...\n";
-        Benchmark B;
 
         map<ll, vector<ll>> params;
-
         load_params("tests/params.txt", params);
+        ll static_n = 0;
+        ll static_q = 0;
+        ll static_w = 0;
+        for (int i = 0; i < MAX_N_BENCHMARKING; i++)
+        {
+            if (params.find(i) != params.end())
+            {
+                static_n = i;
+                static_q = params[i][1];
+                static_w = params[i][2];
+            }
+        }
+
+        DatagenInjector inj(static_q, CACHE_SIZE, 1 << MAX_N_BENCHMARKING);
+
+        Benchmark B(inj);
 
         for(auto& factory : factories){
             cout << "Benchmarking: " << factory->get_name() << endl;
             for (int logn = min_n; logn < max_n; logn++)
             {
-                ll q = params[logn][1];
-                ll w = params[logn][2];
-                unique_ptr<BaseNTT> fun = factory->create(logn, q, w);
+                // ll q = params[logn][1];
+                // ll w = params[logn][2];
+                // Obtain partial w depending on current n
+                ll w = static_w;
+                for(int i = logn; i < static_n; i++){
+                    w = (w * w) % static_q;
+                }
+
+                unique_ptr<BaseNTT> fun = factory->create(logn, static_q, w);
                 B.perform_test_and_write(results_folder + "/runs", *fun, 5);
                 cout << "Finished n = " << (1 << logn) << endl;
             }

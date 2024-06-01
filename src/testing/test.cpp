@@ -1,4 +1,5 @@
 #include "test.h"
+
 #include <set>
 #include <random>
 #include <algorithm>
@@ -12,8 +13,6 @@
 #include <cstring>
 #include <sys/stat.h>
 
-#include "globals.h"
-#include "evaluable_function/evaluable_function.h"
 
 namespace testing{
 
@@ -92,9 +91,10 @@ bool equal(vector<ll> &x, vector<ll> &y)
 }
 
 // return true if test passes
-bool run_test(vector<ll> &inputs, vector<ll> &outputs, ll q, ll w, int log2n, NTTFactoryBase &factory)
+bool run_test(vector<ll> &inputs, vector<ll> &outputs, ll q, ll w, int log2n, NTTFactoryBase &factory, Injector& inj)
 {   
     unique_ptr<BaseNTT> f_ptr = factory.create(log2n, q, w);
+    inj.inject(*f_ptr);
     f_ptr->set_input(inputs);
     f_ptr->run();
     vector<ll> f_outputs = f_ptr->get_output();
@@ -111,7 +111,7 @@ bool run_test(vector<ll> &inputs, vector<ll> &outputs, ll q, ll w, int log2n, NT
 }
 
 // load tests, evaluate function on tests and given parameters, compare output
-bool test_function(NTTFactoryBase &factory)
+bool test_function(NTTFactoryBase &factory, Injector& inj)
 {
     if(!std::filesystem::exists("tests/testcases")){
         cout << "TESTCASES NOT GENERATED\n";
@@ -159,7 +159,7 @@ bool test_function(NTTFactoryBase &factory)
                 vector<ll> outputs = get_lls_on_separator(out_s.c_str(), ',');
                 vector<ll> params = get_lls_on_separator(params_s.c_str(), ',');
                 
-                if(!run_test(inputs, outputs, params[0], params[1], log2n, factory)){
+                if(!run_test(inputs, outputs, params[0], params[1], log2n, factory, inj)){
                     tested_successfully = false;
                     break;
                 }
