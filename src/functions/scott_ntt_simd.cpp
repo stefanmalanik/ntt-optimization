@@ -10,11 +10,6 @@ using namespace std;
 ScottNTT_SIMD::ScottNTT_SIMD(SIZ log2n, DAT q_p, DAT w_p): 
     BaseNTT(log2n, q_p, w_p)
 {
-    mu = inverse((1UL << word_size) - q_p, 1UL << word_size);
-    r2 = (1UL << word_size) % q_p;
-    r2 = (r2 * r2) % q_p;
-    R = (1UL << word_size);
-
     // q_reg = _mm256_set1_epi64x(q_p);
     // q2_reg = _mm256_set1_epi64x(q2);
     // mu_reg = _mm256_set1_epi64x(mu);
