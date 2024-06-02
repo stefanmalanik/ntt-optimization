@@ -268,6 +268,16 @@ def main():
         pass
 
     try:
+        d = data['scott-ntt-bite']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[6]
+        line, = plt.plot(x, y, **kargs, label="Scott Bit-inversed")
+        # line_annotate("Scott NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
+    try:
         d = data['scott-ntt-buffered']
         x = d['n_arr']
         y = d['perf']
@@ -287,7 +297,7 @@ def main():
     except KeyError:
         pass
 
-    # try:
+    try:
         d = data['scott-ntt-prec']
         x = d['n_arr']
         y = d['perf']
