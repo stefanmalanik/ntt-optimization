@@ -4,8 +4,6 @@
 
 #include <vector>
 
-typedef unsigned __int128 __uint128_t;
-
 
 class ScottNTT : public BaseSimpleY, public BaseSimpleG, public BaseStatics
 {

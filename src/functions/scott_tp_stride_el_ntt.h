@@ -5,9 +5,6 @@
 
 #include <vector>
 
-typedef unsigned __int128 __uint128_t;
-
-
 class ScottNTT_TP_stride_el : public BaseSimpleY, public BaseSimpleG, public BaseStatics
 {
 public:
