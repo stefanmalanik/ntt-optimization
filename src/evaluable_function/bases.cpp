@@ -49,8 +49,13 @@ std::vector<DAT> BaseSimpleY::get_output()
 
 BaseStatics::BaseStatics()
 {
-    R = (1UL << word_size);
-    mu = inverse((1UL << word_size) - q, 1UL << word_size);
-    r2 = (1UL << word_size) % q;
-    r2 = (r2 * r2) % q;
+    ULL R_64 = (1UL << word_size) - 1;
+    R = (DAT)R_64;
+
+    ULL mu_64 = inverse((1UL << word_size) - q, 1UL << word_size);
+    mu = (DAT)mu_64;
+    
+    ULL r2_64 = (1UL << word_size) % q;
+    r2_64 = (r2_64 * r2_64) % q;
+    r2 = (DAT)r2_64;
 }

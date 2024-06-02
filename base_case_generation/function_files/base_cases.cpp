@@ -149,7 +149,7 @@ SIZ Base_cases::get_log_radix()
 }
 
 DAT Base_cases::reduce(DAT x){
-    ULL m = (mu * x) & (R-1);
+    ULL m = (mu * x) & R;
     DAT res = (m * q + x) >> word_size;
     return res;
 }
