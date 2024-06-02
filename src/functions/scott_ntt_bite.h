@@ -1,0 +1,24 @@
+
+#pragma once
+
+#include "evaluable_function/bases.h"
+
+#include <vector>
+typedef unsigned __int128 __uint128_t;
+
+
+class ScottNTT_Bite : public BaseSimpleY, public BaseSimpleG, public BaseStatics
+{
+public:
+    ScottNTT_Bite(SIZ log2n, DAT q_p, DAT w_p);
+    static std::string get_static_name();
+
+    std::string get_name() override;
+    ULL get_ops() override;
+    void run() override;
+private:
+    ULL get_ops_rec(SIZ curr_n);
+    void print_status();
+    DAT reduce(DAT x);
+    void fft_rec2(SIZ curr_n, DAT* curr_x, DAT* curr_y, SIZ stride);
+};
