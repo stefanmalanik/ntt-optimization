@@ -73,7 +73,7 @@ void ScottNTT::run()
 }
 
 DAT ScottNTT::reduce(DAT x){
-    ULL m = (mu * x) & (R-1);
+    ULL m = (mu * x) & R;
     DAT res = (m * q + x) >> word_size;
     return res;
 }
@@ -178,7 +178,7 @@ void ScottNTT_Prec::run()
 }
 
 DAT ScottNTT_Prec::reduce(DAT x){
-    ULL m = (mu * x) & (R-1);
+    ULL m = (mu * x) & R;
     DAT res = (m * q + x) >> word_size;
     return res;
 }
@@ -286,7 +286,7 @@ void ScottNTT_Prec_SR::run()
 }
 
 DAT ScottNTT_Prec_SR::reduce(DAT x){
-    ULL m = (mu * x) & (R-1);
+    ULL m = (mu * x) & R;
     DAT res = (m * q + x) >> word_size;
     return res;
 }

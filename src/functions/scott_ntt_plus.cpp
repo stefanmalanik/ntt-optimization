@@ -77,7 +77,7 @@ void ScottNTTPlus::run()
 }
 
 DAT ScottNTTPlus::reduce(DAT x){
-    ULL m = (mu * x) & (R-1);
+    ULL m = (mu * x) & R;
     DAT res = (m * q + x) >> word_size;
     return res;
 }

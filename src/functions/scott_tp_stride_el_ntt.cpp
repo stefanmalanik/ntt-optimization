@@ -2,7 +2,7 @@
 #include <cmath>
 #include <iostream>
 #include <cassert>
-#include<array> 
+#include <array> 
 
 using namespace std;
 
@@ -114,7 +114,7 @@ void ScottNTT_TP_stride_el::run()
 }
 
 DAT ScottNTT_TP_stride_el::reduce(DAT x){
-    ULL m = (mu * x) & (R-1);
+    ULL m = (mu * x) & R;
     DAT res = (m * q + x) >> word_size;
     return res;
 }
