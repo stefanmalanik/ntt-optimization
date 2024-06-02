@@ -3,11 +3,11 @@
 
 #include <iostream>
 
-ull EvaluableFunction::get_ops(){
+ULL EvaluableFunction::get_ops(){
     return 0;
 }
 
-BaseNTT::BaseNTT(int log2n, ll q, ll w):
+BaseNTT::BaseNTT(SIZ log2n, DAT q, DAT w):
     n(1 << log2n),
     log2n(log2n),
     q(q),
@@ -16,9 +16,9 @@ BaseNTT::BaseNTT(int log2n, ll q, ll w):
     x_in(nullptr)
 {}
 
-void BaseNTT::set_input(std::vector<ll> x_p){
+void BaseNTT::set_input(std::vector<DAT> x_p){
     if(x_p.size() == (unsigned)n){
-        for(int i = 0; i < n; i++){
+        for(SIZ i = 0; i < n; i++){
             x_in[i] = x_p[i];
         }
     }
@@ -28,8 +28,8 @@ void BaseNTT::set_input(std::vector<ll> x_p){
     }
 }
 
-std::vector<ll> BaseNTT::get_output(){
-    return std::vector<ll>(x_in, x_in + n);
+std::vector<DAT> BaseNTT::get_output(){
+    return std::vector<DAT>(x_in, x_in + n);
 }
 
 std::string BaseNTT::get_static_name()

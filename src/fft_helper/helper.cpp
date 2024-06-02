@@ -2,9 +2,9 @@
 
 using namespace std;
 
-ull modpow(ull base, ull exp, ull modulus) {
+ULL modpow(ULL base, ULL exp, ULL modulus) {
   base %= modulus;
-  ull result = 1;
+  ULL result = 1;
   while (exp > 0) {
     if (exp & 1) result = (result * base) % modulus;
     base = (base * base) % modulus;
@@ -13,9 +13,9 @@ ull modpow(ull base, ull exp, ull modulus) {
   return result;
 }
 
-void bit_reverse_permute(ll *a, int n, int bits) {
-    int nforward, nreversed, count, temp;
-    for (int i = 1; i < n - 1; i++) // reorganise array x[n] in bit-reversed order
+void bit_reverse_permute(DAT *a, SIZ n, SIZ bits) {
+    SIZ nforward, nreversed, count, temp;
+    for (SIZ i = 1; i < n - 1; i++) // reorganise array x[n] in bit-reversed order
     {
         nreversed = i;
         count = bits - 1;
@@ -38,12 +38,12 @@ void bit_reverse_permute(ll *a, int n, int bits) {
     }
 }
 
-vector<ll> get_roots_of_unity(int n_exp, ll q, ll gg){
-    vector<ll> g;
-    int n = 0x1 << n_exp;
+vector<DAT> get_roots_of_unity(SIZ n_exp, DAT q, DAT gg){
+    vector<DAT> g;
+    SIZ n = 0x1 << n_exp;
     g.reserve(n);
     g.push_back(1);
-    for(int i = 1; i < n; i++){
+    for(SIZ i = 1; i < n; i++){
         g.push_back((g[i - 1] * gg) % q);
     }
     
@@ -52,17 +52,17 @@ vector<ll> get_roots_of_unity(int n_exp, ll q, ll gg){
 }
 
 
-void roots_array(ll w, ll q, ll* g, int n){
+void roots_array(DAT w, DAT q, DAT* g, SIZ n){
 
     g[0] = 1;
-    for(int i = 1; i < n; i++){
+    for(SIZ i = 1; i < n; i++){
         g[i] = (g[i - 1] * w) % q;
     }
 }
 
-ull inverse(ull x, ull y)
+ULL inverse(ULL x, ULL y)
 { /* returns inverse of x mod y */
-    ll r,s,q,t,p,pos;
+    DAT r,s,q,t,p,pos;
     if (y!=0) x%=y;
     r=1;
     s=0;

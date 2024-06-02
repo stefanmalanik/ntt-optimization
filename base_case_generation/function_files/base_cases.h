@@ -13,10 +13,10 @@ typedef unsigned __int128 __uint128_t;
     bool use_base_case##num();
 
 #define fft_base_case(num) \
-    void fft_base_case##num(ll* curr_x, ll* curr_y, int stride);
+    void fft_base_case##num(DAT* curr_x, DAT* curr_y, SIZ stride);
 
 #define fft_scaled(num) \
-    void fft_scaled##num(ll* curr_y, int stride, int idx);
+    void fft_scaled##num(DAT* curr_y, SIZ stride, SIZ idx);
 
 
 // Version optimized with strength reduction, common subexpression elimination
@@ -24,28 +24,28 @@ class Base_cases : public BaseSimpleY, public BaseSimpleG, public BaseStatics
 {
 public:
 
-    Base_cases(int log2n, ll q_p, ll w_p);
+    Base_cases(SIZ log2n, DAT q_p, DAT w_p);
     ~Base_cases();
     static std::string get_static_name();
     
     std::string get_name() override;
-    ull get_ops() override;
+    ULL get_ops() override;
     void run() override;
 
-    ull get_ops_rec(ll curr_n);
+    ULL get_ops_rec(DAT curr_n);
     void print_status();
 protected:
-    ll reduce(ll x);
+    DAT reduce(DAT x);
     std::string get_name_base_cases();
     std::string get_name_radix();
-    int get_log_radix();
+    SIZ get_log_radix();
     use_base_case(2);
     use_base_case(4);
     use_base_case(8);
     use_base_case(16);
     use_base_case(32);
     use_base_case(64);
-    void fft_rec(int curr_n, int log2_curr_n, int q2, ll* curr_x, ll* curr_y, int stride);
+    void fft_rec(SIZ curr_n, SIZ log2_curr_n, SIZ q2, DAT* curr_x, DAT* curr_y, SIZ stride);
     fft_base_case(2);
     fft_base_case(4);
     fft_base_case(8);

@@ -3,11 +3,11 @@
 #include <algorithm>
 #include <iostream>
 
-Injector::Injector(int data_size):
+Injector::Injector(SIZ data_size):
     data_size(data_size),
     curr_idx(0),
-    x(new (std::align_val_t(ALIGNMENT)) ll[data_size]),
-    y(new (std::align_val_t(ALIGNMENT)) ll[data_size])
+    x(new (std::align_val_t(ALIGNMENT)) DAT[data_size]),
+    y(new (std::align_val_t(ALIGNMENT)) DAT[data_size])
 {
     regenerate();
 }
@@ -25,7 +25,7 @@ void Injector::inject(EvaluableFunction &ef)
         std::cerr << "Injection failed, not a BaseNTT" << std::endl;
         exit(1);
     }
-    int n = b_ntt->n;
+    SIZ n = b_ntt->n;
 
     if(n > data_size){
         std::cerr << "Data size too small" << std::endl;
@@ -47,19 +47,19 @@ void Injector::inject(EvaluableFunction &ef)
     }
 
     // Move pointer with at least n while keeping alignment
-    n = std::max(n, int(ALIGNMENT / sizeof(ll)));
+    n = std::max(n, SIZ(ALIGNMENT / sizeof(DAT)));
     curr_idx += n;
 }
 
-DatagenInjector::DatagenInjector(int q, int cache_size, int max_n):
-    Injector(std::max(int(cache_size / sizeof(ll)), max_n)),
+DatagenInjector::DatagenInjector(SIZ q, SIZ cache_size, SIZ max_n):
+    Injector(std::max(cache_size / sizeof(DAT), max_n)),
     q(q)
 {}
 
 void DatagenInjector::regenerate()
 {
     // Refresh the data
-    for(int i = 0; i < data_size; i++){
+    for(SIZ i = 0; i < data_size; i++){
         x[i] = rand() % q;
     }
 }

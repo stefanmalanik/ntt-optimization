@@ -5,7 +5,7 @@
 using namespace std;
 
 
-BasicNTT::BasicNTT(int log2n, ll q_p, ll w_p):
+BasicNTT::BasicNTT(SIZ log2n, DAT q_p, DAT w_p):
     BaseNTT(log2n, q_p, w_p)
 {
     bit_reverse_permute(g, n, log2n);
@@ -20,16 +20,16 @@ std::string BasicNTT::get_static_name()
     return "basic-ntt";
 }
 
-ull BasicNTT::get_ops(){
-    ull ops = 1;
+ULL BasicNTT::get_ops(){
+    ULL ops = 1;
 
-    int t = n / 2, m = 1;
+    SIZ t = n / 2, m = 1;
     while (m < n)
     {
-        int k = 0;
-        for (int i = 0; i < m; i++)
+        SIZ k = 0;
+        for (SIZ i = 0; i < m; i++)
         {
-            for (int j = k; j < k + t; j++)
+            for (SIZ j = k; j < k + t; j++)
             {
                 ops += 3;
                 ops += 2;
@@ -46,16 +46,16 @@ ull BasicNTT::get_ops(){
 }
 
 void BasicNTT::run(){
-    int t = n / 2, m = 1;
+    SIZ t = n / 2, m = 1;
     while (m < n)
     {
-        int k = 0;
-        for (int i = 0; i < m; i++)
+        SIZ k = 0;
+        for (SIZ i = 0; i < m; i++)
         {
-            int S = g[m + i];
-            for (int j = k; j < k + t; j++)
+            SIZ S = g[m + i];
+            for (SIZ j = k; j < k + t; j++)
             {
-                ll U = x_in[j], V = (x_in[j + t] * S) % q;
+                DAT U = x_in[j], V = (x_in[j + t] * S) % q;
                 x_in[j] = (U + V) % q;
                 x_in[j + t] = ((U - V + q) % q + q) % q; // + q for negative values
             }
@@ -67,7 +67,7 @@ void BasicNTT::run(){
 }
 
 
-BasicNTT_Modif::BasicNTT_Modif(int log2n, ll q_p, ll w_p):
+BasicNTT_Modif::BasicNTT_Modif(SIZ log2n, DAT q_p, DAT w_p):
     BaseNTT(log2n, q_p, w_p)
 {}
 
@@ -80,16 +80,16 @@ std::string BasicNTT_Modif::get_static_name()
     return "basic-ntt-modif";
 }
 
-ull BasicNTT_Modif::get_ops(){
-    ull ops = 0;
+ULL BasicNTT_Modif::get_ops(){
+    ULL ops = 0;
 
-    int t = 2;
-    for (int it = 1; it < n; it*=2)
+    SIZ t = 2;
+    for (SIZ it = 1; it < n; it*=2)
     {
-        for (int i = 0; i < n; i+=t)
+        for (SIZ i = 0; i < n; i+=t)
         {
-            int S = 0;
-            for (int j = 0; j < t/2; j++)
+            SIZ S = 0;
+            for (SIZ j = 0; j < t/2; j++)
             {
                 ops += 3;
                 ops += 1;
@@ -108,17 +108,17 @@ ull BasicNTT_Modif::get_ops(){
 void BasicNTT_Modif::run(){
     // Permute input at the beginning
     bit_reverse_permute(x_in, n, log2n);
-    int t = 2;
-    for (int it = 1; it < n; it*=2)
+    SIZ t = 2;
+    for (SIZ it = 1; it < n; it*=2)
     {
-        for (int i = 0; i < n; i+=t)
+        for (SIZ i = 0; i < n; i+=t)
         {
-            int S = 0;
-            for (int j = 0; j < t/2; j++)
+            SIZ S = 0;
+            for (SIZ j = 0; j < t/2; j++)
             {
-                int k = i + j + (t / 2);
-                ll U = x_in[i + j];
-                ll V = (x_in[k] * g[S]) % q;
+                SIZ k = i + j + (t / 2);
+                DAT U = x_in[i + j];
+                DAT V = (x_in[k] * g[S]) % q;
                 x_in[i + j] = (U + V) % q;
                 x_in[k] = (U - V + q)%q;
                 S = S + n / t;

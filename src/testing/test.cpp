@@ -24,10 +24,10 @@ const char* testcases_path = "testcases";
 // gets the name of the file from path - the string after the last "/"
 string get_name(const char* path)
 {
-    int ln = strlen(path);
+    SIZ_SIGNED ln = strlen(path);
     char a[ln];
     const char* start = nullptr;
-    for (int i = ln-1; i >= 0; i--)
+    for (SIZ_SIGNED i = ln-1; i >= 0; i--)
     {
         if(path[i] == '/')
         {
@@ -39,15 +39,15 @@ string get_name(const char* path)
     return string(a);
 }
 
-vector<ll> get_lls_on_separator(const char *s_p, char sep)
+vector<DAT> get_lls_on_separator(const char *s_p, char sep)
 {
-    int ln = strlen(s_p);
+    SIZ ln = strlen(s_p);
     char s[ln+1];
     strcpy(s, s_p);
 
-    vector<ll> res;
+    vector<DAT> res;
     char *start = s;
-    for (int i = 0; i < ln; i++)
+    for (SIZ i = 0; i < ln; i++)
     {
         if (s[i] == sep)
         {
@@ -63,13 +63,13 @@ vector<ll> get_lls_on_separator(const char *s_p, char sep)
     return res;
 }
 
-string store_lls_with_separator(vector<ll> in, char sep)
+string store_lls_with_separator(vector<DAT> in, char sep)
 {
-    int ln = in.size();
+    SIZ ln = in.size();
     if(ln == 0) return "";
 
     string res = to_string(in[0]);
-    for (int i = 1; i < ln; i++)
+    for (SIZ i = 1; i < ln; i++)
     {
         res = res + sep + to_string(in[i]);
     }
@@ -78,12 +78,12 @@ string store_lls_with_separator(vector<ll> in, char sep)
 }
 
 
-bool equal(vector<ll> &x, vector<ll> &y)
+bool equal(vector<DAT> &x, vector<DAT> &y)
 {
     if(x.size() != y.size()) return false;
-    int l = x.size();
+    SIZ l = x.size();
 
-    for (int i = 0; i < l; i++)
+    for (SIZ i = 0; i < l; i++)
     {
         if (x[i] != y[i]) return false;
     }
@@ -91,28 +91,21 @@ bool equal(vector<ll> &x, vector<ll> &y)
 }
 
 // return true if test passes
-bool run_test(vector<ll> &inputs, vector<ll> &outputs, ll q, ll w, int log2n, NTTFactoryBase &factory, Injector& inj)
+bool run_test(vector<DAT> &inputs, vector<DAT> &outputs, DAT q, DAT w, SIZ log2n, NTTFactoryBase &factory, Injector& inj)
 {   
     unique_ptr<BaseNTT> f_ptr = factory.create(log2n, q, w);
     inj.inject(*f_ptr);
     f_ptr->set_input(inputs);
     f_ptr->run();
-    vector<ll> f_outputs = f_ptr->get_output();
+    vector<DAT> f_outputs = f_ptr->get_output();
 
-    if(equal(f_outputs, outputs)) 
-    {
-        cout << "OK\n";
-        return true;
-    }
-    else {
-        cout << "X\n";
-        return false;
-    }
+    return equal(f_outputs, outputs);
 }
 
 // load tests, evaluate function on tests and given parameters, compare output
 bool test_function(NTTFactoryBase &factory, Injector& inj)
 {
+    std::string failure_message;
     if(!std::filesystem::exists("tests/testcases")){
         cout << "TESTCASES NOT GENERATED\n";
         return false;
@@ -124,16 +117,16 @@ bool test_function(NTTFactoryBase &factory, Injector& inj)
         for (const auto& actual_size_dir : std::filesystem::directory_iterator(size_dir_path)) {
             auto actual_size_dir_path = actual_size_dir.path();
                 
-            int log2n = stoi(get_name(actual_size_dir_path.string().c_str()));
+            SIZ log2n = stoi(get_name(actual_size_dir_path.string().c_str()));
             // if(log2n != 3) continue;
-            cout << "Testing for log2(n)=" << log2n << ":\n";
-
+            failure_message += "Testing for log2(n)=";
+            failure_message +=  std::to_string(log2n) + ":\n";
             
             string params_path = actual_size_dir_path.string() + "/params.txt";
             std::ifstream params_file = std::ifstream(params_path);
             string params_s;
 
-            int tc = 0;
+            SIZ tc = 0;
             while(true)
             {
                 params_file >> params_s;
@@ -155,13 +148,16 @@ bool test_function(NTTFactoryBase &factory, Injector& inj)
 
                 string in_s, out_s;
                 in_file >> in_s; out_file >> out_s;
-                vector<ll> inputs = get_lls_on_separator(in_s.c_str(), ',');
-                vector<ll> outputs = get_lls_on_separator(out_s.c_str(), ',');
-                vector<ll> params = get_lls_on_separator(params_s.c_str(), ',');
+                vector<DAT> inputs = get_lls_on_separator(in_s.c_str(), ',');
+                vector<DAT> outputs = get_lls_on_separator(out_s.c_str(), ',');
+                vector<DAT> params = get_lls_on_separator(params_s.c_str(), ',');
                 
                 if(!run_test(inputs, outputs, params[0], params[1], log2n, factory, inj)){
+                    failure_message += "X\n";
                     tested_successfully = false;
                     break;
+                }else{
+                    failure_message += "OK\n";
                 }
 
                 tc++;
@@ -169,8 +165,12 @@ bool test_function(NTTFactoryBase &factory, Injector& inj)
         }
 
     }
-    if(tested_successfully) cout << "\nALL TESTS PASSED\n";
-    else cout << "\nTESTING FAILED\n";
+    if(!tested_successfully){
+        cout << failure_message;
+        cout << "TESTING FAILED\n\n";
+    }else{
+        cout << "TESTING SUCCESSFUL\n\n";
+    }
     return tested_successfully;
 }
 

@@ -4,7 +4,7 @@
 class BaseSimpleG : virtual public BaseNTT
 {
 public:
-    ll* g;
+    DAT* g;
 
     BaseSimpleG();
     virtual ~BaseSimpleG();
@@ -14,19 +14,19 @@ public:
 class BaseEnhancedG : virtual public BaseNTT
 {
 public:
-    ll* g_enhanced;
+    DAT* g_enhanced;
 
     BaseEnhancedG();
     virtual ~BaseEnhancedG();
 
-    ll* getStridePointer(int log_stride){
+    DAT* getStridePointer(SIZ log_stride){
         // 2 -> n
         // 4 -> n + n / 2 = 3 / 2 * n
         // 8 -> n + n / 2 + n / 4 = 7 / 4 * n
 
         // k -> 2 * (k - 1) / (k) * n
         // logk -> (1 << logk - 1) >> (logk - 1) * n
-        int offset = n * ((1 << log_stride) - 1) >> (log_stride - 1);
+        SIZ offset = n * ((1 << log_stride) - 1) >> (log_stride - 1);
         // std::cout << log_stride << " " << offset << std::endl;
         return g_enhanced + offset;
     }
@@ -36,22 +36,22 @@ public:
 class BaseSimpleY : virtual public BaseNTT
 {
 public:
-    ll* y;
+    DAT* y;
 
     BaseSimpleY();
     virtual ~BaseSimpleY();
 
-    std::vector<ll> get_output() override;
+    std::vector<DAT> get_output() override;
 };
 
 class BaseStatics: virtual public BaseNTT
 {
 public:
-    static constexpr int word_size = 32;
+    static constexpr SIZ word_size = 32;
 
-    ll mu;
-    ll r2;
-    ll R;
+    DAT mu;
+    DAT r2;
+    DAT R;
 
     BaseStatics();
     virtual ~BaseStatics() = default;

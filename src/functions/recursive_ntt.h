@@ -9,30 +9,30 @@
 class RecursiveNTT : public BaseSimpleG
 {
 public:
-    RecursiveNTT(int log2n, ll q_p, ll w_p);
+    RecursiveNTT(SIZ log2n, DAT q_p, DAT w_p);
     static std::string get_static_name();
 
     std::string get_name() override;
-    ull get_ops() override;
+    ULL get_ops() override;
     void run() override;
 private:
-    ull get_ops_rec(ll curr_n);
+    ULL get_ops_rec(SIZ curr_n);
     void print_status();
-    void fft_rec(ll* x, ll curr_n);
+    void fft_rec(DAT* x, SIZ curr_n);
 };
 
 class RecursiveNTT2 : public BaseSimpleY, public BaseSimpleG
 {
 public:
 
-    RecursiveNTT2(int log2n, ll q_p, ll w_p);
+    RecursiveNTT2(SIZ log2n, DAT q_p, DAT w_p);
     static std::string get_static_name();
     
     std::string get_name() override;
-    ull get_ops() override;
+    ULL get_ops() override;
     void run() override;
 private:
-    ull get_ops_rec(ll curr_n);
+    ULL get_ops_rec(SIZ curr_n);
     void print_status();
-    void fft_rec2(int curr_n, ll* curr_x, ll* curr_y, int stride);
+    void fft_rec2(SIZ curr_n, DAT* curr_x, DAT* curr_y, SIZ stride);
 };

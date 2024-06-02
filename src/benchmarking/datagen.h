@@ -5,7 +5,7 @@
 class Injector
 {
 public:
-    Injector(int data_size);
+    Injector(SIZ data_size);
     virtual ~Injector();
 
     Injector(const Injector&) = delete;
@@ -15,12 +15,12 @@ public:
 
 
 protected:
-    const int data_size;
+    const SIZ data_size;
 
-    int curr_idx;
+    SIZ curr_idx;
 
-    ll* const x;
-    ll* const y;
+    DAT* const x;
+    DAT* const y;
 
     inline virtual void regenerate(){};
 };
@@ -28,7 +28,7 @@ protected:
 class DatagenInjector : public Injector
 {
 public:
-    DatagenInjector(int q, int cache_size, int max_n);
+    DatagenInjector(SIZ q, SIZ cache_size, SIZ max_n);
     ~DatagenInjector() = default;
 
     DatagenInjector(const DatagenInjector&) = delete;
@@ -36,6 +36,6 @@ public:
 
 
 private:
-    const int q;
+    const SIZ q;
     void regenerate() override;
 };

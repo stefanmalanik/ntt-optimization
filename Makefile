@@ -4,12 +4,13 @@ SRCDIR    := src
 HEADERDIR := src
 BUILDDIR  := build
 BINDIR    := bin
+GENDIR	  := base_case_generation
 TARGET    := $(BINDIR)/$(PROJECT_NAME)
 SOURCES   := $(shell find $(SRCDIR) -type f -name "*.c*")
 HEDEARS   := $(shell find $(HEADERDIR) -type f -name "*.h*")
 OBJECTS   := $(patsubst $(SRCDIR)/%,$(BUILDDIR)/%,$(addsuffix .o,$(basename $(SOURCES))))
 DEPS      := $(patsubst $(SRCDIR)/%,$(BUILDDIR)/%,$(addsuffix .d,$(basename $(SOURCES))))
-CFLAGS    := -Wall -Wextra -std=c++17 -O3 -march=native -fargument-noalias
+CFLAGS    := -std=c++17
 LIB       := 
 INC       := -I include -I src
 
@@ -18,14 +19,22 @@ all: debug
 debug-noregen: LIB += -fsanitize=address
 debug-noregen: debug-lite-noregen
 
-debug-lite-noregen: CFLAGS += -g 
+debug-lite-noregen: CFLAGS += -g -Wall -Wextra
+debug-lite-noregen: optimize 
 debug-lite-noregen: $(TARGET)
 
+debug-0-noregen: CFLAGS += -g -O0 -march=native -Wall -Wextra
+debug-0-noregen: $(TARGET)
+
+release-noregen: optimize 
 release-noregen: $(TARGET)
-release-noregen: CFLAGS += 
+
+optimize:
+	$(eval CFLAGS += -O3 -march=native -fargument-noalias)
 
 debug: regen
 debug-lite: regen
+debug-0: regen
 release: regen
 
 # regen: base_case_generation/generate_base_cases.out
@@ -45,6 +54,10 @@ debug:
 debug-lite:
 	$(call print_green,"Building in debug-lite mode...")
 	$(MAKE) debug-lite-noregen
+
+debug-0:
+	$(call print_green,"Building in debug-0 mode...")
+	$(MAKE) debug-0-noregen
 
 release: clean
 	$(call print_green,"Building in release mode...")
@@ -86,8 +99,8 @@ $(BUILDDIR)/%.o: $(SRCDIR)/%.c*
 
 regen: src/generated_functions/base_cases/*
 
-src/generated_functions/base_cases/*: base_case_generation/generate_base_cases.py
+src/generated_functions/base_cases/*: $(GENDIR)/generate_base_cases.py $(GENDIR)/function_files/* $(GENDIR)/templates/*
 	$(call print_green,"Regenerating base cases...")
 	(cd base_case_generation; python3 generate_base_cases.py)
 
-.PHONY: clean all regen
+.PHONY: clean all regen optimize

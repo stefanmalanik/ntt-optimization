@@ -8,19 +8,19 @@
 class BasicNTT : public BaseSimpleG
 {
 public:
-    BasicNTT(int log2n, ll q_p, ll w_p);
+    BasicNTT(SIZ log2n, DAT q_p, DAT w_p);
     std::string get_name();
     static std::string get_static_name();
-    ull get_ops();
+    ULL get_ops();
     void run();
 };
 
 class BasicNTT_Modif : public BaseSimpleG
 {
 public:
-    BasicNTT_Modif(int log2n, ll q_p, ll w_p);
+    BasicNTT_Modif(SIZ log2n, DAT q_p, DAT w_p);
     std::string get_name();
     static std::string get_static_name();
-    ull get_ops();
+    ULL get_ops();
     void run();
 };

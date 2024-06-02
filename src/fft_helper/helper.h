@@ -3,12 +3,12 @@
 #include "globals.h"
 #include <vector>
 
-ull modpow(ull base, ull exp, ull modulus);
+ULL modpow(ULL base, ULL exp, ULL modulus);
 
-void bit_reverse_permute(ll *a, int n, int bits);
+void bit_reverse_permute(DAT *a, SIZ n, SIZ bits);
 
-// std::vector<ll> get_roots_of_unity(int n_exp, ll q, ll gg);
+// std::vector<ll> get_roots_of_unity(SIZ n_exp, ll q, ll gg);
 
-void roots_array(ll w, ll q, ll* g, int n);
+void roots_array(DAT w, DAT q, DAT* g, SIZ n);
 
-ull inverse(ull x, ull y);
+ULL inverse(ULL x, ULL y);

@@ -5,7 +5,7 @@
 
 BaseSimpleG::BaseSimpleG()
 {
-    g = new (std::align_val_t(ALIGNMENT)) ll[n];
+    g = new (std::align_val_t(ALIGNMENT)) DAT[n];
     roots_array(w, q, g, n);
 }
 
@@ -16,13 +16,13 @@ BaseSimpleG::~BaseSimpleG()
 
 BaseEnhancedG::BaseEnhancedG()
 {
-    g_enhanced = new (std::align_val_t(ALIGNMENT)) ll[2 * n];
+    g_enhanced = new (std::align_val_t(ALIGNMENT)) DAT[2 * n];
     roots_array(w, q, g_enhanced, n);
 
-    ll curr_id = n, stride = 2;
+    SIZ curr_id = n, stride = 2;
     while(stride < n){
         // TODO add assert
-        for(int i = 0; i < n; i += stride){
+        for(SIZ i = 0; i < n; i += stride){
             g_enhanced[curr_id] = g_enhanced[i];
             curr_id++;
         }
@@ -42,9 +42,9 @@ BaseSimpleY::BaseSimpleY():
 BaseSimpleY::~BaseSimpleY()
 {}
 
-std::vector<ll> BaseSimpleY::get_output()
+std::vector<DAT> BaseSimpleY::get_output()
 {
-    return std::vector<ll>(y, y + n);
+    return std::vector<DAT>(y, y + n);
 }
 
 BaseStatics::BaseStatics()

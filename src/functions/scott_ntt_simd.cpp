@@ -7,7 +7,7 @@
 
 using namespace std;
 
-ScottNTT_SIMD::ScottNTT_SIMD(int log2n, ll q_p, ll w_p): 
+ScottNTT_SIMD::ScottNTT_SIMD(SIZ log2n, DAT q_p, DAT w_p): 
     BaseNTT(log2n, q_p, w_p)
 {
     mu = inverse((1UL << word_size) - q_p, 1UL << word_size);
@@ -26,7 +26,7 @@ ScottNTT_SIMD::ScottNTT_SIMD(int log2n, ll q_p, ll w_p):
     mu_reg = _mm256_set1_epi64x(mu);
     r2_reg = _mm256_set1_epi64x(r2);
     
-    for(int i = 0; i < 2 * n; i++){
+    for(SIZ i = 0; i < 2 * n; i++){
         g_enhanced[i] = reduce(g_enhanced[i] * r2);
     }
 }
@@ -40,28 +40,28 @@ std::string ScottNTT_SIMD::get_static_name()
     return "scott-ntt-simd";
 }
 
-ull ScottNTT_SIMD::get_ops()
+ULL ScottNTT_SIMD::get_ops()
 {
     return 16*n + get_ops_rec(n);
 }
 
 void ScottNTT_SIMD::print_status(){
     cout << "x:";
-    for (int i = 0; i < n; i++)
+    for (SIZ i = 0; i < n; i++)
     {
         cout << x_in[i] << " ";
     }
     cout << endl;
     cout << "y:";
-    for (int i = 0; i < n; i++)
+    for (SIZ i = 0; i < n; i++)
     {
         cout << y[i] << " ";
     }
     cout << endl;
 }
 
-ull ScottNTT_SIMD::get_ops_rec(ll curr_n){
-    ull ops = 0;
+ULL ScottNTT_SIMD::get_ops_rec(SIZ curr_n){
+    ULL ops = 0;
     if (curr_n <= 1)
     {
         return 0;
@@ -69,7 +69,7 @@ ull ScottNTT_SIMD::get_ops_rec(ll curr_n){
     ops += get_ops_rec(curr_n / 2);
     ops += get_ops_rec(curr_n / 2);
 
-    for (int k = 0; k < curr_n / 2; k++)
+    for (SIZ k = 0; k < curr_n / 2; k++)
     {
         ops += 16;
     }
@@ -82,7 +82,7 @@ void ScottNTT_SIMD::run()
     ireg r2_reg = ScottNTT_SIMD::r2_reg;
     ireg q_reg = ScottNTT_SIMD::q_reg;
     ireg mu_reg = ScottNTT_SIMD::mu_reg;
-    constexpr int unr = 4;
+    constexpr SIZ unr = 4;
 
     auto loop_lambda1 = [&](ireg in){
         // x_in[i] = reduce(x_in[i] * r2);
@@ -91,8 +91,8 @@ void ScottNTT_SIMD::run()
         return out;
     };
 
-    int i = 0;
-    for(; i < n - 4 * unr + 1; i += 4 * unr){
+    SIZ i = 0;
+    for(; SIZ_SIGNED(i) < SIZ_SIGNED(n - 4 * unr + 1); i += 4 * unr){
         // Load stage
         ireg x_in_0 = _mm256_load_si256((ireg*)(x_in + i));
         ireg x_in_1 = _mm256_load_si256((ireg*)(x_in + i + 4));
@@ -130,7 +130,7 @@ void ScottNTT_SIMD::run()
         return out;
     };
     i = 0;
-    for(; i < n - 4 * unr + 1; i += 4 * unr){
+    for(; SIZ_SIGNED(i) < SIZ_SIGNED(n - 4 * unr + 1); i += 4 * unr){
         // Load stage
         ireg y_in_0 = _mm256_load_si256((ireg*)(y + i));
         ireg y_in_1 = _mm256_load_si256((ireg*)(y + i + 4));
@@ -157,9 +157,9 @@ void ScottNTT_SIMD::run()
 }
 
 FORCE_INLINE
-ll ScottNTT_SIMD::reduce(ll x){
-    ull m = (mu * x) & (R-1);
-    ll res = (m * q + x) >> word_size;
+DAT ScottNTT_SIMD::reduce(DAT x){
+    ULL m = (mu * x) & (R-1);
+    DAT res = (m * q + x) >> word_size;
     return res;
 }
 
@@ -180,7 +180,7 @@ ireg ScottNTT_SIMD::reduce_simd(ireg x_reg, ireg mu_reg, ireg q_reg){
     return res_reg;
 }
 
-void ScottNTT_SIMD::fft_rec2(int curr_log2n, ll*__restrict__ curr_x, ll *__restrict__ curr_y)
+void ScottNTT_SIMD::fft_rec2(SIZ curr_log2n, DAT*__restrict__ curr_x, DAT *__restrict__ curr_y)
 {
     // if (curr_log2n == 0)
     // {
@@ -188,20 +188,20 @@ void ScottNTT_SIMD::fft_rec2(int curr_log2n, ll*__restrict__ curr_x, ll *__restr
     //     return;
     // }
 
-    int stride_log2n = log2n - curr_log2n;
-    int stride = 1 << stride_log2n;
+    SIZ stride_log2n = log2n - curr_log2n;
+    SIZ stride = 1 << stride_log2n;
     
     // Base case of n = 2 enough
     if (curr_log2n == 1)
     {
-        ll curr_y_0 = curr_x[0];
-        ll curr_y_1 = curr_x[stride];
+        DAT curr_y_0 = curr_x[0];
+        DAT curr_y_1 = curr_x[stride];
 
         // g[0] used, which is always 1
-        ll curr_g = g_enhanced[0];
+        DAT curr_g = g_enhanced[0];
 
-        ll t, v;
-        ll x, u, t1, t2;
+        DAT t, v;
+        DAT x, u, t1, t2;
         t = curr_y_0;
         v = curr_y_1;
         
@@ -216,7 +216,7 @@ void ScottNTT_SIMD::fft_rec2(int curr_log2n, ll*__restrict__ curr_x, ll *__restr
         return;
     }
 
-    int m = 1 << (curr_log2n - 1);
+    SIZ m = 1 << (curr_log2n - 1);
 
     // Split on tasks
     fft_rec2(curr_log2n - 1, curr_x, curr_y);
@@ -261,12 +261,12 @@ void ScottNTT_SIMD::fft_rec2(int curr_log2n, ll*__restrict__ curr_x, ll *__restr
         in_1 = t3_reg;
     };
 
-    ll* strided_g = getStridePointer(stride_log2n);
+    DAT* strided_g = getStridePointer(stride_log2n);
 
-    int k = 0;
+    SIZ k = 0;
 
-    constexpr int unr = 4;
-    for (; k < m - 4 * unr + 1; k += 4 * unr)
+    constexpr SIZ unr = 4;
+    for (; SIZ_SIGNED(k) < SIZ_SIGNED(m - 4 * unr + 1); k += 4 * unr)
     {
         // Load stage
         ireg g_reg_0 = _mm256_load_si256((ireg*)(strided_g + k));
@@ -304,8 +304,8 @@ void ScottNTT_SIMD::fft_rec2(int curr_log2n, ll*__restrict__ curr_x, ll *__restr
 
     for (; k < m; k ++)
     {
-        ll curr_g, t, v;
-        ll x, u, t1, t2;
+        DAT curr_g, t, v;
+        DAT x, u, t1, t2;
 
         curr_g = strided_g[k]; // curr_n root of unity
         t = curr_y[k];

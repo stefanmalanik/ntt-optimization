@@ -21,13 +21,13 @@
 
 using namespace std;
 
-constexpr int MAX_N_TESTING = 15;
-constexpr int MAX_N_BENCHMARKING = 25;
+constexpr SIZ MAX_N_TESTING = 15;
+constexpr SIZ MAX_N_BENCHMARKING = 25;
 
 // Must follow the formula: actual_cache_size (bytes) * associativity
-constexpr int CACHE_SIZE = 1 << 24;
+constexpr SIZ CACHE_SIZE = 1 << 24;
 
-void load_params(string path, map<ll, vector<ll>> &params){
+void load_params(string path, map<DAT, vector<DAT>> &params){
     // Check if path exists
     if(!filesystem::exists(path))
     {
@@ -37,12 +37,12 @@ void load_params(string path, map<ll, vector<ll>> &params){
     ifstream file(path);
     string line;
     while(getline(file, line)){
-        vector<ll> curr = testing::get_lls_on_separator(line.c_str(), ',');
+        vector<DAT> curr = testing::get_lls_on_separator(line.c_str(), ',');
         params[curr[0]] = curr;
     }
 }
 
-void parse_range(const string& input, int& x, int& y) {
+void parse_range(const string& input, SIZ& x, SIZ& y) {
     size_t colon_pos = input.find(':');
     if (colon_pos != string::npos) {
         // Input is of the form x:y
@@ -99,7 +99,7 @@ bool parsed_cli = false, test = false, benchmark = false;
         return 1;
     }
 
-    int min_n, max_n;
+    SIZ min_n, max_n;
     parse_range(range, min_n, max_n);
 
 
@@ -155,12 +155,12 @@ bool parsed_cli = false, test = false, benchmark = false;
     {
         cout << "Benchmarking starting...\n";
 
-        map<ll, vector<ll>> params;
+        map<DAT, vector<DAT>> params;
         load_params("tests/params.txt", params);
-        ll static_n = 0;
-        ll static_q = 0;
-        ll static_w = 0;
-        for (int i = 0; i < MAX_N_BENCHMARKING; i++)
+        SIZ static_n = 0;
+        DAT static_q = 0;
+        DAT static_w = 0;
+        for (SIZ i = 0; i < MAX_N_BENCHMARKING; i++)
         {
             if (params.find(i) != params.end())
             {
@@ -176,13 +176,13 @@ bool parsed_cli = false, test = false, benchmark = false;
 
         for(auto& factory : factories){
             cout << "Benchmarking: " << factory->get_name() << endl;
-            for (int logn = min_n; logn < max_n; logn++)
+            for (SIZ logn = min_n; logn < max_n; logn++)
             {
                 // ll q = params[logn][1];
                 // ll w = params[logn][2];
                 // Obtain partial w depending on current n
-                ll w = static_w;
-                for(int i = logn; i < static_n; i++){
+                DAT w = static_w;
+                for(SIZ i = logn; i < static_n; i++){
                     w = (w * w) % static_q;
                 }
 

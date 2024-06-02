@@ -11,19 +11,19 @@ typedef unsigned __int128 __uint128_t;
 class ScottNTT_TP_stride_el : public BaseSimpleY, public BaseSimpleG, public BaseStatics
 {
 public:
-    static constexpr int BS = 8; // cache block size in #long longs 
+    static constexpr SIZ BS = 8; // cache block size in #long longs 
 
-    ScottNTT_TP_stride_el(int log2n, ll q_p, ll w_p);
+    ScottNTT_TP_stride_el(SIZ log2n, DAT q_p, DAT w_p);
     static std::string get_static_name();
     
     std::string get_name() override;
-    ull get_ops() override;
+    ULL get_ops() override;
     void run() override;
 private:
-    ull get_ops_rec(ll curr_n);
-    ull get_ops_buf(ll curr_n, int th);
+    ULL get_ops_rec(SIZ curr_n);
+    ULL get_ops_buf(SIZ curr_n, SIZ th);
     void print_status();
-    ll reduce(ll x);
-    void fft_rec(int curr_n, ll* curr_x, ll* curr_y, int stride);
-    void fft_rec_buf(int curr_n, ll* curr_x, ll* curr_y, int stride, int th);
+    DAT reduce(DAT x);
+    void fft_rec(SIZ curr_n, DAT* curr_x, DAT* curr_y, SIZ stride);
+    void fft_rec_buf(SIZ curr_n, DAT* curr_x, DAT* curr_y, SIZ stride, SIZ th);
 };
