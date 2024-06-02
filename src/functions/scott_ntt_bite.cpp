@@ -100,7 +100,7 @@ void ScottNTT_Bite::fft_rec2(SIZ curr_n, DAT* curr_x, DAT* curr_y, SIZ stride)
 
     // Split on tasks
     fft_rec2(m, curr_x, curr_y, radix * stride);
-    fft_rec2(m, curr_x, curr_y + m, radix * stride);
+    fft_rec2(m, curr_x + m, curr_y + m, radix * stride);
 
     // Calculate DFT
     for (SIZ k = 0; k < m; k++)
