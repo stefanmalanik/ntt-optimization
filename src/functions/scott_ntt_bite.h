@@ -4,8 +4,6 @@
 #include "evaluable_function/bases.h"
 
 #include <vector>
-typedef unsigned __int128 __uint128_t;
-
 
 class ScottNTT_Bite : public BaseSimpleY, public BaseSimpleG, public BaseStatics
 {
