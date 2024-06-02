@@ -26,12 +26,6 @@ def generate_suffixes(len):
         res.append(s + "m")
     return res
 
-def g_var(n,i):
-    return f"g{n}_{i}"
-
-def x_var(num,suffix):
-    return f"x{num}" + suffix
-
 
 def make_base_case(target_file_name, p):
     func_name = f'fft_base_case{2**p}'
@@ -40,7 +34,7 @@ def make_base_case(target_file_name, p):
     source_template = env.get_template('base_case_template.j2')
 
     # Render template with context
-    source_content = source_template.render(class_name=class_name, func_name=func_name, p=p, x_var=x_var, generate_suffixes=generate_suffixes, g_var=g_var)
+    source_content = source_template.render(class_name=class_name, func_name=func_name, p=p, generate_suffixes=generate_suffixes)
 
     # Write the rendered content to files
     with open(target_file_name, 'a') as target_file:
@@ -54,7 +48,7 @@ def make_scaled_base_case(target_file_name, p):
     source_template = env.get_template('scaled_template.j2')
 
     # Render template with context
-    source_content = source_template.render(class_name=class_name, func_name=func_name, p=p, x_var=x_var, generate_suffixes=generate_suffixes, g_var=g_var)
+    source_content = source_template.render(class_name=class_name, func_name=func_name, p=p, generate_suffixes=generate_suffixes)
 
     # Write the rendered content to files
     with open(target_file_name, 'a') as target_file:

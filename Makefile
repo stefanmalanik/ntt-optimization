@@ -19,7 +19,7 @@ all: debug
 debug-noregen: LIB += -fsanitize=address
 debug-noregen: debug-lite-noregen
 
-debug-lite-noregen: CFLAGS += -g -Wall -Wextra
+debug-lite-noregen: CFLAGS += -std=c++17 -g -Wall -Wextra
 debug-lite-noregen: optimize 
 debug-lite-noregen: $(TARGET)
 

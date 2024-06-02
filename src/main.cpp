@@ -140,15 +140,33 @@ bool parsed_cli = false, test = false, benchmark = false;
     {
         cout << "Testing starting...\n";
         Injector inj(1 << MAX_N_TESTING);
+        vector<bool> results;
         for (auto &factory : factories)
         {
             cout << "Testing: " << factory->get_name() << endl;
             bool success = testing::test_function(*factory, inj);
-            if (!success)
+            results.push_back(success);
+        }
+        bool abort = false;
+        cout << "Results:" << endl;
+        for (size_t i = 0; i < factories.size(); i++)
+        {   
+            bool success = results[i];
+            auto &factory = factories[i];
+            if(success)
             {
-                cout << "Aborting\n";
-                return -1;
+                cout << factory->get_name() << ": OK" << endl;
             }
+            else
+            {
+                cout << factory->get_name() << ": X" << endl;
+                abort = true;
+            }
+        }
+        if (abort)
+        {
+            cout << "Aborting\n";
+            return -1;
         }
     }
     if(benchmark)
