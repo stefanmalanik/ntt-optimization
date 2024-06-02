@@ -82,7 +82,7 @@ void ScottNTT_Bite::run()
 }
 
 DAT ScottNTT_Bite::reduce(DAT x){
-    ULL m = (mu * x) & (R-1);
+    ULL m = (mu * x) & R;
     DAT res = (m * q + x) >> word_size;
     return res;
 }
