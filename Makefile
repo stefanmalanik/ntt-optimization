@@ -12,7 +12,7 @@ OBJECTS   := $(patsubst $(SRCDIR)/%,$(BUILDDIR)/%,$(addsuffix .o,$(basename $(SO
 DEPS      := $(patsubst $(SRCDIR)/%,$(BUILDDIR)/%,$(addsuffix .d,$(basename $(SOURCES))))
 CFLAGS    := -std=c++17
 LIB       := 
-INC       := -I include -I src
+INC       := -I src -I lib
 
 all: debug
 

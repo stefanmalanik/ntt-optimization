@@ -14,6 +14,7 @@
 #include "functions/scott_ntt_simd.h"
 #include "functions/scott_ntt_plus.h"
 #include "functions/scott_ntt_bite.h"
+#include "functions/scott_ntt_barrett.h"
 #include "functions/simd_based.h"
 
 #include "generated_functions/base_cases/base_cases.h"
@@ -113,7 +114,9 @@ bool parsed_cli = false, test = false, benchmark = false;
     all_factories.push_back(make_unique<NTTFactory<RecursiveNTT>>());
     all_factories.push_back(make_unique<NTTFactory<RecursiveNTT2>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_TP_stride_el>>());
-    all_factories.push_back(make_unique<NTTFactory<ScottNTT_Prec_SR>>());
+    all_factories.push_back(make_unique<NTTFactory<ScottNTT_Prec_SR>>());    
+    all_factories.push_back(make_unique<NTTFactory<ScottNTT_RedOpt>>());
+    all_factories.push_back(make_unique<NTTFactory<ScottNTT_Barrett>>());
     all_factories.push_back(make_unique<NTTFactory<Base_cases>>());
     all_factories.push_back(make_unique<NTTFactory<Base_cases_enhanced>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT>>());

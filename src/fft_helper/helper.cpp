@@ -1,5 +1,14 @@
 #include "helper.h"
 
+#include <iostream>
+
+#include "bit-reversal-methods/src_and_bin/src/algorithms/LocalPairwiseShuffle.hpp"
+
+#define MIN(a, b) (a < b ? a : b)
+
+#define PAIRWISE_SHF(LOG_N, BLK_SIZ, V) \
+    LocalPairwiseShuffle<unsigned long long, LOG_N>::apply(V);
+
 using namespace std;
 
 ULL modpow(ULL base, ULL exp, ULL modulus) {
@@ -78,4 +87,89 @@ ULL inverse(ULL x, ULL y)
     }
     if (!pos) r=y-r;
     return r;
+}
+
+void efficient_bit_reverse_permute(DAT *a, SIZ bits){
+    constexpr SIZ BLK_SIZ = 12;
+    
+    switch(bits){
+    case 1:
+        PAIRWISE_SHF(1, BLK_SIZ, a);
+        break;
+    case 2:
+        PAIRWISE_SHF(2, BLK_SIZ, a);
+        break;
+    case 3:
+        PAIRWISE_SHF(3, BLK_SIZ, a);
+        break;
+    case 4:
+        PAIRWISE_SHF(4, BLK_SIZ, a);
+        break;
+    case 5:
+        PAIRWISE_SHF(5, BLK_SIZ, a);
+        break;
+    case 6:
+        PAIRWISE_SHF(6, BLK_SIZ, a);
+        break;
+    case 7:
+        PAIRWISE_SHF(7, BLK_SIZ, a);
+        break;
+    case 8:
+        PAIRWISE_SHF(8, BLK_SIZ, a);
+        break;
+    case 9:
+        PAIRWISE_SHF(9, BLK_SIZ, a);
+        break;
+    case 10:
+        PAIRWISE_SHF(10, BLK_SIZ, a);
+        break;
+    case 11:
+        PAIRWISE_SHF(11, BLK_SIZ, a);
+        break;
+    case 12:
+        PAIRWISE_SHF(12, BLK_SIZ, a);
+        break;
+    case 13:
+        PAIRWISE_SHF(13, BLK_SIZ, a);
+        break;
+    case 14:
+        PAIRWISE_SHF(14, BLK_SIZ, a);
+        break;
+    case 15:
+        PAIRWISE_SHF(15, BLK_SIZ, a);
+        break;
+    case 16:
+        PAIRWISE_SHF(16, BLK_SIZ, a);
+        break;
+    case 17:
+        PAIRWISE_SHF(17, BLK_SIZ, a);
+        break;
+    case 18:
+        PAIRWISE_SHF(18, BLK_SIZ, a);
+        break;
+    case 19:
+        PAIRWISE_SHF(19, BLK_SIZ, a);
+        break;
+    case 20:
+        PAIRWISE_SHF(20, BLK_SIZ, a);
+        break;
+    case 21:
+        PAIRWISE_SHF(21, BLK_SIZ, a);
+        break;
+    case 22:
+        PAIRWISE_SHF(22, BLK_SIZ, a);
+        break;
+    case 23:
+        PAIRWISE_SHF(23, BLK_SIZ, a);
+        break;
+    case 24:
+        PAIRWISE_SHF(24, BLK_SIZ, a);
+        break;
+    case 25:
+        PAIRWISE_SHF(25, BLK_SIZ, a);
+        break;
+    default:
+        cout << "Error: efficient bit reverse permutation not implemented for " << bits << " bits" << endl;
+        exit(1);
+    }
 }

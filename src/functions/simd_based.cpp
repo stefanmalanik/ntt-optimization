@@ -24,7 +24,7 @@ SIMD_Based::SIMD_Based(SIZ log2n, DAT q_p, DAT w_p):
     r2_reg = _mm256_set1_epi64x(r2);
 
     SIZ base_8_stride = n >> 3;
-    base_8_stride_offset = _mm256_set_epi64x(3 * base_8_stride, 1 * base_8_stride, 2 * base_8_stride, 0);
+    base_8_stride_offset = _mm256_set_epi64x(6, 4, 2, 0);
     base_8_stride4 = base_8_stride << 2;
     base_8_strided_g = getStridePointer(log2n - 3);
 
@@ -81,6 +81,10 @@ ULL SIMD_Based::get_ops_rec(SIZ curr_n){
 
 void SIMD_Based::run()
 {
+    // Apply bit reverse permutation on input
+    // bit_reverse_permute(x_in, n, log2n);
+    efficient_bit_reverse_permute(x_in, log2n);
+    
     ireg r2_reg = SIMD_Based::r2_reg;
     ireg q_reg = SIMD_Based::q_reg;
     ireg mu_reg = SIMD_Based::mu_reg;
@@ -208,7 +212,7 @@ void SIMD_Based::fft_rec2(SIZ curr_log2n, DAT*__restrict__ curr_x, DAT *__restri
 
     // Split on tasks
     fft_rec2(curr_log2n - 1, curr_x, curr_y);
-    fft_rec2(curr_log2n - 1, curr_x + stride, curr_y + m);
+    fft_rec2(curr_log2n - 1, curr_x + m, curr_y + m);
 
     // ireg g_offset = _mm256_set_epi64x(stride * 3, stride * 2, stride, 0); 
 
@@ -321,52 +325,47 @@ void SIMD_Based::fft_rec2(SIZ curr_log2n, DAT*__restrict__ curr_x, DAT *__restri
 FORCE_INLINE
 void SIMD_Based::fft_base_case8(DAT* curr_x, DAT* curr_y) {
 
-    // Stage 1: Load (at a stride)
-    ireg x_11 = _mm256_i64gather_epi64((LL*)curr_x, base_8_stride_offset, 8);
-    ireg x_12 = _mm256_i64gather_epi64((LL*)(curr_x + base_8_stride4), base_8_stride_offset, 8);
+    // Stage 0: Load (at a stride)
+    ireg x0_0i = _mm256_i64gather_epi64((LL*)curr_x, base_8_stride_offset, 8);
+    ireg x1_0i = _mm256_i64gather_epi64((LL*)(curr_x + 1), base_8_stride_offset, 8);
 
     ireg g1_reg = _mm256_load_si256((ireg*)(base_8_strided_g));
-    // ireg g2_reg = _mm256_permute4x64_epi64(g1_reg, _MM_SHUFFLE(2, 0, 2, 0));
     ireg g2_reg = _mm256_permute4x64_epi64(g1_reg, _MM_SHUFFLE(2, 0, 2, 0));
 
 
+    // Stage 1:
+    ireg x0_1 = _mm256_add_epi64(x0_0i, x1_0i);
+    ireg x1_1q = _mm256_sub_epi64(x0_0i, x1_0i);
+    ireg x1_1 = _mm256_add_epi64(x1_1q, q2_reg);
+
+
     // Stage 2:
-    ireg x_2p = _mm256_add_epi64(x_11, x_12);
-    ireg x_2m_tmp = _mm256_sub_epi64(x_11, x_12);
-    ireg x_2m = _mm256_add_epi64(x_2m_tmp, q2_reg);
+    ireg x0_1s = _mm256_unpacklo_epi64(x0_1, x1_1);
+    ireg x1_1s = _mm256_unpackhi_epi64(x0_1, x1_1);
 
-    ireg x_2lo = _mm256_unpacklo_epi64(x_2p, x_2m);
-    ireg x_2hi = _mm256_unpackhi_epi64(x_2p, x_2m);
-    // ireg x_2lo = _mm256_permute2x128_si256(x_2m, x_2p, 0x20);
-    // ireg x_2hi = _mm256_permute2x128_si256(x_2m, x_2p, 0x31);
+    ireg x1_2r = _mm256_mul_epi32(x1_1s, g2_reg);
+    ireg x1_2i = reduce_simd(x1_2r, mu_reg, q_reg);
+    ireg x0_2i = x0_1s;
 
-    ireg x_21 = x_2lo;
-    ireg x_22_tmp = _mm256_mul_epi32(x_2hi, g2_reg);
-    ireg x_22 = reduce_simd(x_22_tmp, mu_reg, q_reg);
+    ireg x0_2 = _mm256_add_epi64(x0_2i, x1_2i);
+    ireg x1_2q = _mm256_sub_epi64(x0_2i, x1_2i);
+    ireg x1_2 = _mm256_add_epi64(x1_2q, q2_reg);
 
 
     // Stage 3:
-    ireg x_3p = _mm256_add_epi64(x_21, x_22);
-    ireg x_3m_tmp = _mm256_sub_epi64(x_21, x_22);
-    ireg x_3m = _mm256_add_epi64(x_3m_tmp, q2_reg);
+    ireg x0_2s = _mm256_permute2x128_si256(x0_2, x1_2, 0x20);
+    ireg x1_2s = _mm256_permute2x128_si256(x0_2, x1_2, 0x31);
 
-    ireg x_3lo = _mm256_permute2x128_si256(x_3p, x_3m, 0x20);
-    ireg x_3hi = _mm256_permute2x128_si256(x_3p, x_3m, 0x31);
-    // ireg x_3lo = _mm256_unpacklo_epi64(x_3p, x_3m);
-    // ireg x_3hi = _mm256_unpackhi_epi64(x_3p, x_3m);
+    ireg x1_3r = _mm256_mul_epu32(x1_2s, g1_reg);
+    ireg x1_3i = reduce_simd(x1_3r, mu_reg, q_reg);
+    ireg x0_3i = x0_2s;
 
-    ireg x_31 = x_3lo;
-    ireg x_32_tmp = _mm256_mul_epu32(x_3hi, g1_reg);
-    ireg x_32 = reduce_simd(x_32_tmp, mu_reg, q_reg);
-
-
-    // Stage 4:
-    ireg x_4p = _mm256_add_epi64(x_31, x_32);
-    ireg x_4m_tmp = _mm256_sub_epi64(x_31, x_32);
-    ireg x_4m = _mm256_add_epi64(x_4m_tmp, q2_reg);
+    ireg x0_3 = _mm256_add_epi64(x0_3i, x1_3i);
+    ireg x1_3q = _mm256_sub_epi64(x0_3i, x1_3i);
+    ireg x1_3 = _mm256_add_epi64(x1_3q, q2_reg);
 
 
     // Stage 4: Store
-    _mm256_store_si256((ireg*)(curr_y), x_4p);
-    _mm256_store_si256((ireg*)(curr_y + 4), x_4m);
+    _mm256_store_si256((ireg*)(curr_y), x0_3);
+    _mm256_store_si256((ireg*)(curr_y + 4), x1_3);
 }
