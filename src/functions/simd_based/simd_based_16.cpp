@@ -7,7 +7,7 @@
 
 using namespace std;
 
-SIMD_Based_16A::SIMD_Based_16A(SIZ log2n, DAT q_p, DAT w_p): 
+SIMD_Based_16A::SIMD_Based_16A(SIZ log2n, DAT q_p, DAT w_p):
     BaseNTT(log2n, q_p, w_p)
 {
     // q_reg = _mm256_set1_epi64x(q_p);
@@ -23,7 +23,7 @@ SIMD_Based_16A::SIMD_Based_16A(SIZ log2n, DAT q_p, DAT w_p):
 
     base_8_strided_g = getStridePointer(log2n - 3);
     base_16_strided_g = getStridePointer(log2n - 4);
-    
+
     for(SIZ i = 0; i < 2 * n; i++){
         g_enhanced[i] = reduce(g_enhanced[i] * r2);
     }
@@ -40,6 +40,7 @@ std::string SIMD_Based_16A::get_static_name()
 
 ULL SIMD_Based_16A::get_ops()
 {
+
     return 16*n + get_ops_rec(n);
 }
 
@@ -58,27 +59,55 @@ void SIMD_Based_16A::print_status(){
     cout << endl;
 }
 
-ULL SIMD_Based_16A::get_ops_rec(SIZ curr_n){
-    ULL ops = 0;
-    if (curr_n <= 1)
+ULL SIMD_Based_16A::get_ops_rec(SIZ curr_log2n)
+{
+    SIZ curr_n = 1 << curr_log2n;
+    SIZ stride_log2n = log2n - curr_log2n;
+    if (curr_log2n == 0)
     {
         return 0;
     }
-    ops += get_ops_rec(curr_n / 2);
-    ops += get_ops_rec(curr_n / 2);
-
-    for (SIZ k = 0; k < curr_n / 2; k++)
-    {
-        ops += 16;
+    if(curr_log2n == 4){
+        return 29 * 4 + 5 * 4 * 4; // ops (add, sub, mul) + reduce
     }
-    return ops;
+
+    ULL op_count = 0;
+    SIZ m = 1 << (curr_log2n - 1);
+
+    // Split on tasks
+    op_count += 2 * get_ops_rec(curr_log2n - 1);
+
+    auto loop_lambda = [&](){
+        return 4 * 4 + 5 * 4;
+    };
+
+    DAT* strided_g = getStridePointer(stride_log2n);
+
+    SIZ k = 0;
+
+    constexpr SIZ unr = 4;
+    for (; SIZ_SIGNED(k) < SIZ_SIGNED(m - 4 * unr + 1); k += 4 * unr)
+    {
+        // Compute stage
+        op_count += 4 * loop_lambda();
+    }
+
+    for (; k < m; k ++)
+    {
+        op_count += 1;
+        op_count += 5;
+        op_count += 1;
+        op_count += 3;
+    }
+    return op_count;
 }
+
 
 void SIMD_Based_16A::run()
 {
     // Apply bit reverse permutation on input
     efficient_bit_reverse_permute(x_in, log2n);
-    
+
     ireg r2_reg = SIMD_Based_16A::r2_reg;
     ireg q_reg = SIMD_Based_16A::q_reg;
     ireg mu_reg = SIMD_Based_16A::mu_reg;
@@ -98,13 +127,13 @@ void SIMD_Based_16A::run()
         ireg x_in_1 = _mm256_load_si256((ireg*)(x_in + i + 4));
         ireg x_in_2 = _mm256_load_si256((ireg*)(x_in + i + 8));
         ireg x_in_3 = _mm256_load_si256((ireg*)(x_in + i + 12));
-        
+
         // Compute stage
         ireg x_out_0 = loop_lambda1(x_in_0);
         ireg x_out_1 = loop_lambda1(x_in_1);
         ireg x_out_2 = loop_lambda1(x_in_2);
         ireg x_out_3 = loop_lambda1(x_in_3);
-        
+
         // Store stage
         _mm256_store_si256((ireg*)(x_in + i), x_out_0);
         _mm256_store_si256((ireg*)(x_in + i + 4), x_out_1);
@@ -121,7 +150,7 @@ void SIMD_Based_16A::run()
         // y[i]=reduce(y[i]);
         ireg temp1_reg = reduce_simd(in, mu_reg, q_reg);
         // y[i]-=q;
-        ireg temp2_reg = _mm256_sub_epi64(temp1_reg, q_reg);  
+        ireg temp2_reg = _mm256_sub_epi64(temp1_reg, q_reg);
 
 		// y[i]+=(y[i]>>(word_size-1))&q;
         ireg temp3_reg = _mm256_srli_epi64(temp2_reg, word_size - 1);
@@ -136,13 +165,13 @@ void SIMD_Based_16A::run()
         ireg y_in_1 = _mm256_load_si256((ireg*)(y + i + 4));
         ireg y_in_2 = _mm256_load_si256((ireg*)(y + i + 8));
         ireg y_in_3 = _mm256_load_si256((ireg*)(y + i + 12));
-        
+
         // Compute stage
         ireg y_out_0 = loop_lambda2(y_in_0);
         ireg y_out_1 = loop_lambda2(y_in_1);
         ireg y_out_2 = loop_lambda2(y_in_2);
         ireg y_out_3 = loop_lambda2(y_in_3);
-        
+
         // Store stage
         _mm256_store_si256((ireg*)(y + i), y_out_0);
         _mm256_store_si256((ireg*)(y + i + 4), y_out_1);
@@ -150,12 +179,13 @@ void SIMD_Based_16A::run()
         _mm256_store_si256((ireg*)(y + i + 12), y_out_3);
     }
     for(; i < n; i++){
-        y[i]=reduce(y[i]);  
+        y[i]=reduce(y[i]);
 		y[i]-=q;
 		y[i]+=(y[i]>>(word_size-1))&q;
     }
 }
 
+// 5 ops
 FORCE_INLINE
 DAT SIMD_Based_16A::reduce(DAT x){
     ULL m = (mu * x) & R;
@@ -163,6 +193,7 @@ DAT SIMD_Based_16A::reduce(DAT x){
     return res;
 }
 
+// 4 * 4 ops
 FORCE_INLINE
 ireg SIMD_Based_16A::reduce_simd(ireg x_reg, ireg mu_reg, ireg q_reg){
     // ireg x_reg = _mm256_set1_epi64x(x);
@@ -190,7 +221,7 @@ void SIMD_Based_16A::fft_rec2(SIZ curr_log2n, DAT*__restrict__ curr_x, DAT *__re
 
     SIZ stride_log2n = log2n - curr_log2n;
     // SIZ stride = 1 << stride_log2n;
-    
+
     // Base case of n = 2 enough
     if (curr_log2n == 0)
     {
@@ -212,7 +243,7 @@ void SIMD_Based_16A::fft_rec2(SIZ curr_log2n, DAT*__restrict__ curr_x, DAT *__re
     fft_rec2(curr_log2n - 1, curr_x, curr_y);
     fft_rec2(curr_log2n - 1, curr_x + m, curr_y + m);
 
-    // ireg g_offset = _mm256_set_epi64x(stride * 3, stride * 2, stride, 0); 
+    // ireg g_offset = _mm256_set_epi64x(stride * 3, stride * 2, stride, 0);
 
     auto loop_lambda = [&](ireg curr_g_reg, ireg& in_0, ireg& in_1){
         // ll curr_g, t, v;
@@ -258,7 +289,7 @@ void SIMD_Based_16A::fft_rec2(SIZ curr_log2n, DAT*__restrict__ curr_x, DAT *__re
         ireg g_reg_1 = _mm256_load_si256((ireg*)(strided_g + k + 4));
         ireg g_reg_2 = _mm256_load_si256((ireg*)(strided_g + k + 8));
         ireg g_reg_3 = _mm256_load_si256((ireg*)(strided_g + k + 12));
-        
+
         ireg in_0_0 = _mm256_load_si256((ireg*)(curr_y + k));
         ireg in_0_1 = _mm256_load_si256((ireg*)(curr_y + k + 4));
         ireg in_0_2 = _mm256_load_si256((ireg*)(curr_y + k + 8));
@@ -295,7 +326,7 @@ void SIMD_Based_16A::fft_rec2(SIZ curr_log2n, DAT*__restrict__ curr_x, DAT *__re
         curr_g = strided_g[k]; // curr_n root of unity
         t = curr_y[k];
         v = curr_y[k + m];
-        
+
         x = v * curr_g;
         u = reduce(x);
         t1 = t + u;
