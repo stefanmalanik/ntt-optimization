@@ -1,0 +1,3 @@
+[submodule "lib/bit-reversal-methods"]
+	path = lib/bit-reversal-methods
+	url = https://bitbucket.org/orserang/bit-reversal-methods.git

@@ -24,7 +24,7 @@ SIMD_Based::SIMD_Based(SIZ log2n, DAT q_p, DAT w_p):
     r2_reg = _mm256_set1_epi64x(r2);
 
     SIZ base_8_stride = n >> 3;
-    base_8_stride_offset = _mm256_set_epi64x(3 * base_8_stride, 1 * base_8_stride, 2 * base_8_stride, 0);
+    base_8_stride_offset = _mm256_set_epi64x(6, 4, 2, 0);
     base_8_stride4 = base_8_stride << 2;
     base_8_strided_g = getStridePointer(log2n - 3);
 
@@ -81,6 +81,10 @@ ULL SIMD_Based::get_ops_rec(SIZ curr_n){
 
 void SIMD_Based::run()
 {
+    // Apply bit reverse permutation on input
+    // bit_reverse_permute(x_in, n, log2n);
+    efficient_bit_reverse_permute(x_in, log2n);
+    
     ireg r2_reg = SIMD_Based::r2_reg;
     ireg q_reg = SIMD_Based::q_reg;
     ireg mu_reg = SIMD_Based::mu_reg;
@@ -208,7 +212,7 @@ void SIMD_Based::fft_rec2(SIZ curr_log2n, DAT*__restrict__ curr_x, DAT *__restri
 
     // Split on tasks
     fft_rec2(curr_log2n - 1, curr_x, curr_y);
-    fft_rec2(curr_log2n - 1, curr_x + stride, curr_y + m);
+    fft_rec2(curr_log2n - 1, curr_x + m, curr_y + m);
 
     // ireg g_offset = _mm256_set_epi64x(stride * 3, stride * 2, stride, 0); 
 
@@ -323,7 +327,7 @@ void SIMD_Based::fft_base_case8(DAT* curr_x, DAT* curr_y) {
 
     // Stage 0: Load (at a stride)
     ireg x0_0i = _mm256_i64gather_epi64((LL*)curr_x, base_8_stride_offset, 8);
-    ireg x1_0i = _mm256_i64gather_epi64((LL*)(curr_x + base_8_stride4), base_8_stride_offset, 8);
+    ireg x1_0i = _mm256_i64gather_epi64((LL*)(curr_x + 1), base_8_stride_offset, 8);
 
     ireg g1_reg = _mm256_load_si256((ireg*)(base_8_strided_g));
     ireg g2_reg = _mm256_permute4x64_epi64(g1_reg, _MM_SHUFFLE(2, 0, 2, 0));
