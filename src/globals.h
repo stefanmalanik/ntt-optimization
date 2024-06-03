@@ -5,7 +5,7 @@
 
 typedef unsigned long long ULL;
 typedef long long LL;
-typedef uint64_t DAT;
+typedef unsigned long long DAT;
 
 typedef std::size_t SIZ;
 typedef unsigned __int128 __uint128_t;
