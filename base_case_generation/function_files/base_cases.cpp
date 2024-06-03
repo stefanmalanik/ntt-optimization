@@ -115,7 +115,7 @@ void Base_cases::run()
 
 bool Base_cases::use_base_case64()
 {
-    return true;
+    return false;
 }
 
 bool Base_cases::use_base_case32()
@@ -125,7 +125,7 @@ bool Base_cases::use_base_case32()
 
 bool Base_cases::use_base_case16()
 {
-    return false;
+    return true;
 }
 
 bool Base_cases::use_base_case8()

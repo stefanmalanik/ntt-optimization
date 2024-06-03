@@ -17,6 +17,7 @@
 #include "functions/simd_based.h"
 
 #include "generated_functions/base_cases/base_cases.h"
+#include "generated_functions/base_cases/base_cases_g_enhanced.h"
 
 #include "benchmarking/benchmark.h"
 #include "testing/test.h"
@@ -114,6 +115,7 @@ bool parsed_cli = false, test = false, benchmark = false;
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_TP_stride_el>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_Prec_SR>>());
     all_factories.push_back(make_unique<NTTFactory<Base_cases>>());
+    all_factories.push_back(make_unique<NTTFactory<Base_cases_enhanced>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_SIMD>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_Prec>>());
