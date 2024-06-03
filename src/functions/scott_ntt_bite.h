@@ -18,5 +18,5 @@ private:
     ULL get_ops_rec(SIZ curr_n);
     void print_status();
     DAT reduce(DAT x);
-    void fft_rec2(SIZ curr_n, DAT* curr_x, DAT* curr_y, SIZ stride);
+    void fft_rec2(SIZ curr_n, DAT* curr_x, DAT* curr_y);
 };

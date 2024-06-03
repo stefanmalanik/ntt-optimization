@@ -165,7 +165,7 @@ ireg ScottNTT_SIMD::reduce_simd(ireg x_reg, ireg mu_reg, ireg q_reg){
     // ull m = (mu * x) & (R-1);
 
     // No need for R mask because it will be dropped in the next step
-    ireg m_64_reg = _mm256_mul_epu32(mu_reg, x_reg);
+    ireg m_64_reg = _mm256_mul_epi32(mu_reg, x_reg);
 
     // ll res = (m * q + x) >> word_size;
     ireg temp1 = _mm256_mul_epu32(m_64_reg, q_reg);
@@ -242,11 +242,6 @@ void ScottNTT_SIMD::fft_rec2(SIZ curr_log2n, DAT*__restrict__ curr_x, DAT *__res
         // t2 = t + q2 - u;
         t2_reg = _mm256_add_epi64(t_reg, q2_reg);
         t3_reg = _mm256_sub_epi64(t2_reg, u_reg);
-
-        // cout << "t1: " << t1 << " t2: " << t2 << endl;
-        // cout << "t1_reg: " << _mm256_extract_epi64(t1_reg, 0) << endl;
-        // cout << "t2_reg: " << _mm256_extract_epi64(t2_reg, 0) << endl;
-        // cout << "t3_reg: " << _mm256_extract_epi64(t3_reg, 0) << endl;
 
         // curr_y[k] = t1;
         // _mm256_storeu_si256((ireg*)(curr_y + k), t1_reg);

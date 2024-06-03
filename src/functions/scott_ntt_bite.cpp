@@ -66,13 +66,14 @@ ULL ScottNTT_Bite::get_ops_rec(SIZ curr_n){
 
 void ScottNTT_Bite::run()
 {
+    // Apply bit reverse permutation on input
     bit_reverse_permute(x_in, n, log2n);
-    // Start recursion
+
     for(SIZ i = 0; i < n; i++){
         x_in[i] = reduce(x_in[i] * r2);
     }
 
-    fft_rec2(n, x_in, y, 1);
+    fft_rec2(n, x_in, y);
 
     for(SIZ i = 0; i < n; i++){
         y[i]=reduce(y[i]);
@@ -87,7 +88,7 @@ DAT ScottNTT_Bite::reduce(DAT x){
     return res;
 }
 
-void ScottNTT_Bite::fft_rec2(SIZ curr_n, DAT* curr_x, DAT* curr_y, SIZ stride)
+void ScottNTT_Bite::fft_rec2(SIZ curr_n, DAT* curr_x, DAT* curr_y)
 {
     // print_status();
     if (curr_n <= 1)
@@ -99,8 +100,8 @@ void ScottNTT_Bite::fft_rec2(SIZ curr_n, DAT* curr_x, DAT* curr_y, SIZ stride)
     SIZ m = curr_n / radix;
 
     // Split on tasks
-    fft_rec2(m, curr_x, curr_y, radix * stride);
-    fft_rec2(m, curr_x + m, curr_y + m, radix * stride);
+    fft_rec2(m, curr_x, curr_y);
+    fft_rec2(m, curr_x + m, curr_y + m);
 
     // Calculate DFT
     for (SIZ k = 0; k < m; k++)
