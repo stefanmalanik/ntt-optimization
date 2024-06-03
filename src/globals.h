@@ -4,6 +4,7 @@
 #include <type_traits>
 
 typedef unsigned long long ULL;
+typedef long long LL;
 typedef uint64_t DAT;
 
 typedef std::size_t SIZ;
