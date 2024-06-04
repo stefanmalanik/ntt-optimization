@@ -308,6 +308,36 @@ def main():
         pass
 
     try:
+        d = data['simd-based-8']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[3]
+        line, = plt.plot(x, y, **kargs, label="Scott SIMD + Base8")
+        # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
+    try:
+        d = data['simd-based-16a']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[2]
+        line, = plt.plot(x, y, **kargs, label="Scott SIMD + Base16 Variant A")
+        # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
+    try:
+        d = data['simd-based-16b']
+        x = d['n_arr']
+        y = d['perf']
+        kargs = kargs_plot[1]
+        line, = plt.plot(x, y, **kargs, label="Scott SIMD + Base16 Variant B")
+        # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
+    try:
         d = data['scott-ntt-prec']
         x = d['n_arr']
         y = d['perf']

@@ -7,10 +7,10 @@
 
 typedef __m256i ireg;
 
-class SIMD_Based : public BaseSimpleY, public BaseEnhancedG, public BaseStatics
+class SIMD_Based_8 : public BaseSimpleY, public BaseEnhancedG, public BaseStatics
 {
 public:
-    SIMD_Based(SIZ log2n, DAT q_p, DAT w_p);
+    SIMD_Based_8(SIZ log2n, DAT q_p, DAT w_p);
     static std::string get_static_name();
     
     std::string get_name() override;
@@ -23,8 +23,6 @@ private:
     static inline ireg mu_reg;
     static inline ireg r2_reg;
 
-    static inline ireg base_8_stride_offset;
-    static inline SIZ base_8_stride4;
     static inline DAT* base_8_strided_g;
 
     ULL get_ops_rec(SIZ curr_n);

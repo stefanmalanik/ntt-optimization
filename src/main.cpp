@@ -15,7 +15,8 @@
 #include "functions/scott_ntt_plus.h"
 #include "functions/scott_ntt_bite.h"
 #include "functions/scott_ntt_barrett.h"
-#include "functions/simd_based.h"
+#include "functions/simd_based/simd_based_8.h"
+#include "functions/simd_based/simd_based_16.h"
 
 #include "generated_functions/base_cases/base_cases.h"
 #include "generated_functions/base_cases/base_cases_g_enhanced.h"
@@ -124,7 +125,9 @@ bool parsed_cli = false, test = false, benchmark = false;
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_Prec>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTTPlus>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_Bite>>());
-    all_factories.push_back(make_unique<NTTFactory<SIMD_Based>>());
+    all_factories.push_back(make_unique<NTTFactory<SIMD_Based_8>>());
+    all_factories.push_back(make_unique<NTTFactory<SIMD_Based_16A>>());
+    all_factories.push_back(make_unique<NTTFactory<SIMD_Based_16B>>());
 
     vector<unique_ptr<NTTFactoryBase>> factories;
 
