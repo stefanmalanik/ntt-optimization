@@ -23,7 +23,7 @@ void {{ class_name }}::{{ func_name }}({% block signature %}DAT* curr_x, DAT* cu
     {# load g-s #}
     {% for curr_p in range(p, 2, -1) %}
          {% for i in range(0, [1,((2**curr_p)//2)//4] | max)%}
-    ireg g{{(2**curr_p)//8}}_{{i}}_reg = _mm256_load_si256((ireg*)(base_{{2**curr_p}}_strided_g) + {{4*i}});
+    ireg g{{(2**curr_p)//8}}_{{i}}_reg = _mm256_load_si256((ireg*)(base_{{2**curr_p}}_strided_g + {{4*i}}));
         {% endfor %}
     {% endfor %}
     ireg g0_reg = _mm256_permute4x64_epi64(g1_0_reg, _MM_SHUFFLE(2, 2, 2, 2));
@@ -63,14 +63,18 @@ void {{ class_name }}::{{ func_name }}({% block signature %}DAT* curr_x, DAT* cu
 
 
     {% for k in range(0, n//16) %}
-        {% for i in range(0, 2) %}
-    ireg t{{i*2}}_{{k}} = _mm256_unpacklo_epi64({{x_var(0,2,k)}}b, {{x_var(1,2,k)}}b);
-    ireg t{{i*2+1}}_{{k}} = _mm256_unpacklo_epi64({{x_var(2,2,k)}}b, {{x_var(3,2,k)}}b);
+    ireg t{{0}}_{{k}} = _mm256_unpacklo_epi64({{x_var(0,2,k)}}b, {{x_var(1,2,k)}}b);
+    ireg t{{1}}_{{k}} = _mm256_unpacklo_epi64({{x_var(2,2,k)}}b, {{x_var(3,2,k)}}b);
 
-    ireg t{{i+4}}_{{k}} = _mm256_blend_epi32(t{{i*2}}_{{k}}, t{{i*2+1}}_{{k}}, 0x0F);
-    ireg t{{i+6}}_{{k}} = _mm256_permute4x64_epi64(t{{i+4}}_{{k}}, _MM_SHUFFLE(1, 0, 3, 2));
+    ireg t{{4}}_{{k}} = _mm256_blend_epi32(t{{0}}_{{k}}, t{{1}}_{{k}}, 0x0F);
+    ireg t{{6}}_{{k}} = _mm256_permute4x64_epi64(t{{4}}_{{k}}, _MM_SHUFFLE(1, 0, 3, 2));
 
-        {% endfor %}
+    ireg t{{2}}_{{k}} = _mm256_unpackhi_epi64({{x_var(0,2,k)}}b, {{x_var(1,2,k)}}b);
+    ireg t{{3}}_{{k}} = _mm256_unpackhi_epi64({{x_var(2,2,k)}}b, {{x_var(3,2,k)}}b);
+
+    ireg t{{5}}_{{k}} = _mm256_blend_epi32(t{{2}}_{{k}}, t{{3}}_{{k}}, 0x0F);
+    ireg t{{7}}_{{k}} = _mm256_permute4x64_epi64(t{{5}}_{{k}}, _MM_SHUFFLE(1, 0, 3, 2));
+
     {% endfor %}
 
 
