@@ -1,0 +1,309 @@
+{% set n = (2**p) | int%}
+
+{% macro g_var(stage_n,i) -%}g{{(((n) / (stage_n))*i)|int}}{%- endmacro %}
+{% macro x_var(i, stage, k) -%}x{{i}}_{{stage}}_{{k}} {%- endmacro %}
+
+void {{ class_name }}::{{ func_name }}({% block signature %}DAT* curr_x, DAT* curr_y {% endblock %}) {
+
+    static ireg stride_offset = _mm256_set_epi64x(12, 8, 4, 0);
+    {# First stage - reading from the input vector #}
+
+
+    // Stage 0: Load (at a stride)
+    {% block reading scoped %}
+    {% for k in range(0, n//16) %}
+        {% for i in range(0, 4) %}
+    ireg {{x_var(i, 0, k) }}i = _mm256_i64gather_epi64((LL*)(curr_x + {{k*16}} + {{i}}), stride_offset, 8);
+        {% endfor %}
+    {% endfor %}
+    {% endblock %}
+
+    {# load g-s #}
+    {% for curr_p in range(p, 2, -1) %}
+         {% for i in range(0, [1,((2**curr_p)//2)//4] | max)%}
+    ireg g{{curr_p}}_{{i}}_reg = _mm256_load_si256((ireg*)(base_{{2**curr_p}}_strided_g) + {{4*i}});
+        {% endfor %}
+    {% endfor %}
+    ireg g2_reg = _mm256_permute4x64_epi64(g2_reg, _MM_SHUFFLE(2, 2, 2, 2));
+
+
+
+    // Stage 1:
+    {% for k in range(0, n//16) %}
+        {% for i in range(0, 4, 2) %}
+    ireg {{x_var(i,1,k)}} = _mm256_add_epi64({{x_var(i,0,k)}}i, {{x_var(i+1,0,k)}}i);
+    ireg {{x_var(i+1,1,k)}}q = _mm256_sub_epi64({{x_var(i,0,k)}}i, {{x_var(i+1,0,k)}}i);
+    ireg {{x_var(i+1,1,k)}} = _mm256_add_epi64({{x_var(i+1,1,k)}}q, q2_reg); 
+
+        {% endfor %}
+    {% endfor %}
+
+
+    // Stage 2:
+    {% for k in range(0, n//16) %}
+    ireg {{x_var(3,2, k)}}r = _mm256_mul_epi32({{x_var(3, 1, k)}}, g2_reg);
+    ireg {{x_var(3,2, k)}}i = reduce_simd({{x_var(3, 2, k)}}r, mu_reg, q_reg);
+    ireg {{x_var(0,2, k)}}i = {{x_var(0,1, k)}};
+    ireg {{x_var(1,2, k)}}i = {{x_var(1,1, k)}};
+    ireg {{x_var(2,2, k)}}i = {{x_var(2,1, k)}};
+
+    {% endfor %}
+
+
+    {% for k in range(0, n//16) %}
+        {% for i in range(0, 2) %}
+    ireg {{x_var(i,2,k)}} = _mm256_add_epi64({{x_var(i,2,k)}}i, {{x_var(i+2,2,k)}}i);
+    ireg {{x_var(i+2,2,k)}}q = _mm256_sub_epi64({{x_var(i,2,k)}}i, {{x_var(i+2,2,k)}}i);
+    ireg {{x_var(i+2,2,k)}} = _mm256_add_epi64({{x_var(i+2,2,k)}}q, q2_reg); 
+
+        {% endfor %}
+    {% endfor %}
+
+
+    {% for k in range(0, n//16) %}
+        {% for i in range(0, 2) %}
+    ireg t{{i*2}}_{{k}} = _mm256_unpacklo_epi64({{x_var(0,2,k)}}, {{x_var(1,2,k)}});
+    ireg t{{i*2+1}}_{{k}} = _mm256_unpacklo_epi64({{x_var(2,2,k)}}, {{x_var(3,2,k)}});
+
+    ireg t{{i+4}}_{{k}} = _mm256_blend_epi32(t{{i*2}}_{{k}}, t{{i*2+1}}_{{k}}, 0x0F);
+    ireg t{{i+6}}_{{k}} = _mm256_permute4x64_epi64(t{{i+4}}_{{k}}, _MM_SHUFFLE(1, 0, 3, 2));
+
+        {% endfor %}
+    {% endfor %}
+
+
+    {% for k in range(0, n//16) %}
+        {% for i in range(0, 2) %}
+    ireg {{x_var(i, 2, k)}} = _mm256_blend_epi32(t{{i*2}}_{{k}} , t{{i+6}}_{{k}}, 0xF0);
+    ireg {{x_var(i+2, 2, k)}} = _mm256_blend_epi32(t{{i*2 + 1}}_{{k}}, t{{i+6}}_{{k}}, 0x0F);
+
+        {% endfor %}
+    {% endfor %}
+
+
+    // Stage 3:
+    {% for k in range(0, n//16) %}
+    ireg {{x_var(1, 3, k)}}r = _mm256_mul_epi32({{x_var(1, 2, k)}}, g3_reg);
+    ireg {{x_var(1, 3, k)}}i = reduce_simd({{x_var(1, 3, k)}}r, mu_reg, q_reg);
+    ireg {{x_var(3, 3, k)}}r = _mm256_mul_epi32({{x_var(3, 2, k)}}, g3_reg);
+    ireg {{x_var(3, 3, k)}}i = reduce_simd({{x_var(3, 3, k)}}r, mu_reg, q_reg);
+    ireg {{x_var(0, 3, k)}}i = {{x_var(0,2, k)}};
+    ireg {{x_var(2, 3, k)}}i = {{x_var(2,2, k)}};
+
+    {% endfor %}
+
+
+    {% for k in range(0, n//16) %}
+        {% for i in range(0, 4, 2) %}
+    ireg {{x_var(i,3,k)}} = _mm256_add_epi64({{x_var(i,3,k)}}i, {{x_var(i+1,3,k)}}i);
+    ireg {{x_var(i+1,3,k)}}q = _mm256_sub_epi64({{x_var(i,3,k)}}i, {{x_var(i+1,3,k)}}i);
+    ireg {{x_var(i+1,3,k)}} = _mm256_add_epi64({{x_var(i+1,3,k)}}q, q2_reg); 
+
+        {% endfor %}
+    {% endfor %}
+
+
+    {% for stage in range(4, p+1) %}
+
+
+    // Stage {{stage}}:
+
+    {% for k in range(0, n//16) %}
+    ireg {{x_var(1, 3, k)}}r = _mm256_mul_epi32({{x_var(1, 2, k)}}, g3_reg);
+    ireg {{x_var(1, 3, k)}}i = reduce_simd({{x_var(1, 3, k)}}r, mu_reg, q_reg);
+    ireg {{x_var(3, 3, k)}}r = _mm256_mul_epi32({{x_var(3, 2, k)}}, g3_reg);
+    ireg {{x_var(3, 3, k)}}i = reduce_simd({{x_var(3, 3, k)}}r, mu_reg, q_reg);
+    ireg {{x_var(0, 3, k)}}i = {{x_var(0,2, k)}};
+    ireg {{x_var(2, 3, k)}}i = {{x_var(2,2, k)}};
+
+    {% endfor %}
+
+
+
+    ireg x2_4r = _mm256_mul_epi32(x2_3s, g4a_reg);
+    ireg x2_4i = reduce_simd(x2_4r, mu_reg, q_reg);
+    ireg x3_4r = _mm256_mul_epi32(x3_3s, g4b_reg);
+    ireg x3_4i = reduce_simd(x3_4r, mu_reg, q_reg);
+    ireg x0_4i = x0_3s;
+    ireg x1_4i = x1_3s;
+
+    ireg x0_4 = _mm256_add_epi64(x0_4i, x2_4i);
+    ireg x2_4q = _mm256_sub_epi64(x0_4i, x2_4i);
+    ireg x2_4 = _mm256_add_epi64(x2_4q, q2_reg);
+
+    ireg x1_4 = _mm256_add_epi64(x1_4i, x3_4i);
+    ireg x3_4q = _mm256_sub_epi64(x1_4i, x3_4i);
+    ireg x3_4 = _mm256_add_epi64(x3_4q, q2_reg);
+    {% endfor %}
+
+    
+
+
+    {# other intermediary stages #}
+    {% for num in range(0,p-1) %}
+        {# aux variables #}
+        {% set max_n = ((n/(2**(num+1))) | int) %}
+        {% set highest_count = ((n/(2**(num+2)))| int) %}
+        {% set stage_p = num+2 %}
+        {% set stage_n = ((2**(num+2)) | int)%}
+        {# aux variables end #}
+    // Stage {{num+2}}:
+        {% block loop_iter scoped%}
+        {% if num == 0 %}
+            {% for i in range(0,(max_n - highest_count), 2) %}
+    DAT {{x_var(i, "p")}} = {{x_var(i, "")}} + {{x_var(i + 1, "")}};
+    DAT {{x_var(i, "m")}} = {{x_var(i, "")}} + q2 - {{x_var(i + 1, "")}};
+                {% if i+1 < (max_n - highest_count)%}
+    DAT {{x_var(i+1, "p")}} = {{x_var(max_n + i, "")}} + {{x_var(max_n + i + 1, "")}};
+    DAT {{x_var(i+1, "m")}} = {{x_var(max_n + i, "")}} + q2 - {{x_var(max_n + i + 1, "")}};
+                {% endif %}
+            {% endfor %}
+            {% for i in range((max_n - highest_count), max_n, 2) %}
+    DAT {{x_var(i, "p")}} = {{x_var(i, "")}} + {{x_var(i + 1, "")}};
+    DAT {{x_var(i, "m")}} = reduce(({{x_var(i, "")}} + q2 - {{x_var(i + 1, "")}}) * {{g_var(stage_n, 1)}});
+                {% if i+1 < max_n%}
+    DAT {{x_var(i+1, "p")}} = {{x_var(max_n + i, "")}} + {{x_var(max_n + i + 1, "")}};
+    DAT {{x_var(i+1, "m")}} = reduce(({{x_var(max_n + i, "")}} + q2 - {{x_var(max_n + i + 1, "")}}) * {{g_var(stage_n, 1)}});
+                {% endif %}
+            {% endfor %} 
+        {% else %}
+            {% set suffixes = generate_suffixes(num) %}
+            {% for i in range(max_n - highest_count) %}
+                {% for suff in suffixes %}
+    DAT {{x_var(i, suff + "p")}} = {{x_var(i, suff)}} + {{x_var(i + max_n, suff)}};
+                {% endfor %}
+                {% for suff in suffixes %}
+    DAT {{x_var(i, suff + "m")}} = {{x_var(i, suff)}} + q2 - {{x_var(i + max_n, suff)}};
+                {% endfor %}
+            {% endfor %}
+            {% for i in range(max_n - highest_count, max_n) %}
+                {% for suff in suffixes %}
+                    {% if loop.index0 == 0 %}
+    DAT {{x_var(i, suff + "p")}} = {{x_var(i, suff)}} + {{x_var(i + max_n, suff)}};
+                    {% else %}
+    DAT {{x_var(i, suff + "p")}} = reduce(({{x_var(i, suff)}} + {{x_var(i + max_n, suff)}}) * {{g_var(stage_n, loop.index0)}});
+                    {% endif %}
+                {% endfor %}
+                {% for suff in suffixes %}
+    DAT {{x_var(i, suff + "m")}} = reduce(({{x_var(i, suff)}} + q2 - {{x_var(i + max_n, suff)}}) * {{g_var(stage_n, loop.length+loop.index0)}});
+                {% endfor %}
+            {% endfor %} 
+        {% endif %}   
+        {% endblock%}
+    {% endfor %}
+
+    {# Last stage - assignement to the output vector #}
+    //Stage{{p+1}}: assignement
+    {% set suffixes = generate_suffixes(p-1) %}
+    {% for suff in suffixes %}
+    curr_y[{{loop.index0}}{% block stride %}{% endblock %}] = {{x_var(0, suff)}} + {{x_var(1, suff)}};
+    {% endfor %}
+    {% for suff in suffixes %}
+    curr_y[{{loop.length + loop.index0}}{% block stride2 %}{% endblock %}] = {{x_var(0, suff)}} + q2 - {{x_var(1, suff)}};
+    {% endfor %}
+}
+
+FORCE_INLINE
+void SIMD_Based_16A::fft_base_case16(DAT* curr_x, DAT* curr_y) {
+    static ireg stride_offset = _mm256_set_epi64x(12, 8, 4, 0);
+
+    // Stage 0: Load (at a stride)
+    ireg x0_1i = _mm256_i64gather_epi64((LL*)curr_x, stride_offset, 8);
+    ireg x1_1i = _mm256_i64gather_epi64((LL*)(curr_x + 1), stride_offset, 8);
+    ireg x2_1i = _mm256_i64gather_epi64((LL*)(curr_x + 2), stride_offset, 8);
+    ireg x3_1i = _mm256_i64gather_epi64((LL*)(curr_x + 3), stride_offset, 8);
+
+    ireg g4a_reg = _mm256_load_si256((ireg*)(base_16_strided_g));
+    ireg g4b_reg = _mm256_load_si256((ireg*)(base_16_strided_g + 4));
+    ireg g2_reg = _mm256_load_si256((ireg*)(base_8_strided_g));
+    ireg g1_reg = _mm256_permute4x64_epi64(g2_reg, _MM_SHUFFLE(2, 2, 2, 2));
+
+
+    // Stage 1:
+    ireg x0_1 = _mm256_add_epi64(x0_1i, x1_1i);
+    ireg x1_1q = _mm256_sub_epi64(x0_1i, x1_1i);
+    ireg x1_1 = _mm256_add_epi64(x1_1q, q2_reg);
+
+    ireg x2_1 = _mm256_add_epi64(x2_1i, x3_1i);
+    ireg x3_1q = _mm256_sub_epi64(x2_1i, x3_1i);
+    ireg x3_1 = _mm256_add_epi64(x3_1q, q2_reg);
+
+    ireg x0_1s = x0_1;
+    ireg x1_1s = x1_1;
+    ireg x2_1s = x2_1;
+    ireg x3_1s = x3_1;
+
+    // Stage 2:
+    ireg x3_2r = _mm256_mul_epi32(x3_1s, g1_reg);
+    ireg x3_2i = reduce_simd(x3_2r, mu_reg, q_reg);
+    ireg x0_2i = x0_1s;
+    ireg x1_2i = x1_1s;
+    ireg x2_2i = x2_1s;
+
+    ireg x0_2 = _mm256_add_epi64(x0_2i, x2_2i);
+    ireg x2_2q = _mm256_sub_epi64(x0_2i, x2_2i);
+    ireg x2_2 = _mm256_add_epi64(x2_2q, q2_reg);
+
+    ireg x1_2 = _mm256_add_epi64(x1_2i, x3_2i);
+    ireg x3_2q = _mm256_sub_epi64(x1_2i, x3_2i);
+    ireg x3_2 = _mm256_add_epi64(x3_2q, q2_reg);
+
+    ireg t1 = _mm256_unpacklo_epi64(x0_2, x1_2);
+    ireg t2 = _mm256_unpacklo_epi64(x2_2, x3_2);
+    ireg t3 = _mm256_unpackhi_epi64(x0_2, x1_2);
+    ireg t4 = _mm256_unpackhi_epi64(x2_2, x3_2);
+
+    ireg t5 = _mm256_blend_epi32(t1, t2, 0x0F);
+    ireg t6 = _mm256_blend_epi32(t3, t4, 0x0F);
+
+    ireg t7 = _mm256_permute4x64_epi64(t5, _MM_SHUFFLE(1, 0, 3, 2));
+    ireg t8 = _mm256_permute4x64_epi64(t6, _MM_SHUFFLE(1, 0, 3, 2));
+
+    ireg x0_2s = _mm256_blend_epi32(t1, t7, 0xF0);
+    ireg x2_2s = _mm256_blend_epi32(t2, t7, 0x0F);
+    ireg x1_2s = _mm256_blend_epi32(t3, t8, 0xF0);
+    ireg x3_2s = _mm256_blend_epi32(t4, t8, 0x0F);
+
+    // Stage 3:
+    ireg x1_3r = _mm256_mul_epi32(x1_2s, g2_reg);
+    ireg x1_3i = reduce_simd(x1_3r, mu_reg, q_reg);
+    ireg x3_3r = _mm256_mul_epi32(x3_2s, g2_reg);
+    ireg x3_3i = reduce_simd(x3_3r, mu_reg, q_reg);
+    ireg x0_3i = x0_2s;
+    ireg x2_3i = x2_2s;
+
+    ireg x0_3 = _mm256_add_epi64(x0_3i, x1_3i);
+    ireg x1_3q = _mm256_sub_epi64(x0_3i, x1_3i);
+    ireg x1_3 = _mm256_add_epi64(x1_3q, q2_reg);
+
+    ireg x2_3 = _mm256_add_epi64(x2_3i, x3_3i);
+    ireg x3_3q = _mm256_sub_epi64(x2_3i, x3_3i);
+    ireg x3_3 = _mm256_add_epi64(x3_3q, q2_reg);
+
+    ireg x0_3s = x0_3;
+    ireg x1_3s = x1_3;
+    ireg x2_3s = x2_3;
+    ireg x3_3s = x3_3;
+
+    // Stage 4:
+    ireg x2_4r = _mm256_mul_epi32(x2_3s, g4a_reg);
+    ireg x2_4i = reduce_simd(x2_4r, mu_reg, q_reg);
+    ireg x3_4r = _mm256_mul_epi32(x3_3s, g4b_reg);
+    ireg x3_4i = reduce_simd(x3_4r, mu_reg, q_reg);
+    ireg x0_4i = x0_3s;
+    ireg x1_4i = x1_3s;
+
+    ireg x0_4 = _mm256_add_epi64(x0_4i, x2_4i);
+    ireg x2_4q = _mm256_sub_epi64(x0_4i, x2_4i);
+    ireg x2_4 = _mm256_add_epi64(x2_4q, q2_reg);
+
+    ireg x1_4 = _mm256_add_epi64(x1_4i, x3_4i);
+    ireg x3_4q = _mm256_sub_epi64(x1_4i, x3_4i);
+    ireg x3_4 = _mm256_add_epi64(x3_4q, q2_reg);
+
+    // Stage 5: Store
+    _mm256_store_si256((ireg*)(curr_y), x0_4);
+    _mm256_store_si256((ireg*)(curr_y + 4), x1_4);
+    _mm256_store_si256((ireg*)(curr_y + 8), x2_4);
+    _mm256_store_si256((ireg*)(curr_y + 12), x3_4);
+}
