@@ -1,0 +1,38 @@
+{% extends 'base_case_template_simd.j2' %}
+
+{% block signature %}DAT* curr_y, SIZ stride, DAT* g_strided, SIZ g_stride2{% endblock %}
+
+    {% block reading %}
+    DAT x0 = curr_y[0];
+    {% for i in range(1,n) %}
+    DAT x{{i}} = reduce(curr_y[{{i}} * stride] * g_strided[g_stride2 * {{i}}]);
+    {% endfor %}
+    {% endblock %}
+
+    {% block loop_iter %}
+    {% set suffixes = generate_suffixes(num) %}
+        {% for i in range(max_n - highest_count) %}
+            {% for suff in suffixes %}
+    DAT {{x_var(i, suff + "p")}} = {{x_var(i, suff)}} + {{x_var(i + max_n, suff)}};
+            {% endfor %}
+            {% for suff in suffixes %}
+    DAT {{x_var(i, suff + "m")}} = {{x_var(i, suff)}} + q2 - {{x_var(i + max_n, suff)}};
+            {% endfor %}
+        {% endfor %}
+        {% for i in range(max_n - highest_count, max_n) %}
+            {% for suff in suffixes %}
+                {% if loop.index0 == 0 %}
+    DAT {{x_var(i, suff + "p")}} = {{x_var(i, suff)}} + {{x_var(i + max_n, suff)}};
+                {% else %}
+    DAT {{x_var(i, suff + "p")}} = reduce(({{x_var(i, suff)}} + {{x_var(i + max_n, suff)}}) * {{g_var(stage_n, loop.index0)}});
+                {% endif %}
+            {% endfor %}
+            {% for suff in suffixes %}
+    DAT {{x_var(i, suff + "m")}} = reduce(({{x_var(i, suff)}} + q2 - {{x_var(i + max_n, suff)}}) * {{g_var(stage_n, loop.length+loop.index0)}});
+            {% endfor %}
+        {% endfor %}
+    {% endblock %}
+
+
+    {% block stride %} * stride{% endblock %}
+    {% block stride2 %} * stride{% endblock %}

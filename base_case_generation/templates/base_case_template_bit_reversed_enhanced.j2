@@ -1,0 +1,86 @@
+{% set n = (2**p) | int%}
+
+{% macro g_var(stage_n,i) -%}g{{(((n) / (stage_n))*i)|int}}{%- endmacro %}
+{% macro x_var(num,suffix) -%}x{{num}}{{suffix}}{%- endmacro %}
+
+void {{ class_name }}::{{ func_name }}({% block signature %}DAT* curr_x, DAT* curr_y {% endblock %}) {
+    {# First stage - reading from the input vector #}
+    // Stage 1: Reading
+    {% block reading scoped %}
+    {% for i in range(0,n) %}
+    DAT x{{i}} = curr_x[{{i}}];
+    {% endfor %}
+    {% endblock %}
+
+    {# load g-s #}
+    SIZ log_g_stride = log2n - {{p}};
+    DAT* strided_g = getStridePointer(log_g_stride);
+    {% for i in range(1, (n/2)|int) %}
+    DAT {{g_var(n, i)}} = strided_g[{{i}}];
+    {% endfor %}
+
+    
+
+    {# other intermediary stages #}
+    {% for num in range(0,p-1) %}
+        {# aux variables #}
+        {% set max_n = ((n/(2**(num+1))) | int) %}
+        {% set highest_count = ((n/(2**(num+2)))| int) %}
+        {% set stage_p = num+2 %}
+        {% set stage_n = ((2**(num+2)) | int)%}
+        {# aux variables end #}
+    // Stage {{num+2}}:
+        {% block loop_iter scoped%}
+        {% if num == 0 %}
+            {% for i in range(0,(max_n - highest_count), 2) %}
+    DAT {{x_var(i, "p")}} = {{x_var(i, "")}} + {{x_var(i + 1, "")}};
+    DAT {{x_var(i, "m")}} = {{x_var(i, "")}} + q2 - {{x_var(i + 1, "")}};
+                {% if i+1 < (max_n - highest_count)%}
+    DAT {{x_var(i+1, "p")}} = {{x_var(max_n + i, "")}} + {{x_var(max_n + i + 1, "")}};
+    DAT {{x_var(i+1, "m")}} = {{x_var(max_n + i, "")}} + q2 - {{x_var(max_n + i + 1, "")}};
+                {% endif %}
+            {% endfor %}
+            {% for i in range((max_n - highest_count), max_n, 2) %}
+    DAT {{x_var(i, "p")}} = {{x_var(i, "")}} + {{x_var(i + 1, "")}};
+    DAT {{x_var(i, "m")}} = reduce(({{x_var(i, "")}} + q2 - {{x_var(i + 1, "")}}) * {{g_var(stage_n, 1)}});
+                {% if i+1 < max_n%}
+    DAT {{x_var(i+1, "p")}} = {{x_var(max_n + i, "")}} + {{x_var(max_n + i + 1, "")}};
+    DAT {{x_var(i+1, "m")}} = reduce(({{x_var(max_n + i, "")}} + q2 - {{x_var(max_n + i + 1, "")}}) * {{g_var(stage_n, 1)}});
+                {% endif %}
+            {% endfor %} 
+        {% else %}
+            {% set suffixes = generate_suffixes(num) %}
+            {% for i in range(max_n - highest_count) %}
+                {% for suff in suffixes %}
+    DAT {{x_var(i, suff + "p")}} = {{x_var(i, suff)}} + {{x_var(i + max_n, suff)}};
+                {% endfor %}
+                {% for suff in suffixes %}
+    DAT {{x_var(i, suff + "m")}} = {{x_var(i, suff)}} + q2 - {{x_var(i + max_n, suff)}};
+                {% endfor %}
+            {% endfor %}
+            {% for i in range(max_n - highest_count, max_n) %}
+                {% for suff in suffixes %}
+                    {% if loop.index0 == 0 %}
+    DAT {{x_var(i, suff + "p")}} = {{x_var(i, suff)}} + {{x_var(i + max_n, suff)}};
+                    {% else %}
+    DAT {{x_var(i, suff + "p")}} = reduce(({{x_var(i, suff)}} + {{x_var(i + max_n, suff)}}) * {{g_var(stage_n, loop.index0)}});
+                    {% endif %}
+                {% endfor %}
+                {% for suff in suffixes %}
+    DAT {{x_var(i, suff + "m")}} = reduce(({{x_var(i, suff)}} + q2 - {{x_var(i + max_n, suff)}}) * {{g_var(stage_n, loop.length+loop.index0)}});
+                {% endfor %}
+            {% endfor %} 
+        {% endif %}   
+        {% endblock%}
+    {% endfor %}
+
+    {# Last stage - assignement to the output vector #}
+    //Stage{{p+1}}: assignement
+    {% set suffixes = generate_suffixes(p-1) %}
+    {% for suff in suffixes %}
+    curr_y[{{loop.index0}}{% block stride %}{% endblock %}] = {{x_var(0, suff)}} + {{x_var(1, suff)}};
+    {% endfor %}
+    {% for suff in suffixes %}
+    curr_y[{{loop.length + loop.index0}}{% block stride2 %}{% endblock %}] = {{x_var(0, suff)}} + q2 - {{x_var(1, suff)}};
+    {% endfor %}
+}

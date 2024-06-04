@@ -98,9 +98,10 @@ $(BUILDDIR)/%.o: $(SRCDIR)/%.c*
 # 	(cd base_case_generation; ./generate_base_cases.out)
 
 regen: src/generated_functions/base_cases/*
-
-src/generated_functions/base_cases/*: $(GENDIR)/generate_base_cases.py $(GENDIR)/function_files/* $(GENDIR)/templates/*
 	$(call print_green,"Regenerating base cases...")
 	(cd base_case_generation; python3 generate_base_cases.py)
+	
+src/generated_functions/base_cases/*: $(GENDIR)/generate_base_cases.py $(GENDIR)/function_files/* $(GENDIR)/templates/*
+	
 
 .PHONY: clean all regen optimize

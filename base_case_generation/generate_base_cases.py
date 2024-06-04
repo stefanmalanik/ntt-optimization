@@ -8,7 +8,8 @@ base_cases_function = namedtuple('base_cases_function', ['function_name', 'class
 # Create a list of the instances
 function_list = [
     base_cases_function('base_cases',"Base_cases", 'base_case_template.j2', 'scaled_template.j2'),
-    base_cases_function('base_cases_g_enhanced',"Base_cases_enhanced", 'base_case_template_enhanced.j2', 'scaled_template_enhanced.j2')
+    base_cases_function('base_cases_g_enhanced',"Base_cases_enhanced", 'base_case_template_enhanced.j2', 'scaled_template_enhanced.j2'),
+    base_cases_function('base_cases_simd',"Base_cases_simd", 'base_case_template_simd.j2', 'scaled_template_simd.j2')
 ]
 
 function_files_source_dir = "function_files"
