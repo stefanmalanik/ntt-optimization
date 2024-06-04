@@ -37,7 +37,7 @@ def make_base_case(template_name, class_name, target_file_name, p):
         target_file.write(source_content)
 
 def main():
-    make_base_case("base_case_template_simd.cpp.j2", "Class", "test_gen_function_base_case.cpp", 5)
+    make_base_case("base_case_template_simd.cpp.j2", "Class", "test_gen_function_base_case.cpp", 4)
 
 
 if __name__ == "__main__":
