@@ -5,6 +5,7 @@ HEADERDIR := src
 BUILDDIR  := build
 BINDIR    := bin
 GENDIR	  := base_case_generation
+GENTARGET_DIR := src/generated_functions
 TARGET    := $(BINDIR)/$(PROJECT_NAME)
 SOURCES   := $(shell find $(SRCDIR) -type f -name "*.c*")
 HEDEARS   := $(shell find $(HEADERDIR) -type f -name "*.h*")
@@ -97,11 +98,14 @@ $(BUILDDIR)/%.o: $(SRCDIR)/%.c*
 # 	(cd base_case_generation; g++ -std=c++17 generate_base_cases.cpp -o generate_base_cases.out)
 # 	(cd base_case_generation; ./generate_base_cases.out)
 
-regen: src/generated_functions/base_cases/*
+regen: $(GENTARGET_DIR)/flag.ignore
+	
+$(GENTARGET_DIR)/flag.ignore:
+	$(MAKE) regen-force
+
+regen-force: $(GENDIR)/generate_base_cases.py $(GENDIR)/function_files/* $(GENDIR)/templates/*
 	$(call print_green,"Regenerating base cases...")
 	(cd base_case_generation; python3 generate_base_cases.py)
-	
-src/generated_functions/base_cases/*: $(GENDIR)/generate_base_cases.py $(GENDIR)/function_files/* $(GENDIR)/templates/*
-	
+	touch $(GENTARGET_DIR)/flag.ignore
 
-.PHONY: clean all regen optimize
+.PHONY: clean all regen regen-force optimize

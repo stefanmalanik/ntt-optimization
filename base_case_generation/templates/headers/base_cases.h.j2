@@ -1,0 +1,42 @@
+
+#pragma once
+
+#include "evaluable_function/bases.h"
+#include "fft_helper/helper.h"
+
+#include <vector>
+
+typedef unsigned __int128 __uint128_t;
+
+// Version optimized with strength reduction, common subexpression elimination
+class Base_cases : public BaseSimpleY, public BaseSimpleG, public BaseStatics
+{
+public:
+
+    Base_cases(SIZ log2n, DAT q_p, DAT w_p);
+    ~Base_cases();
+    static std::string get_static_name();
+    
+    std::string get_name() override;
+    ULL get_ops() override;
+    void run() override;
+
+    ULL get_ops_rec(DAT curr_n);
+    void print_status();
+protected:
+    DAT reduce(DAT x);
+    std::string get_name_base_cases();
+    std::string get_name_radix();
+    SIZ get_log_radix();
+    void fft_rec(SIZ curr_n, SIZ log2_curr_n, SIZ q2, DAT* curr_x, DAT* curr_y, SIZ stride);
+
+    {% for i in range(1, max_logn) %}
+    bool use_base_case{{ 2**i }}();
+    {% endfor %}
+    {% for i in range(1, max_logn) %}
+    void fft_base_case{{ 2**i }}(DAT* curr_x, DAT* curr_y, SIZ stride);
+    {% endfor %}
+    {% for i in range(1, max_logn) %}
+    void fft_scaled{{ 2**i }}(DAT* curr_y, SIZ stride, SIZ idx);
+    {% endfor %}
+};
