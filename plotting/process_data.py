@@ -1,3 +1,4 @@
+from math import log2
 from matplotlib import pyplot as plt
 from matplotlib import cm
 from plot_utils import Plotting
@@ -31,7 +32,9 @@ def build_dict_structure(root_dir):
                     results[function_name][n] = {"cycles": [], "perf": []}
                 if len(row) == 0:
                     continue
-                results[function_name][n]["cycles"].append(float(row[0]))
+                curr_cycle_cnt = float(row[0])
+                standardized_op_cnt = 6 * n * log2(n) + 23 * n
+                results[function_name][n]["cycles"].append(standardized_op_cnt / curr_cycle_cnt)
                 results[function_name][n]["perf"].append(float(row[1]))
 
     processed_results = {}
@@ -200,7 +203,7 @@ def main():
     try:
         d = data['basic-ntt-modif']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[0]
         line, = plt.plot(x, y, **kargs, label="Basic NTT")
         # line_annotate("Basic NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -210,7 +213,7 @@ def main():
     try:
         d = data['ibm']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[2]
         line, = plt.plot(x, y, **kargs, label="_IBM NTT")
         line_annotate("IBM NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -220,7 +223,7 @@ def main():
     try:
         d = data['fntt']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[8]
         line, = plt.plot(x, y, **kargs, label="_FasterNTT")
         line_annotate("FasterNTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -230,7 +233,7 @@ def main():
     try:
         d = data['fntt-avx2']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[10]
         line, = plt.plot(x, y, **kargs, label="_FasterNTT AVX2")
         line_annotate("FasterNTT AVX2", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -240,7 +243,7 @@ def main():
     # try:
     #     d = data['recursive-ntt']
     #     x = d['n_arr']
-    #     y = d['perf']
+    #     y = d['cycles']
     #     kargs = kargs_plot[1]
     #     line, = plt.plot(x, y, **kargs, label="Recursive NTT")
     #     # line_annotate("Recursive NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -250,7 +253,7 @@ def main():
     try:
         d = data['recursive-ntt-2']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[3]
         line, = plt.plot(x, y, **kargs, label="Recursive w/o copy")
         # line_annotate("Recursive NTT 2", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -260,7 +263,7 @@ def main():
     try:
         d = data['scott-ntt']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[4]
         line, = plt.plot(x, y, **kargs, label="Scott")
         # line_annotate("Scott NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -270,7 +273,7 @@ def main():
     try:
         d = data['scott-ntt-bite']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[6]
         line, = plt.plot(x, y, **kargs, label="Scott Bit-inversed")
         # line_annotate("Scott NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -280,7 +283,7 @@ def main():
     try:
         d = data['scott-ntt-buffered']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[5]
         line, = plt.plot(x, y, **kargs, label="Scott Buffered")
         # line_annotate("Scott NTT Buffered", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -290,7 +293,7 @@ def main():
     try:
         d = data['scott-ntt-simd']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[6]
         line, = plt.plot(x, y, **kargs, label="Scott SIMD")
         # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -300,7 +303,7 @@ def main():
     try:
         d = data['simd-based']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[3]
         line, = plt.plot(x, y, **kargs, label="Scott SIMD + Base8")
         # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -310,7 +313,7 @@ def main():
     try:
         d = data['simd-based-8']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[3]
         line, = plt.plot(x, y, **kargs, label="Scott SIMD + Base8")
         # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -320,7 +323,7 @@ def main():
     try:
         d = data['simd-based-16a']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[2]
         line, = plt.plot(x, y, **kargs, label="Scott SIMD + Base16 Variant A")
         # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -330,7 +333,7 @@ def main():
     try:
         d = data['simd-based-16b']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[1]
         line, = plt.plot(x, y, **kargs, label="Scott SIMD + Base16 Variant B")
         # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -340,7 +343,7 @@ def main():
     try:
         d = data['scott-ntt-prec']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[3]
         line, = plt.plot(x, y, **kargs, label="Scott PreComp")
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -350,7 +353,7 @@ def main():
     try:
         d = data['scott-ntt-plus']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[7]
         line, = plt.plot(x, y, **kargs, label="Scott PLus")
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -360,7 +363,7 @@ def main():
     try:
         d = data['base-cases-bc-r-2']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[17]
         line, = plt.plot(x, y, **kargs, label="Base cases Bnone R2")
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -370,7 +373,7 @@ def main():
     try:
         d = data['base-cases-bc-2-r-2']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[8]
         line, = plt.plot(x, y, **kargs, label="Base cases B2 R2")
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -380,7 +383,7 @@ def main():
     try:
         d = data['base-cases-bc-4-r-2']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[9]
         line, = plt.plot(x, y, **kargs, label="Base cases B4 R2")
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -390,7 +393,7 @@ def main():
     # try:
     #     d = data['base-cases-bc-8-r-2']
     #     x = d['n_arr']
-    #     y = d['perf']
+    #     y = d['cycles']
     #     kargs = kargs_plot[10]
     #     line, = plt.plot(x, y, **kargs, label="Base cases B8 R2")
     #     # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -400,7 +403,7 @@ def main():
     try:
         d = data['base-cases-g-enhanced-bc-16-r-2']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[12]
         line, = plt.plot(x, y, **kargs, label="Base cases g-enhanced B16 R2")
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -410,7 +413,7 @@ def main():
     try:
         d = data['base-cases-bc-16-r-2']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[11]
         line, = plt.plot(x, y, **kargs, label="Base cases B16 R2")
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -422,7 +425,7 @@ def main():
     # try:
     #     d = data['base-cases-bc-32-r-2']
     #     x = d['n_arr']
-    #     y = d['perf']
+    #     y = d['cycles']
     #     kargs = kargs_plot[12]
     #     line, = plt.plot(x, y, **kargs, label="Base cases B32 R2")
     #     # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -433,7 +436,7 @@ def main():
     # try:
     #     d = data['base-cases-bc-64-r-2']
     #     x = d['n_arr']
-    #     y = d['perf']
+    #     y = d['cycles']
     #     kargs = kargs_plot[13]
     #     line, = plt.plot(x, y, **kargs, label="Base cases B64 R2")
     #     # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -443,7 +446,7 @@ def main():
     # try:
     #     d = data['base-cases-bc-2-4-8-16-32-64-r-2']
     #     x = d['n_arr']
-    #     y = d['perf']
+    #     y = d['cycles']
     #     kargs = kargs_plot[14]
     #     line, = plt.plot(x, y, **kargs, label="Base cases Ball R2")
     #     # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -453,7 +456,7 @@ def main():
     try:
         d = data['base-cases-bc-16-r-4']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[15]
         line, = plt.plot(x, y, **kargs, label="Base cases B16 R4")
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
@@ -463,7 +466,7 @@ def main():
     try:
         d = data['base-cases-bc-16-r-64']
         x = d['n_arr']
-        y = d['perf']
+        y = d['cycles']
         kargs = kargs_plot[16]
         line, = plt.plot(x, y, **kargs, label="Base cases B16 R64")
         # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)

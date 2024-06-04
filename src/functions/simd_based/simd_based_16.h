@@ -26,7 +26,7 @@ protected:
     static inline DAT* base_8_strided_g;
     static inline DAT* base_16_strided_g;
 
-    ULL get_ops_rec(SIZ curr_n);
+    ULL get_ops_rec(SIZ curr_log2n);
     void print_status();
     DAT reduce(DAT x);
     static ireg reduce_simd(ireg x_reg, ireg mu_reg, ireg q_reg);

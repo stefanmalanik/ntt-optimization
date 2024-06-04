@@ -41,7 +41,8 @@ std::string SIMD_Based_16A::get_static_name()
 ULL SIMD_Based_16A::get_ops()
 {
 
-    return 16*n + get_ops_rec(n);
+    // return 16*n + get_ops_rec(log2n);
+    return 23 * n + 6 * n * log2n;
 }
 
 void SIMD_Based_16A::print_status(){
