@@ -219,6 +219,27 @@ void ScottNTT_SIMD::fft_rec2(SIZ curr_log2n, DAT*__restrict__ curr_x, DAT *__res
 
     // ireg g_offset = _mm256_set_epi64x(stride * 3, stride * 2, stride, 0); 
 
+    
+
+    DAT* strided_g = getStridePointer(stride_log2n);
+
+    SIZ k = 0;
+
+    constexpr SIZ unr = 4;
+    for (; SIZ_SIGNED(k) < SIZ_SIGNED(m - 4 * unr + 1); k += 4 * unr)
+    {
+        fft_scaled2_unrolled(curr_y, m, strided_g, k);
+    }
+
+    for (; k < m; k ++)
+    {
+        fft_scaled2_no_simd(curr_y, m, strided_g, k);
+    }
+}
+
+FORCE_INLINE
+void ScottNTT_SIMD::fft_scaled2_unrolled(DAT* curr_y, SIZ m, DAT* strided_g, SIZ k){
+
     auto loop_lambda = [&](ireg curr_g_reg, ireg& in_0, ireg& in_1){
         // ll curr_g, t, v;
         // ll x, u, t1, t2;
@@ -250,63 +271,54 @@ void ScottNTT_SIMD::fft_rec2(SIZ curr_log2n, DAT*__restrict__ curr_x, DAT *__res
         // _mm256_storeu_si256((ireg*)(curr_y + k + m), t3_reg);
         in_1 = t3_reg;
     };
+    // Load stage
+    ireg g_reg_0 = _mm256_load_si256((ireg*)(strided_g + k));
+    ireg g_reg_1 = _mm256_load_si256((ireg*)(strided_g + k + 4));
+    ireg g_reg_2 = _mm256_load_si256((ireg*)(strided_g + k + 8));
+    ireg g_reg_3 = _mm256_load_si256((ireg*)(strided_g + k + 12));
+    
+    ireg in_0_0 = _mm256_load_si256((ireg*)(curr_y + k));
+    ireg in_0_1 = _mm256_load_si256((ireg*)(curr_y + k + 4));
+    ireg in_0_2 = _mm256_load_si256((ireg*)(curr_y + k + 8));
+    ireg in_0_3 = _mm256_load_si256((ireg*)(curr_y + k + 12));
 
-    DAT* strided_g = getStridePointer(stride_log2n);
+    ireg in_1_0 = _mm256_load_si256((ireg*)(curr_y + k + m));
+    ireg in_1_1 = _mm256_load_si256((ireg*)(curr_y + k + m + 4));
+    ireg in_1_2 = _mm256_load_si256((ireg*)(curr_y + k + m + 8));
+    ireg in_1_3 = _mm256_load_si256((ireg*)(curr_y + k + m + 12));
 
-    SIZ k = 0;
+    // Compute stage
+    loop_lambda(g_reg_0, in_0_0, in_1_0);
+    loop_lambda(g_reg_1, in_0_1, in_1_1);
+    loop_lambda(g_reg_2, in_0_2, in_1_2);
+    loop_lambda(g_reg_3, in_0_3, in_1_3);
 
-    constexpr SIZ unr = 4;
-    for (; SIZ_SIGNED(k) < SIZ_SIGNED(m - 4 * unr + 1); k += 4 * unr)
-    {
-        // Load stage
-        ireg g_reg_0 = _mm256_load_si256((ireg*)(strided_g + k));
-        ireg g_reg_1 = _mm256_load_si256((ireg*)(strided_g + k + 4));
-        ireg g_reg_2 = _mm256_load_si256((ireg*)(strided_g + k + 8));
-        ireg g_reg_3 = _mm256_load_si256((ireg*)(strided_g + k + 12));
-        
-        ireg in_0_0 = _mm256_load_si256((ireg*)(curr_y + k));
-        ireg in_0_1 = _mm256_load_si256((ireg*)(curr_y + k + 4));
-        ireg in_0_2 = _mm256_load_si256((ireg*)(curr_y + k + 8));
-        ireg in_0_3 = _mm256_load_si256((ireg*)(curr_y + k + 12));
+    // Store stage
+    _mm256_store_si256((ireg*)(curr_y + k), in_0_0);
+    _mm256_store_si256((ireg*)(curr_y + k + 4), in_0_1);
+    _mm256_store_si256((ireg*)(curr_y + k + 8), in_0_2);
+    _mm256_store_si256((ireg*)(curr_y + k + 12), in_0_3);
 
-        ireg in_1_0 = _mm256_load_si256((ireg*)(curr_y + k + m));
-        ireg in_1_1 = _mm256_load_si256((ireg*)(curr_y + k + m + 4));
-        ireg in_1_2 = _mm256_load_si256((ireg*)(curr_y + k + m + 8));
-        ireg in_1_3 = _mm256_load_si256((ireg*)(curr_y + k + m + 12));
+    _mm256_store_si256((ireg*)(curr_y + k + m), in_1_0);
+    _mm256_store_si256((ireg*)(curr_y + k + m + 4), in_1_1);
+    _mm256_store_si256((ireg*)(curr_y + k + m + 8), in_1_2);
+    _mm256_store_si256((ireg*)(curr_y + k + m + 12), in_1_3);
+}
 
-        // Compute stage
-        loop_lambda(g_reg_0, in_0_0, in_1_0);
-        loop_lambda(g_reg_1, in_0_1, in_1_1);
-        loop_lambda(g_reg_2, in_0_2, in_1_2);
-        loop_lambda(g_reg_3, in_0_3, in_1_3);
+FORCE_INLINE
+void ScottNTT_SIMD::fft_scaled2_no_simd(DAT* curr_y, SIZ m, DAT* strided_g, SIZ k){
+    DAT curr_g, t, v;
+    DAT x, u, t1, t2;
 
-        // Store stage
-        _mm256_store_si256((ireg*)(curr_y + k), in_0_0);
-        _mm256_store_si256((ireg*)(curr_y + k + 4), in_0_1);
-        _mm256_store_si256((ireg*)(curr_y + k + 8), in_0_2);
-        _mm256_store_si256((ireg*)(curr_y + k + 12), in_0_3);
+    curr_g = strided_g[k]; // curr_n root of unity
+    t = curr_y[k];
+    v = curr_y[k + m];
+    
+    x = v * curr_g;
+    u = reduce(x);
+    t1 = t + u;
+    t2 = t + q * 2 - u;
 
-        _mm256_store_si256((ireg*)(curr_y + k + m), in_1_0);
-        _mm256_store_si256((ireg*)(curr_y + k + m + 4), in_1_1);
-        _mm256_store_si256((ireg*)(curr_y + k + m + 8), in_1_2);
-        _mm256_store_si256((ireg*)(curr_y + k + m + 12), in_1_3);
-    }
-
-    for (; k < m; k ++)
-    {
-        DAT curr_g, t, v;
-        DAT x, u, t1, t2;
-
-        curr_g = strided_g[k]; // curr_n root of unity
-        t = curr_y[k];
-        v = curr_y[k + m];
-        
-        x = v * curr_g;
-        u = reduce(x);
-        t1 = t + u;
-        t2 = t + q * 2 - u;
-
-        curr_y[k] = t1;
-        curr_y[k + m] = t2;
-    }
+    curr_y[k] = t1;
+    curr_y[k + m] = t2;
 }

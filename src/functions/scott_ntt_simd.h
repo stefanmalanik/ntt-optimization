@@ -28,4 +28,7 @@ private:
     DAT reduce(DAT x);
     static ireg reduce_simd(ireg x_reg, ireg mu_reg, ireg q_reg);
     void fft_rec2(SIZ curr_log2n, DAT*__restrict__ curr_x, DAT *__restrict__ curr_y);
+
+    void fft_scaled2_unrolled(DAT* curr_y, SIZ m, DAT* strided_g, SIZ k);
+    void fft_scaled2_no_simd(DAT* curr_y, SIZ m, DAT* strided_g, SIZ k);
 };
