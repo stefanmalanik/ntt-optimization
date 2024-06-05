@@ -1,6 +1,9 @@
 {
 "basic-ntt": {"label": "Basic (iterative) NTT", "offset": 5},
 "recursive-ntt-2": {"label": "Recursive NTT", "offset": 5},
+"ibm": {"label": "IBM", "offset": 5},
+"fntt": {"label": "Faster NTT", "offset": 5},
+"fntt-avx2": {"label": "Faster NTT (AVX2)", "offset": 5},
 "scott-ntt": {"label": "SNTT", "offset": 5},
 "scott-ntt-prec": {"label": "SNTT Precomputations", "offset": 5},
 "scott-ntt-prec-sr": {"label": "SNTT Precomputations + Strength Reduction", "offset": 5},

@@ -80,15 +80,10 @@ def main():
 
     Plotting.set_plot()
 
-    kargs_idx = 0
-    for version in data:
-        if version not in labels:
-            print(version, " not in labels, skipping.")
-            continue
-
+    for kargs_idx, version in enumerate(labels):
         d = data[version]
         x = d['n_arr']
-        y = d['cycles']
+        y = d['perf'] if version in ['ibm', 'fntt', 'fntt-avx2'] else d['cycles']
         # kargs = kargs_plot[kargs_idx]
         kargs = {}
         kargs['color'] = color_palette[kargs_idx]
