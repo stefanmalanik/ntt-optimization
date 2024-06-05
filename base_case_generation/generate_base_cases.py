@@ -5,8 +5,8 @@ from collections import namedtuple
 from pathlib import Path
 
 LOGN_GENERATIONS = 7    
-BASECASE_LIST = [1, 3]
-USE_RADIX_4 = False
+BASECASE_LIST = [1, 3, 4, 5, 6]
+USE_RADIX_4 = True
 
 base_cases_function = namedtuple('base_cases_function', ['function_name', 'class_name', 'base_case_template_name', 'scaled_template_name'])
 
