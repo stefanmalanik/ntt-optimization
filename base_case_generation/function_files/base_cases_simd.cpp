@@ -130,7 +130,7 @@ bool Base_cases_simd::use_base_case32()
 
 bool Base_cases_simd::use_base_case16()
 {
-    return false;
+    return true;
 }
 
 bool Base_cases_simd::use_base_case8()
@@ -140,7 +140,7 @@ bool Base_cases_simd::use_base_case8()
 
 bool Base_cases_simd::use_base_case4()
 {
-    return true;
+    return false;
 }
 
 bool Base_cases_simd::use_base_case2()

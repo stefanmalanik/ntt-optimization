@@ -18,7 +18,7 @@
 #include "functions/scott_ntt_barrett.h"
 
 #include "functions/simd_based/simd_based_8.h"
-// #include "functions/simd_based/simd_scaled_4.h"
+#include "functions/simd_based/simd_scaled_4.h"
 #include "functions/simd_based/simd_based_16.h"
 
 #include "generated_functions/base_cases/base_cases.h"
@@ -34,7 +34,7 @@ constexpr SIZ MAX_N_TESTING = 15;
 constexpr SIZ MAX_N_BENCHMARKING = 25;
 
 // Must follow the formula: actual_cache_size (bytes) * associativity
-constexpr SIZ CACHE_SIZE = 1 << 24;
+constexpr SIZ CACHE_SIZE = 32 * (1 << 20);
 
 void load_params(string path, map<DAT, vector<DAT>> &params){
     // Check if path exists
@@ -115,8 +115,8 @@ bool parsed_cli = false, test = false, benchmark = false;
     srand(time(NULL));
 
     vector<unique_ptr<NTTFactoryBase>> all_factories;
-    all_factories.push_back(make_unique<NTTFactory<BasicNTT_Modif>>());
-    all_factories.push_back(make_unique<NTTFactory<RecursiveNTT>>());
+    // all_factories.push_back(make_unique<NTTFactory<BasicNTT_Modif>>());
+    // all_factories.push_back(make_unique<NTTFactory<RecursiveNTT>>());
     all_factories.push_back(make_unique<NTTFactory<RecursiveNTT2>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_TP_stride_el>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_Prec_SR>>());    
@@ -134,7 +134,7 @@ bool parsed_cli = false, test = false, benchmark = false;
     all_factories.push_back(make_unique<NTTFactory<SIMD_Based_8>>());
     all_factories.push_back(make_unique<NTTFactory<SIMD_Based_16A>>());
     all_factories.push_back(make_unique<NTTFactory<SIMD_Based_16B>>());
-    // all_factories.push_back(make_unique<NTTFactory<SIMD_Scaled_4>>());
+    all_factories.push_back(make_unique<NTTFactory<SIMD_Scaled_4>>());
 
 
     vector<unique_ptr<NTTFactoryBase>> factories;
