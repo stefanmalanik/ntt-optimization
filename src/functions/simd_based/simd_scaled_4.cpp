@@ -296,7 +296,7 @@ void SIMD_Scaled_4::fft_scaled4(DAT* curr_y, SIZ stride, DAT* strided_g, SIZ g_o
     _mm256_store_si256((ireg*)(curr_y + 3 * stride), x3_3);
 }
 
-
+FORCE_INLINE
 void SIMD_Scaled_4::fft_scaled4_non_simd(DAT* curr_y, SIZ stride, DAT* g_strided, SIZ g_stride2) {
     // Stage 1: Reading
     DAT x0 = curr_y[0];
