@@ -1,6 +1,6 @@
 from math import log2
 from matplotlib import pyplot as plt
-from matplotlib import cm
+from matplotlib import colormaps
 from plot_utils import Plotting
 from line_annot import line_annotate
 
@@ -76,11 +76,16 @@ def main():
               "scott-ntt-simd": "Scott NTT SIMD",
               "scott-ntt-inv-simd": "SIMD w/ Bit Inversed Inputs",
               "scott-ntt-buffered": "Scott NTT Buffered",
+              "base-cases-simd-1-3-4-5-6": "SIMD with Generated BCs 1, 3-6",
+              "base-cases-simd-3-4-5-6": "SIMD with Generated BCs 3-6",
+              "simd-based-8": "SIMD with BC 8",
+              "simd-based-16a" : "SIMD with BC 16 Variant A",
+              "simd-based-16b" : "SIMD with BC 16 Variant B",
               "simd-based": "SIMD"}
 
     data = build_dict_structure(args.input_path)
     num_versions = len(data)
-    color_palette = cm.get_cmap('tab10', num_versions).colors
+    color_palette = colormaps.get_cmap('tab10').colors[:num_versions]
     # Average data (without error bars) for now
 
     for fname in data.keys():
