@@ -3,6 +3,7 @@
 {% macro g_var(stage_n,i) -%}g{{(((n) / (stage_n))*i)|int}}{%- endmacro %}
 {% macro x_var(num,suffix) -%}x{{num}}{{suffix}}{%- endmacro %}
 
+FORCE_INLINE
 void {{ class_name }}::{{ func_name }}({% block signature %}DAT* curr_x, DAT* curr_y {% endblock %}) {
     {# First stage - reading from the input vector #}
     // Stage 1: Reading
