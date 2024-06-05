@@ -70,7 +70,7 @@ def main():
         labels = json.load(file)
 
     data = build_dict_structure(args.input_path)
-    num_versions = len(data)
+    num_versions = max([labels[i]['index'] for i in labels]) + 1
     color_palette = cm.get_cmap('tab10', num_versions).colors
     # Average data (without error bars) for now
 
@@ -80,10 +80,15 @@ def main():
 
     Plotting.set_plot()
 
-    for kargs_idx, version in enumerate(labels):
+    for version in data:
+        if version not in labels:
+            print("Skipping ", version)
+            continue
+
         d = data[version]
         x = d['n_arr']
         y = d['cycles']
+        kargs_idx = labels[version]['index']
         # kargs = kargs_plot[kargs_idx]
         kargs = {}
         kargs['color'] = color_palette[kargs_idx]
