@@ -33,7 +33,7 @@ def build_dict_structure(root_dir):
                 if len(row) == 0:
                     continue
                 curr_cycle_cnt = float(row[0])
-                standardized_op_cnt = 6 * n * log2(n) + 23 * n
+                standardized_op_cnt = 9 * n * log2(n) + 14 * n
                 results[function_name][n]["cycles"].append(standardized_op_cnt / curr_cycle_cnt)
                 results[function_name][n]["perf"].append(float(row[1]))
 
@@ -301,6 +301,16 @@ def main():
         pass
 
     try:
+        d = data['scott-ntt-inv-simd']
+        x = d['n_arr']
+        y = d['cycles']
+        kargs = kargs_plot[2]
+        line, = plt.plot(x, y, **kargs, label="Scott SIMD With Bit Inversion")
+        # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
+    try:
         d = data['simd-based']
         x = d['n_arr']
         y = d['cycles']
@@ -346,6 +356,16 @@ def main():
         y = d['cycles']
         kargs = kargs_plot[7]
         line, = plt.plot(x, y, **kargs, label="SIMD Base Cases")
+        # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
+    try:
+        d = data['simd-scaled-4']
+        x = d['n_arr']
+        y = d['cycles']
+        kargs = kargs_plot[3]
+        line, = plt.plot(x, y, **kargs, label="SIMD Scaled 4")
         # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
     except KeyError:
         pass
