@@ -83,7 +83,7 @@ def main():
     for kargs_idx, version in enumerate(labels):
         d = data[version]
         x = d['n_arr']
-        y = d['perf'] if version in ['ibm', 'fntt', 'fntt-avx2'] else d['cycles']
+        y = d['cycles']
         # kargs = kargs_plot[kargs_idx]
         kargs = {}
         kargs['color'] = color_palette[kargs_idx]
