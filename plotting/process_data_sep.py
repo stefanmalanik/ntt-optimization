@@ -104,8 +104,10 @@ def main():
         kargs['linestyle'] = linestyles[(kargs_idx) % len(linestyles)]
         kargs['linewidth'] = 1.5
         kargs['markersize'] = 5
-        line, = plt.plot(x, y, **kargs, label=labels[version])
-        plt.legend()
+        line, = plt.plot(x, y, **kargs, label=labels[version]["label"])
+        # plt.legend()
+        line_annotate(labels[version]["label"], line, x[labels[version]["offset"]], xytext=(5, 5), textcoords='offset points', fontsize=9, color=color_palette[kargs_idx])
+
         plt.savefig(os.path.join(args.output_path, version), bbox_inches='tight')
 
 if __name__ == '__main__':
