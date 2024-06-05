@@ -1,6 +1,6 @@
 from math import log2
 from matplotlib import pyplot as plt
-from matplotlib import colormaps
+from matplotlib import cm
 from plot_utils import Plotting
 from line_annot import line_annotate
 
@@ -8,6 +8,9 @@ from pathlib import Path
 import csv
 import re
 import argparse
+import json
+
+labels_path = "labels.json"
 
 def build_dict_structure(root_dir):
     results = {}
@@ -62,30 +65,13 @@ def main():
     linestyles = ["-", "--", "-."]
     markers = ["", "o", "v", "^", ">", "<", "8", "s", "p", "P", "*", "h", "H", "X", "D"]
 
-    labels = {"basic-ntt": "Basic NTT",
-              "recursive-ntt-2": "Recursive NTT",
-              "scott-ntt": "Scott NTT",
-              "scott-ntt-prec": "Precomputations",
-              "scott-ntt-prec-sr": "Precomputations + Strength Reduction",
-              "scott-ntt-redopt": "Optimized Reduction",
-              "scott-ntt-barrett": "Barrett Reduction",
-              "scott-ntt-plus": "Strided G Access",
-              "scott-ntt-bite": "Bit Inversed Inputs",
-              "base-cases-bc-16-r-2": "Base Case 16, Radix 2",
-              "base-cases-g-enhanced-bc-16-r-2": "Enhanced G, Base Case 16, Radix 2",
-              "scott-ntt-simd": "Scott NTT SIMD",
-              "scott-ntt-inv-simd": "SIMD w/ Bit Inversed Inputs",
-              "scott-ntt-buffered": "Scott NTT Buffered",
-              "base-cases-simd-1-3-4-5-6": "SIMD with Generated BCs 1, 3-6",
-              "base-cases-simd-3-4-5-6": "SIMD with Generated BCs 3-6",
-              "simd-based-8": "SIMD with BC 8",
-              "simd-based-16a" : "SIMD with BC 16 Variant A",
-              "simd-based-16b" : "SIMD with BC 16 Variant B",
-              "simd-based": "SIMD"}
+    # load the function labels
+    with open(labels_path, 'r') as file:
+        labels = json.load(file)
 
     data = build_dict_structure(args.input_path)
     num_versions = len(data)
-    color_palette = colormaps.get_cmap('tab10').colors[:num_versions]
+    color_palette = cm.get_cmap('tab10').colors[:num_versions]
     # Average data (without error bars) for now
 
     for fname in data.keys():

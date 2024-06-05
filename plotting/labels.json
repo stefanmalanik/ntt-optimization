@@ -1,0 +1,23 @@
+{
+"basic-ntt": "Basic NTT",
+"recursive-ntt-2": "Recursive NTT",
+"scott-ntt": "Scott NTT",
+"scott-ntt-prec": "Precomputations",
+"scott-ntt-prec-sr": "Precomputations + Strength Reduction",
+"scott-ntt-redopt": "Optimized Reduction",
+"scott-ntt-barrett": "Barrett Reduction",
+"scott-ntt-plus": "Strided G Access",
+"scott-ntt-bite": "Bit Inversed Inputs",
+"base-cases-bc-16-r-2": "Base Case 16, Radix 2",
+"base-cases-g-enhanced-bc-16-r-2": "Enhanced G, Base Case 16, Radix 2",
+"scott-ntt-simd": "Scott NTT SIMD",
+"scott-ntt-inv-simd": "SIMD w/ Bit Inversed Inputs",
+"scott-ntt-buffered": "Scott NTT Buffered",
+"base-cases-simd-1-3-4-5-6": "SIMD with Generated BCs 1, 3-6",
+"base-cases-simd-3-4-5-6": "SIMD with Generated BCs 3-6",
+"simd-based-8": "SIMD with BC 8",
+"simd-based-16a" : "SIMD with BC 16 Variant A",
+"simd-based-16b" : "SIMD with BC 16 Variant B",
+"simd-based": "SIMD",
+"base-cases-simd-4": "SIMD Base Case 16"
+}

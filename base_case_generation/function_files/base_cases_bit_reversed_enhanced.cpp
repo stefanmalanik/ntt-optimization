@@ -140,7 +140,7 @@ bool Base_cases_bit_reversed_enhanced::use_base_case8()
 
 bool Base_cases_bit_reversed_enhanced::use_base_case4()
 {
-    return true;
+    return false;
 }
 
 bool Base_cases_bit_reversed_enhanced::use_base_case2()
@@ -150,7 +150,7 @@ bool Base_cases_bit_reversed_enhanced::use_base_case2()
 
 SIZ Base_cases_bit_reversed_enhanced::get_log_radix()
 {
-    return 1;
+    return 2;
 }
 
 DAT Base_cases_bit_reversed_enhanced::reduce(DAT x){

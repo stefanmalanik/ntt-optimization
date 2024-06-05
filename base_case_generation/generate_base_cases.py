@@ -5,7 +5,7 @@ from collections import namedtuple
 from pathlib import Path
 
 LOGN_GENERATIONS = 7    
-BASECASE_LIST = [1, 3, 4, 5, 6]
+BASECASE_LIST = [4]
 
 base_cases_function = namedtuple('base_cases_function', ['function_name', 'class_name', 'base_case_template_name', 'scaled_template_name'])
 
@@ -13,6 +13,7 @@ base_cases_function = namedtuple('base_cases_function', ['function_name', 'class
 function_list = [
     base_cases_function('base_cases',"Base_cases", 'base_case_template.cpp.j2', 'scaled_template.cpp.j2'),
     base_cases_function('base_cases_g_enhanced',"Base_cases_enhanced", 'base_case_template_enhanced.cpp.j2', 'scaled_template_enhanced.cpp.j2'),
+    base_cases_function('base_cases_bit_reversed_enhanced',"Base_cases_bit_reversed_enhanced", 'base_case_template_bit_reversed_enhanced.cpp.j2', 'scaled_template_bit_reversed_enhanced.cpp.j2'),
 ]
 
 cpp_template_functions =[
