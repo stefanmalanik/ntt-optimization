@@ -1,6 +1,9 @@
 {
     "basic-ntt": {"label": "Basic (iterative) NTT", "offset": 5, "index": 0},
     "recursive-ntt-2": {"label": "Recursive NTT", "offset": 5, "index": 1},
+    "ibm": {"label": "IBM", "offset": 5},
+    "fntt": {"label": "Faster NTT", "offset": 5},
+    "fntt-avx2": {"label": "Faster NTT (AVX2)", "offset": 5},
     "scott-ntt": {"label": "SNTT", "offset": 5, "index": 2},
     "scott-ntt-prec": {"label": "SNTT Precomputations", "offset": 5, "index": 3},
     "scott-ntt-prec-sr": {"label": "SNTT Precomputations + Strength Reduction", "offset": 5, "index": 4},
@@ -27,9 +30,6 @@
     "base-cases-simd-4": {"label": "BC 16, Radix 2, SIMD", "offset": 5, "index": 25},
     "base-cases-simd-1-3-4-5-6": {"label": "BCs (1, 3-6), Radix 2, SIMD", "offset": 5, "index": 26},
     "base-cases-simd-3-4-5-6": {"label": "BCs 3-6, Radix 2, SIMD", "offset": 5, "index": 27},
-    "base-cases-simd-1-3-4-5-6-r4": {"label": "BCs (1, 3-6), Radix 4, SIMD", "offset": 5, "index": 28},
-    "ibm": {"label": "IBM", "offset": 5, "index": 29},
-    "fntt": {"label": "Faster NTT", "offset": 5, "index": 30},
-    "fntt-avx2": {"label": "Faster NTT (AVX2)", "offset": 5, "index": 31}
+    "base-cases-simd-1-3-4-5-6-r4": {"label": "BCs (1, 3-6), Radix 4, SIMD", "offset": 5, "index": 28}
 }
 
