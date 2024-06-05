@@ -5,7 +5,8 @@ from collections import namedtuple
 from pathlib import Path
 
 LOGN_GENERATIONS = 7    
-BASECASE_LIST = [4]
+BASECASE_LIST = [1, 3, 4, 5, 6]
+USE_RADIX_4 = True
 
 base_cases_function = namedtuple('base_cases_function', ['function_name', 'class_name', 'base_case_template_name', 'scaled_template_name'])
 
@@ -49,7 +50,7 @@ def make_source(template_name, target_file_name, class_name):
 
     # Render template with context
     source_content = source_template.render(file_name=Path(target_file_name).stem, class_name=class_name, 
-                                            max_logn=LOGN_GENERATIONS, base_case_list=BASECASE_LIST)
+                                            max_logn=LOGN_GENERATIONS, base_case_list=BASECASE_LIST, use_radix_4=USE_RADIX_4)
 
     # Write the rendered content to files
     with open(target_file_name, 'w') as target_file:

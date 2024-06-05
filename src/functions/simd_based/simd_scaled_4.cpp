@@ -10,23 +10,18 @@ using namespace std;
 SIMD_Scaled_4::SIMD_Scaled_4(SIZ log2n, DAT q_p, DAT w_p): 
     BaseNTT(log2n, q_p, w_p)
 {
-    // q_reg = _mm256_set1_epi64x(q_p);
-    // q2_reg = _mm256_set1_epi64x(q2);
-    // mu_reg = _mm256_set1_epi64x(mu);
-    // r2_reg = _mm256_set1_epi64x(r2);
-    // ones_reg = _mm256_set1_epi64x(1);
-
     q_reg = _mm256_set1_epi64x(q);
     q2_reg = _mm256_set1_epi64x(q * 2);
     mu_reg = _mm256_set1_epi64x(mu);
     r2_reg = _mm256_set1_epi64x(r2);
-
-    base_8_strided_g = getStridePointer(log2n - 3);
-    base_4_strided_g = getStridePointer(log2n - 2);
     
     for(SIZ i = 0; i < 2 * n; i++){
         g_enhanced[i] = reduce(g_enhanced[i] * r2);
     }
+
+    base_8_strided_g = getStridePointer(log2n - 3);
+    base_4_strided_g = getStridePointer(log2n - 2);
+    static_g1_reg = _mm256_set1_epi64x(base_4_strided_g[1]);
 }
 
 std::string SIMD_Scaled_4::get_name(){
@@ -260,10 +255,7 @@ void SIMD_Scaled_4::fft_scaled4(DAT* curr_y, SIZ stride, DAT* strided_g, SIZ g_o
     ireg x2_1r = _mm256_mul_epi32(x2i, g1_0_reg);
     ireg x2_1i = reduce_simd(x2_1r, mu_reg, q_reg);
     ireg x3_1r = _mm256_mul_epi32(x3i, g3_0_reg);
-    ireg x3_1i = reduce_simd(x3_1r, mu_reg, q_reg);
-
-    ireg g0_1_reg = _mm256_set1_epi64x(base_4_strided_g[1]);
-    
+    ireg x3_1i = reduce_simd(x3_1r, mu_reg, q_reg);    
 
     ireg x0_2 = _mm256_add_epi64(x0_1i, x1_1i);
     ireg x1_2q = _mm256_sub_epi64(x0_1i, x1_1i);
@@ -277,7 +269,7 @@ void SIMD_Scaled_4::fft_scaled4(DAT* curr_y, SIZ stride, DAT* strided_g, SIZ g_o
     ireg x0_3i = x0_2;
     ireg x1_3i = x1_2;
     ireg x2_3i = x2_2;
-    ireg x3_3r = _mm256_mul_epi32(x3_2, g0_1_reg);
+    ireg x3_3r = _mm256_mul_epi32(x3_2, static_g1_reg);
     ireg x3_3i = reduce_simd(x3_3r, mu_reg, q_reg);
 
     ireg x0_3 = _mm256_add_epi64(x0_3i, x2_3i);
@@ -304,9 +296,7 @@ void SIMD_Scaled_4::fft_scaled4_non_simd(DAT* curr_y, SIZ stride, DAT* g_strided
     DAT x2 = reduce(curr_y[2 * stride] * g_strided[g_stride2 * 1]);
     DAT x3 = reduce(curr_y[3 * stride] * g_strided[g_stride2 * 3]);
 
-    SIZ log_g_stride = log2n - 2;
-    DAT* strided_g = getStridePointer(log_g_stride);
-    DAT g1 = strided_g[1];
+    DAT g1 = base_4_strided_g[1];
 
     // Stage 2:
     DAT x0_1 = x0 + x1;

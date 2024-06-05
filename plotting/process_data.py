@@ -10,7 +10,7 @@ import re
 import argparse
 import json
 
-labels_path = "labels.json"
+labels_path = "plotting/labels.json"
 
 def build_dict_structure(root_dir):
     results = {}
@@ -71,7 +71,7 @@ def main():
 
     data = build_dict_structure(args.input_path)
     num_versions = len(data)
-    color_palette = cm.get_cmap('tab10').colors[:num_versions]
+    color_palette = cm.get_cmap('tab10', num_versions).colors
     # Average data (without error bars) for now
 
     for fname in data.keys():

@@ -16,13 +16,16 @@ using namespace std;
     mu_reg = _mm256_set1_epi64x(mu);
     r2_reg = _mm256_set1_epi64x(r2);
 
-    {% for i in range(3, max_logn) %}
-    base_{{2 ** i}}_strided_g = getStridePointer(log2n - {{i}});
-    {% endfor %}
-    
+
     for(SIZ i = 0; i < 2 * n; i++){
         g_enhanced[i] = reduce(g_enhanced[i] * r2);
     }
+
+    {% for i in range(2, max_logn) %}
+    base_{{2 ** i}}_strided_g = getStridePointer(log2n - {{i}});
+    {% endfor %}
+
+    static_g1_reg = _mm256_set1_epi64x(base_4_strided_g[1]); 
 }
 
 {{class_name}}::~{{class_name}}(){}
@@ -33,7 +36,7 @@ std::string {{class_name}}::get_name(){
 
 std::string {{class_name}}::get_static_name()
 {
-    return "base-cases-simd-{{base_case_list|join('-')}}";
+    return "base-cases-simd-{{base_case_list|join('-') + ('-r4' if use_radix_4 else '')}}";
 }
 
 ULL {{class_name}}::get_ops()
@@ -196,13 +199,57 @@ void {{class_name}}::fft_rec(SIZ curr_log2n, DAT*__restrict__ curr_x, DAT *__res
 
     SIZ stride_log2n = log2n - curr_log2n;
 
-    SIZ m = 1 << (curr_log2n - 1);
+    if({% if use_radix_4 %} curr_log2n < 4 {% else %} true {% endif %}){
 
-    // Split on tasks
-    fft_rec(curr_log2n - 1, curr_x, curr_y);
-    fft_rec(curr_log2n - 1, curr_x + m, curr_y + m);
+        SIZ m = 1 << (curr_log2n - 1);
 
-    // ireg g_offset = _mm256_set_epi64x(stride * 3, stride * 2, stride, 0); 
+        // Split on tasks
+        fft_rec(curr_log2n - 1, curr_x, curr_y);
+        fft_rec(curr_log2n - 1, curr_x + m, curr_y + m);
+
+        DAT* strided_g = getStridePointer(stride_log2n);
+
+        SIZ k = 0;
+
+        constexpr SIZ unr = 4;
+        for (; SIZ_SIGNED(k) < SIZ_SIGNED(m - 4 * unr + 1); k += 4 * unr)
+        {
+            fft_scaled2_unrolled(curr_y, m, strided_g, k);
+        }
+
+        for (; k < m; k ++)
+        {
+            fft_scaled2_no_simd(curr_y, m, strided_g, k);
+        }
+    }else{
+        SIZ m = 1 << (curr_log2n - 2);
+
+        fft_rec(curr_log2n - 2, curr_x, curr_y);
+        fft_rec(curr_log2n - 2, curr_x + m, curr_y + m);
+        fft_rec(curr_log2n - 2, curr_x + 2 * m, curr_y + 2 * m);
+        fft_rec(curr_log2n - 2, curr_x + 3 * m, curr_y + 3 * m);
+
+        DAT* strided_g = getStridePointer(log2n - curr_log2n);
+
+        if(curr_log2n >= 4){
+            #pragma GCC unroll 2
+            for (SIZ k = 0; k < m; k += 4)
+            {
+                // fft_scaled4(curr_y + k, m, strided_g, k);
+                fft_scaled4(curr_y + k, m, strided_g, k);
+            }
+        }else{
+            for (SIZ k = 0; k < m; k += 1)
+            {
+                fft_scaled4_non_simd(curr_y + k, m, strided_g, k);
+            }
+        
+        }
+    }
+}
+
+FORCE_INLINE
+void {{class_name}}::fft_scaled2_unrolled(DAT* curr_y, SIZ m, DAT* strided_g, SIZ k){
 
     auto loop_lambda = [&](ireg curr_g_reg, ireg& in_0, ireg& in_1){
         // ll curr_g, t, v;
@@ -219,7 +266,7 @@ void {{class_name}}::fft_rec(SIZ curr_log2n, DAT*__restrict__ curr_x, DAT *__res
         v_reg = in_1;
 
         // x = v * curr_g;
-        x_reg = _mm256_mul_epi32(v_reg, curr_g_reg);
+        x_reg = _mm256_mul_epu32(v_reg, curr_g_reg);
         // u = reduce(x);
         u_reg = reduce_simd(x_reg, mu_reg, q_reg);
         // t1 = t + u;
@@ -235,66 +282,138 @@ void {{class_name}}::fft_rec(SIZ curr_log2n, DAT*__restrict__ curr_x, DAT *__res
         // _mm256_storeu_si256((ireg*)(curr_y + k + m), t3_reg);
         in_1 = t3_reg;
     };
+    // Load stage
+    ireg g_reg_0 = _mm256_load_si256((ireg*)(strided_g + k));
+    ireg g_reg_1 = _mm256_load_si256((ireg*)(strided_g + k + 4));
+    ireg g_reg_2 = _mm256_load_si256((ireg*)(strided_g + k + 8));
+    ireg g_reg_3 = _mm256_load_si256((ireg*)(strided_g + k + 12));
+    
+    ireg in_0_0 = _mm256_load_si256((ireg*)(curr_y + k));
+    ireg in_0_1 = _mm256_load_si256((ireg*)(curr_y + k + 4));
+    ireg in_0_2 = _mm256_load_si256((ireg*)(curr_y + k + 8));
+    ireg in_0_3 = _mm256_load_si256((ireg*)(curr_y + k + 12));
 
-    DAT* strided_g = getStridePointer(stride_log2n);
+    ireg in_1_0 = _mm256_load_si256((ireg*)(curr_y + k + m));
+    ireg in_1_1 = _mm256_load_si256((ireg*)(curr_y + k + m + 4));
+    ireg in_1_2 = _mm256_load_si256((ireg*)(curr_y + k + m + 8));
+    ireg in_1_3 = _mm256_load_si256((ireg*)(curr_y + k + m + 12));
 
-    SIZ k = 0;
+    // Compute stage
+    loop_lambda(g_reg_0, in_0_0, in_1_0);
+    loop_lambda(g_reg_1, in_0_1, in_1_1);
+    loop_lambda(g_reg_2, in_0_2, in_1_2);
+    loop_lambda(g_reg_3, in_0_3, in_1_3);
 
-    constexpr SIZ unr = 4;
-    for (; SIZ_SIGNED(k) < SIZ_SIGNED(m - 4 * unr + 1); k += 4 * unr)
-    {
-        // Load stage
-        ireg g_reg_0 = _mm256_load_si256((ireg*)(strided_g + k));
-        ireg g_reg_1 = _mm256_load_si256((ireg*)(strided_g + k + 4));
-        ireg g_reg_2 = _mm256_load_si256((ireg*)(strided_g + k + 8));
-        ireg g_reg_3 = _mm256_load_si256((ireg*)(strided_g + k + 12));
-        
-        ireg in_0_0 = _mm256_load_si256((ireg*)(curr_y + k));
-        ireg in_0_1 = _mm256_load_si256((ireg*)(curr_y + k + 4));
-        ireg in_0_2 = _mm256_load_si256((ireg*)(curr_y + k + 8));
-        ireg in_0_3 = _mm256_load_si256((ireg*)(curr_y + k + 12));
+    // Store stage
+    _mm256_store_si256((ireg*)(curr_y + k), in_0_0);
+    _mm256_store_si256((ireg*)(curr_y + k + 4), in_0_1);
+    _mm256_store_si256((ireg*)(curr_y + k + 8), in_0_2);
+    _mm256_store_si256((ireg*)(curr_y + k + 12), in_0_3);
 
-        ireg in_1_0 = _mm256_load_si256((ireg*)(curr_y + k + m));
-        ireg in_1_1 = _mm256_load_si256((ireg*)(curr_y + k + m + 4));
-        ireg in_1_2 = _mm256_load_si256((ireg*)(curr_y + k + m + 8));
-        ireg in_1_3 = _mm256_load_si256((ireg*)(curr_y + k + m + 12));
-
-        // Compute stage
-        loop_lambda(g_reg_0, in_0_0, in_1_0);
-        loop_lambda(g_reg_1, in_0_1, in_1_1);
-        loop_lambda(g_reg_2, in_0_2, in_1_2);
-        loop_lambda(g_reg_3, in_0_3, in_1_3);
-
-        // Store stage
-        _mm256_store_si256((ireg*)(curr_y + k), in_0_0);
-        _mm256_store_si256((ireg*)(curr_y + k + 4), in_0_1);
-        _mm256_store_si256((ireg*)(curr_y + k + 8), in_0_2);
-        _mm256_store_si256((ireg*)(curr_y + k + 12), in_0_3);
-
-        _mm256_store_si256((ireg*)(curr_y + k + m), in_1_0);
-        _mm256_store_si256((ireg*)(curr_y + k + m + 4), in_1_1);
-        _mm256_store_si256((ireg*)(curr_y + k + m + 8), in_1_2);
-        _mm256_store_si256((ireg*)(curr_y + k + m + 12), in_1_3);
-    }
-
-    for (; k < m; k ++)
-    {
-        DAT curr_g, t, v;
-        DAT x, u, t1, t2;
-
-        curr_g = strided_g[k]; // curr_n root of unity
-        t = curr_y[k];
-        v = curr_y[k + m];
-        
-        x = v * curr_g;
-        u = reduce(x);
-        t1 = t + u;
-        t2 = t + q * 2 - u;
-
-        curr_y[k] = t1;
-        curr_y[k + m] = t2;
-    }
+    _mm256_store_si256((ireg*)(curr_y + k + m), in_1_0);
+    _mm256_store_si256((ireg*)(curr_y + k + m + 4), in_1_1);
+    _mm256_store_si256((ireg*)(curr_y + k + m + 8), in_1_2);
+    _mm256_store_si256((ireg*)(curr_y + k + m + 12), in_1_3);
 }
+
+FORCE_INLINE
+void {{class_name}}::fft_scaled2_no_simd(DAT* curr_y, SIZ m, DAT* strided_g, SIZ k){
+    DAT curr_g, t, v;
+    DAT x, u, t1, t2;
+
+    curr_g = strided_g[k]; // curr_n root of unity
+    t = curr_y[k];
+    v = curr_y[k + m];
+    
+    x = v * curr_g;
+    u = reduce(x);
+    t1 = t + u;
+    t2 = t + q * 2 - u;
+
+    curr_y[k] = t1;
+    curr_y[k + m] = t2;
+}
+
+FORCE_INLINE
+void {{class_name}}::fft_scaled4(DAT* curr_y, SIZ stride, DAT* strided_g, SIZ g_offset)
+{
+    static ireg g1_stride = _mm256_set_epi64x(3, 2, 1, 0);
+    static ireg g2_stride = _mm256_set_epi64x(6, 4, 2, 0);
+    static ireg g3_stride = _mm256_set_epi64x(9, 6, 3, 0);
+
+    ireg g1_0_reg = _mm256_i64gather_epi64((LL*)(strided_g + g_offset), g1_stride, 8);
+    ireg g2_0_reg = _mm256_i64gather_epi64((LL*)(strided_g + g_offset * 2), g2_stride, 8);
+    ireg g3_0_reg = _mm256_i64gather_epi64((LL*)(strided_g + g_offset * 3), g3_stride, 8);
+
+    ireg x0i = _mm256_load_si256((ireg*)(curr_y));
+    ireg x1i = _mm256_load_si256((ireg*)(curr_y + stride));
+    ireg x2i = _mm256_load_si256((ireg*)(curr_y + 2 * stride));
+    ireg x3i = _mm256_load_si256((ireg*)(curr_y + 3 * stride));
+
+    ireg x0_1i = x0i;
+    ireg x1_1r = _mm256_mul_epi32(x1i, g2_0_reg);
+    ireg x1_1i = reduce_simd(x1_1r, mu_reg, q_reg);
+    ireg x2_1r = _mm256_mul_epi32(x2i, g1_0_reg);
+    ireg x2_1i = reduce_simd(x2_1r, mu_reg, q_reg);
+    ireg x3_1r = _mm256_mul_epi32(x3i, g3_0_reg);
+    ireg x3_1i = reduce_simd(x3_1r, mu_reg, q_reg);    
+
+    ireg x0_2 = _mm256_add_epi64(x0_1i, x1_1i);
+    ireg x1_2q = _mm256_sub_epi64(x0_1i, x1_1i);
+    ireg x1_2 = _mm256_add_epi64(x1_2q, q2_reg);
+    ireg x2_2 = _mm256_add_epi64(x2_1i, x3_1i);
+    ireg x3_2q = _mm256_sub_epi64(x2_1i, x3_1i);
+    ireg x3_2 = _mm256_add_epi64(x3_2q, q2_reg);
+
+    // Stage 3:
+
+    ireg x0_3i = x0_2;
+    ireg x1_3i = x1_2;
+    ireg x2_3i = x2_2;
+    ireg x3_3r = _mm256_mul_epi32(x3_2, static_g1_reg);
+    ireg x3_3i = reduce_simd(x3_3r, mu_reg, q_reg);
+
+    ireg x0_3 = _mm256_add_epi64(x0_3i, x2_3i);
+    ireg x1_3 = _mm256_add_epi64(x1_3i, x3_3i);
+    ireg x2_3q = _mm256_sub_epi64(x0_3i, x2_3i);
+    ireg x2_3 = _mm256_add_epi64(x2_3q, q2_reg);
+    ireg x3_3q = _mm256_sub_epi64(x1_3i, x3_3i);
+    ireg x3_3 = _mm256_add_epi64(x3_3q, q2_reg);
+    
+
+    // Stage 4: Store
+
+    _mm256_store_si256((ireg*)(curr_y), x0_3);
+    _mm256_store_si256((ireg*)(curr_y + stride), x1_3);
+    _mm256_store_si256((ireg*)(curr_y + 2 * stride), x2_3);
+    _mm256_store_si256((ireg*)(curr_y + 3 * stride), x3_3);
+}
+
+FORCE_INLINE
+void {{class_name}}::fft_scaled4_non_simd(DAT* curr_y, SIZ stride, DAT* g_strided, SIZ g_stride2) {
+    // Stage 1: Reading
+    DAT x0 = curr_y[0];
+    DAT x1 = reduce(curr_y[1 * stride] * g_strided[g_stride2 * 2]);
+    DAT x2 = reduce(curr_y[2 * stride] * g_strided[g_stride2 * 1]);
+    DAT x3 = reduce(curr_y[3 * stride] * g_strided[g_stride2 * 3]);
+
+    DAT g1 = base_4_strided_g[1];
+
+    // Stage 2:
+    DAT x0_1 = x0 + x1;
+    DAT x1_1 = x0 + q2 - x1;
+    DAT x2_1 = x2 + x3;
+    DAT x3_1 = x2 + q2 - x3;
+
+    x3_1 = reduce(x3_1 * g1);
+
+    //Stage3: assignement
+    curr_y[0 * stride] = x0_1 + x2_1;
+    curr_y[1 * stride] = x1_1 + x3_1;
+    curr_y[2 * stride] = x0_1 - x2_1 + q2;
+    curr_y[3 * stride] = x1_1 - x3_1 + q2;
+}
+
 
 {% for p in base_case_list %}
 
@@ -326,7 +445,8 @@ void {{class_name}}::fft_base_case2(DAT* curr_x, DAT* curr_y) {
     {% if p == 2 %}
 FORCE_INLINE
 void {{class_name}}::fft_base_case4(DAT* curr_x, DAT* curr_y) {
-
+    std::cout << "Missing implementation for fft_base_case4" << std::endl; 
+    exit(1);
 }
     {% endif %}
 

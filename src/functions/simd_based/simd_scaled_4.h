@@ -22,6 +22,7 @@ private:
     static inline ireg q2_reg;
     static inline ireg mu_reg;
     static inline ireg r2_reg;
+    static inline ireg static_g1_reg;
 
     static inline DAT* base_4_strided_g;
     static inline DAT* base_8_strided_g;

@@ -40,7 +40,15 @@ protected:
     static inline ireg r2_reg;
     static inline int q2;
 
-    {% for i in range(3, max_logn) %}
+    void fft_scaled2_unrolled(DAT* curr_y, SIZ m, DAT* strided_g, SIZ k);
+    void fft_scaled2_no_simd(DAT* curr_y, SIZ m, DAT* strided_g, SIZ k);
+
+    void fft_scaled4(DAT* curr_y, SIZ stride, DAT* strided_g, SIZ g_offset);
+    void fft_scaled4_non_simd(DAT* curr_y, SIZ stride, DAT* g_strided, SIZ g_stride2);
+
+    static inline ireg static_g1_reg;
+
+    {% for i in range(2, max_logn) %}
     static inline DAT* base_{{2 ** i}}_strided_g;
     {% endfor %}
 
