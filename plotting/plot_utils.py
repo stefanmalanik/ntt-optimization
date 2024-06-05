@@ -29,13 +29,11 @@ class Plotting:
 
         ax.set_facecolor('lightgray')
         # plt.margins(0.05)
-        plt.xlim(1, 2**25)
+        plt.xlim(2**2, 2**25)
         # plt.ylim(0, 4)
-
 
         ax.set_xscale('log')
         
-
         ax.xaxis.set_major_locator(ticker.LogLocator(base=2.0, subs=[1])) 
         ax.xaxis.set_minor_locator(ticker.LogLocator(base=2.0, subs=np.arange(1,2, 1)))
 
