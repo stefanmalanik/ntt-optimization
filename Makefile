@@ -4,8 +4,11 @@ SRCDIR    := src
 HEADERDIR := src
 BUILDDIR  := build
 BINDIR    := bin
+
 GENDIR	  := base_case_generation
 GENTARGET_DIR := src/generated_functions
+GEN_TEMPLATES := $(shell find $(GENDIR) -type f -name "*.j2")
+
 TARGET    := $(BINDIR)/$(PROJECT_NAME)
 SOURCES   := $(shell find $(SRCDIR) -type f -name "*.c*")
 HEDEARS   := $(shell find $(HEADERDIR) -type f -name "*.h*")
@@ -100,10 +103,10 @@ $(BUILDDIR)/%.o: $(SRCDIR)/%.c*
 
 regen: $(GENTARGET_DIR)/flag.ignore
 	
-$(GENTARGET_DIR)/flag.ignore:
+$(GENTARGET_DIR)/flag.ignore: $(GENDIR)/generate_base_cases.py $(GENDIR)/function_files/* $(GEN_TEMPLATES)
 	$(MAKE) regen-force
 
-regen-force: $(GENDIR)/generate_base_cases.py $(GENDIR)/function_files/* $(GENDIR)/templates/*
+regen-force: 
 	$(call print_green,"Regenerating base cases...")
 	(cd base_case_generation; python3 generate_base_cases.py)
 	touch $(GENTARGET_DIR)/flag.ignore

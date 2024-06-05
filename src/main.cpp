@@ -121,7 +121,7 @@ bool parsed_cli = false, test = false, benchmark = false;
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_Barrett>>());
     all_factories.push_back(make_unique<NTTFactory<Base_cases>>());
     all_factories.push_back(make_unique<NTTFactory<Base_cases_enhanced>>());
-    // all_factories.push_back(make_unique<NTTFactory<Base_cases_simd>>());
+    all_factories.push_back(make_unique<NTTFactory<Base_cases_simd>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_SIMD>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_Prec>>());
@@ -139,9 +139,11 @@ bool parsed_cli = false, test = false, benchmark = false;
             factories.push_back(move(factory));
             continue;
         }
-        if(find(function_names.begin(), function_names.end(), factory->get_name()) != function_names.end())
-        {
-            factories.push_back(move(factory));
+        for(auto& name : function_names){
+            if(factory->get_name().find(name) == 0){
+                factories.push_back(move(factory));
+                break;
+            }
         }
     }
 

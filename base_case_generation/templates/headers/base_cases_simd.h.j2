@@ -2,42 +2,50 @@
 #pragma once
 
 #include "evaluable_function/bases.h"
-#include "fft_helper/helper.h"
 
 #include <vector>
+#include <immintrin.h>
 
-typedef unsigned __int128 __uint128_t;
+typedef __m256i ireg;
 
 
 // Version optimized with strength reduction, common subexpression elimination
-class Base_cases_simd : public BaseSimpleY, public BaseEnhancedG, public BaseSimpleG, public BaseStatics
+class {{class_name}} : public BaseSimpleY, public BaseEnhancedG, public BaseSimpleG, public BaseStatics
 {
 public:
 
-    Base_cases_simd(SIZ log2n, DAT q_p, DAT w_p);
-    ~Base_cases_simd();
+    {{class_name}}(SIZ log2n, DAT q_p, DAT w_p);
+    virtual ~{{class_name}}();
     static std::string get_static_name();
     
     std::string get_name() override;
     ULL get_ops() override;
     void run() override;
 
-    ULL get_ops_rec(DAT curr_n);
+    ULL get_ops_rec(SIZ curr_n);
     void print_status();
+
 protected:
-    DAT reduce(DAT x);
     std::string get_name_base_cases();
     std::string get_name_radix();
     SIZ get_log_radix();
-    void fft_rec(SIZ curr_n, SIZ log2_curr_n, SIZ q2, DAT* curr_x, DAT* curr_y);
 
-    {% for i in range(1, max_logn) %}
-    bool use_base_case{{ 2**i }}();
+    DAT reduce(DAT x);
+    static ireg reduce_simd(ireg x_reg, ireg mu_reg, ireg q_reg);
+    void fft_rec(SIZ curr_log2n, DAT*__restrict__ curr_x, DAT *__restrict__ curr_y);
+
+    static inline ireg q_reg;
+    static inline ireg q2_reg;
+    static inline ireg mu_reg;
+    static inline ireg r2_reg;
+    static inline int q2;
+
+    {% for i in range(3, max_logn) %}
+    static inline DAT* base_{{2 ** i}}_strided_g;
     {% endfor %}
-    {% for i in range(1, max_logn) %}
+
+    {% for i in base_case_list %}
     void fft_base_case{{ 2**i }}(DAT* curr_x, DAT* curr_y);
     {% endfor %}
-    {% for i in range(1, max_logn) %}
-    void fft_scaled{{ 2**i }}(DAT* curr_y, SIZ stride, DAT* g_strided, SIZ g_stride2);
-    {% endfor %}
+
 };

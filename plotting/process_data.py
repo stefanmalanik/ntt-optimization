@@ -341,6 +341,16 @@ def main():
         pass
 
     try:
+        d = data['base-cases-simd-1-3-4-5-6']
+        x = d['n_arr']
+        y = d['cycles']
+        kargs = kargs_plot[7]
+        line, = plt.plot(x, y, **kargs, label="SIMD Base Cases")
+        # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
+    except KeyError:
+        pass
+
+    try:
         d = data['scott-ntt-prec']
         x = d['n_arr']
         y = d['cycles']
