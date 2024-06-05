@@ -58,140 +58,29 @@ def main():
     args = parser.parse_args()
 
 
-    colors = ['#6A6A6A', '#2C3539', '#008080', 'blue', 'red']
-    color_palette = cm.get_cmap('viridis', 10).colors
+    # colors = ['#6A6A6A', '#2C3539', '#008080', 'blue', 'red']
+    linestyles = ["-", "--", "-."]
+    markers = ["", "o", "v", "^", ">", "<", "8", "s", "p", "P", "*", "h", "H", "X", "D"]
 
-    kargs_plot = {
-        0: {
-            'color': 'black',
-            'linestyle': '-',
-            'marker': 'o',
-            'linewidth': 1.5,
-            'markersize':5
-        },
-        1: {
-            'color': colors[1],
-            'linestyle': '--',
-            'marker': '^',
-            'linewidth': 1.5,
-            'markersize':5
-        },
-        2: {
-            'color': colors[2],
-            'linestyle': '-',
-            'marker': 's',
-            'linewidth': 2,
-            'markersize':0
-        },
-        3: {
-            'color': colors[1],
-            'linestyle': '--',
-            'marker': 'x',
-            'linewidth': 1.5,
-            'markersize':0
-        },
-        4: {
-            'color': colors[3],
-            'linestyle': '-',
-            'marker': 'v',
-            'linewidth': 1.5,
-            'markersize':0
-        },
-        5: {
-            'color': colors[4],
-            'linestyle': '-',
-            'marker': 'v',
-            'linewidth': 1.5,
-            'markersize':0
-        },
-        6: {
-            'color': colors[1],
-            'linestyle': '-',
-            'marker': 'v',
-            'linewidth': 1.5,
-            'markersize':0
-        },
-        7: {
-            'color': colors[0],
-            'linestyle': '-',
-            'marker': 'v',
-            'linewidth': 1.5,
-            'markersize':0
-        },
-        8: {
-            'color': color_palette[0],
-            'linestyle': '-',
-            'marker': 'v',
-            'linewidth': 1.5,
-            'markersize':0
-        },
-        9: {
-            'color': color_palette[1],
-            'linestyle': '-',
-            'marker': 'v',
-            'linewidth': 1.5,
-            'markersize':0
-        },
-        10: {
-            'color': color_palette[2],
-            'linestyle': '-',
-            'marker': 'v',
-            'linewidth': 1.5,
-            'markersize':0
-        },
-        11: {
-            'color': color_palette[3],
-            'linestyle': '-',
-            'marker': 'v',
-            'linewidth': 1.5,
-            'markersize':0
-        },
-        12: {
-            'color': color_palette[4],
-            'linestyle': '-',
-            'marker': 'v',
-            'linewidth': 1.5,
-            'markersize':0
-        },
-        13: {
-            'color': color_palette[5],
-            'linestyle': '-',
-            'marker': 'v',
-            'linewidth': 1.5,
-            'markersize':0
-        },
-        14: {
-            'color': color_palette[6],
-            'linestyle': '-',
-            'marker': 'v',
-            'linewidth': 1.5,
-            'markersize':0
-        },
-        15: {
-            'color': color_palette[7],
-            'linestyle': '-',
-            'marker': 'v',
-            'linewidth': 1.5,
-            'markersize':0
-        },
-        16: {
-            'color': color_palette[8],
-            'linestyle': '-',
-            'marker': 'v',
-            'linewidth': 1.5,
-            'markersize':0
-        },
-        17: {
-            'color': color_palette[9],
-            'linestyle': '-',
-            'marker': 'v',
-            'linewidth': 1.5,
-            'markersize':0
-        },
-    }
+    labels = {"basic-ntt": "Basic NTT",
+              "recursive-ntt-2": "Recursive NTT",
+              "scott-ntt": "Scott NTT",
+              "scott-ntt-prec": "Precomputations",
+              "scott-ntt-prec-sr": "Precomputations + Strength Reduction",
+              "scott-ntt-redopt": "Optimized Reduction",
+              "scott-ntt-barrett": "Barrett Reduction",
+              "scott-ntt-plus": "Strided G Access",
+              "scott-ntt-bite": "Bit Inversed Inputs",
+              "base-cases-bc-16-r-2": "Base Case 16, Radix 2",
+              "base-cases-g-enhanced-bc-16-r-2": "Enhanced G, Base Case 16, Radix 2",
+              "scott-ntt-simd": "Scott NTT SIMD",
+              "scott-ntt-inv-simd": "SIMD w/ Bit Inversed Inputs",
+              "scott-ntt-buffered": "Scott NTT Buffered",
+              "simd-based": "SIMD"}
 
     data = build_dict_structure(args.input_path)
-
+    num_versions = len(data)
+    color_palette = cm.get_cmap('tab10', num_versions).colors
     # Average data (without error bars) for now
 
     for fname in data.keys():
@@ -200,315 +89,28 @@ def main():
 
     Plotting.set_plot()
 
-    try:
-        d = data['basic-ntt-modif']
+    kargs_idx = 0
+    for version in data:
+        if version not in labels:
+            print(version, " not in labels, skipping.")
+            continue
+
+        d = data[version]
         x = d['n_arr']
         y = d['cycles']
-        kargs = kargs_plot[0]
-        line, = plt.plot(x, y, **kargs, label="Basic NTT")
-        # line_annotate("Basic NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['ibm']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[2]
-        line, = plt.plot(x, y, **kargs, label="_IBM NTT")
-        line_annotate("IBM NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['fntt']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[8]
-        line, = plt.plot(x, y, **kargs, label="_FasterNTT")
-        line_annotate("FasterNTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['fntt-avx2']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[10]
-        line, = plt.plot(x, y, **kargs, label="_FasterNTT AVX2")
-        line_annotate("FasterNTT AVX2", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    # try:
-    #     d = data['recursive-ntt']
-    #     x = d['n_arr']
-    #     y = d['cycles']
-    #     kargs = kargs_plot[1]
-    #     line, = plt.plot(x, y, **kargs, label="Recursive NTT")
-    #     # line_annotate("Recursive NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    # except KeyError:
-    #     pass
-
-    try:
-        d = data['recursive-ntt-2']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[3]
-        line, = plt.plot(x, y, **kargs, label="Recursive w/o copy")
-        # line_annotate("Recursive NTT 2", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['scott-ntt']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[4]
-        line, = plt.plot(x, y, **kargs, label="Scott")
-        # line_annotate("Scott NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['scott-ntt-bite']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[6]
-        line, = plt.plot(x, y, **kargs, label="Scott Bit-inversed")
-        # line_annotate("Scott NTT", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['scott-ntt-buffered']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[5]
-        line, = plt.plot(x, y, **kargs, label="Scott Buffered")
-        # line_annotate("Scott NTT Buffered", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['scott-ntt-simd']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[6]
-        line, = plt.plot(x, y, **kargs, label="Scott SIMD")
-        # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['scott-ntt-inv-simd']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[2]
-        line, = plt.plot(x, y, **kargs, label="Scott SIMD With Bit Inversion")
-        # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['simd-based']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[3]
-        line, = plt.plot(x, y, **kargs, label="Scott SIMD + Base8")
-        # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['simd-based-8']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[3]
-        line, = plt.plot(x, y, **kargs, label="Scott SIMD + Base8")
-        # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['simd-based-16a']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[2]
-        line, = plt.plot(x, y, **kargs, label="Scott SIMD + Base16 Variant A")
-        # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['simd-based-16b']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[1]
-        line, = plt.plot(x, y, **kargs, label="Scott SIMD + Base16 Variant B")
-        # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['base-cases-simd-1-3-4-5-6']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[7]
-        line, = plt.plot(x, y, **kargs, label="SIMD Base Cases")
-        # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['simd-scaled-4']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[3]
-        line, = plt.plot(x, y, **kargs, label="SIMD Scaled 4")
-        # line_annotate("Scott NTT SIMD", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['scott-ntt-prec']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[3]
-        line, = plt.plot(x, y, **kargs, label="Scott PreComp")
-        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['scott-ntt-plus']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[7]
-        line, = plt.plot(x, y, **kargs, label="Scott PLus")
-        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['base-cases-bc-r-2']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[17]
-        line, = plt.plot(x, y, **kargs, label="Base cases Bnone R2")
-        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['base-cases-bc-2-r-2']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[8]
-        line, = plt.plot(x, y, **kargs, label="Base cases B2 R2")
-        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['base-cases-bc-4-r-2']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[9]
-        line, = plt.plot(x, y, **kargs, label="Base cases B4 R2")
-        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    # try:
-    #     d = data['base-cases-bc-8-r-2']
-    #     x = d['n_arr']
-    #     y = d['cycles']
-    #     kargs = kargs_plot[10]
-    #     line, = plt.plot(x, y, **kargs, label="Base cases B8 R2")
-    #     # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    # except KeyError:
-    #     pass
-
-    try:
-        d = data['base-cases-g-enhanced-bc-16-r-2']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[12]
-        line, = plt.plot(x, y, **kargs, label="Base cases g-enhanced B16 R2")
-        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['base-cases-bc-16-r-2']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[11]
-        line, = plt.plot(x, y, **kargs, label="Base cases B16 R2")
-        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-
-
-    # try:
-    #     d = data['base-cases-bc-32-r-2']
-    #     x = d['n_arr']
-    #     y = d['cycles']
-    #     kargs = kargs_plot[12]
-    #     line, = plt.plot(x, y, **kargs, label="Base cases B32 R2")
-    #     # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    # except KeyError:
-    #     pass
-
-
-    # try:
-    #     d = data['base-cases-bc-64-r-2']
-    #     x = d['n_arr']
-    #     y = d['cycles']
-    #     kargs = kargs_plot[13]
-    #     line, = plt.plot(x, y, **kargs, label="Base cases B64 R2")
-    #     # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    # except KeyError:
-    #     pass
-
-    # try:
-    #     d = data['base-cases-bc-2-4-8-16-32-64-r-2']
-    #     x = d['n_arr']
-    #     y = d['cycles']
-    #     kargs = kargs_plot[14]
-    #     line, = plt.plot(x, y, **kargs, label="Base cases Ball R2")
-    #     # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    # except KeyError:
-    #     pass
-
-    try:
-        d = data['base-cases-bc-16-r-4']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[15]
-        line, = plt.plot(x, y, **kargs, label="Base cases B16 R4")
-        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
-
-    try:
-        d = data['base-cases-bc-16-r-64']
-        x = d['n_arr']
-        y = d['cycles']
-        kargs = kargs_plot[16]
-        line, = plt.plot(x, y, **kargs, label="Base cases B16 R64")
-        # line_annotate("Scott NTT Prec", line, x[5], xytext=(5, 5), textcoords='offset points', fontsize=11)
-    except KeyError:
-        pass
+        # kargs = kargs_plot[kargs_idx]
+        kargs = {}
+        kargs['color'] = color_palette[kargs_idx]
+        kargs['marker'] = markers[(kargs_idx) % len(markers)]
+        kargs['linestyle'] = linestyles[(kargs_idx) % len(linestyles)]
+        kargs['linewidth'] = 1.5
+        kargs['markersize'] = 5
+        line, = plt.plot(x, y, **kargs, label=labels[version])
+        kargs_idx += 1
 
     plt.legend()
 
-
     plt.savefig(args.output_file, bbox_inches='tight')
-
-
 
 
 if __name__ == '__main__':
