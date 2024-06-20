@@ -45,6 +45,8 @@ protected:
     use_base_case(16);
     use_base_case(32);
     use_base_case(64);
+    use_base_case(128);
+    use_base_case(256);
     void fft_rec(SIZ curr_n, SIZ log2_curr_n, SIZ q2, DAT* curr_x, DAT* curr_y, SIZ stride);
     fft_base_case(2);
     fft_base_case(4);
@@ -52,6 +54,8 @@ protected:
     fft_base_case(16);
     fft_base_case(32);
     fft_base_case(64);
+    fft_base_case(128);
+    fft_base_case(256);
     fft_scaled(2);
     fft_scaled(4);
     fft_scaled(8);
