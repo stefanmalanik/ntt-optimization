@@ -3,18 +3,19 @@ from jinja2 import Environment, FileSystemLoader
 import shutil
 from collections import namedtuple
 from pathlib import Path
+import sys
 
-LOGN_GENERATIONS = 7    
-BASECASE_LIST = [1, 3, 4, 5, 6]
-USE_RADIX_4 = True
+LOGN_GENERATIONS = 9    
+basecase_list = [1, 3, 4, 5, 6]
+use_radix_4 = False
 
 base_cases_function = namedtuple('base_cases_function', ['function_name', 'class_name', 'base_case_template_name', 'scaled_template_name'])
 
 # Create a list of the instances
 function_list = [
-    base_cases_function('base_cases',"Base_cases", 'base_case_template.cpp.j2', 'scaled_template.cpp.j2'),
+    # base_cases_function('base_cases',"Base_cases", 'base_case_template.cpp.j2', 'scaled_template.cpp.j2'),
     base_cases_function('base_cases_g_enhanced',"Base_cases_enhanced", 'base_case_template_enhanced.cpp.j2', 'scaled_template_enhanced.cpp.j2'),
-    base_cases_function('base_cases_bit_reversed_enhanced',"Base_cases_bit_reversed_enhanced", 'base_case_template_bit_reversed_enhanced.cpp.j2', 'scaled_template_bit_reversed_enhanced.cpp.j2'),
+    # base_cases_function('base_cases_bit_reversed_enhanced',"Base_cases_bit_reversed_enhanced", 'base_case_template_bit_reversed_enhanced.cpp.j2', 'scaled_template_bit_reversed_enhanced.cpp.j2'),
 ]
 
 cpp_template_functions =[
@@ -50,7 +51,7 @@ def make_source(template_name, target_file_name, class_name):
 
     # Render template with context
     source_content = source_template.render(file_name=Path(target_file_name).stem, class_name=class_name, 
-                                            max_logn=LOGN_GENERATIONS, base_case_list=BASECASE_LIST, use_radix_4=USE_RADIX_4)
+                                            max_logn=LOGN_GENERATIONS, base_case_list=basecase_list, use_radix_4=use_radix_4)
 
     # Write the rendered content to files
     with open(target_file_name, 'w') as target_file:
@@ -86,8 +87,12 @@ def make_scaled_base_case(template_name, class_name, target_file_name, p):
 
 
 def generate_base_case_function(function_name, class_name, base_case_template_name, scaled_template_name):
+    generate_base_case_function_variable_path(function_name, class_name, base_case_template_name, scaled_template_name, os.path.join(function_files_source_dir, function_name + ".cpp"))
+
+
+
+def generate_base_case_function_variable_path(function_name, class_name, base_case_template_name, scaled_template_name, source_code_file):
     # Define the source and destination file paths
-    source_code_file =  os.path.join(function_files_source_dir, function_name + ".cpp")
     source_header_template = os.path.join('headers/', function_name + ".h.j2")
     target_code_file = os.path.join(function_files_destination_dir, function_name + ".cpp")
     target_header_file = os.path.join(function_files_destination_dir, function_name + ".h")
@@ -110,7 +115,7 @@ def generate_base_case_function(function_name, class_name, base_case_template_na
     print(f"Header file generated")
     
     # Generate base cases for powers of two from 2 till 64
-    for p in range(1,7):
+    for p in range(1,9):
         make_base_case(base_case_template_name, class_name, target_code_file, p)
     print(f"Base cases generated")
 
@@ -135,6 +140,29 @@ def generate_base_case_no_append(function_name, class_name):
     print(f".cpp and .h files generated for {function_name}")
 
 def main():
+    global basecase_list
+    global use_radix_4
+    if len(sys.argv) != 5:
+        print("Wrong usage! Please provide the base case size, radix, base case SIMD size, and radix SIMD size as arguments.")
+        sys.exit(1)
+
+    base_case_size = int(sys.argv[1])
+    radix = int(sys.argv[2])
+    base_case_simd_size = int(sys.argv[3])
+    radix_simd = int(sys.argv[4])
+
+    if base_case_simd_size != -1:
+        basecase_list = [1] + [i for i in range(3, base_case_simd_size + 1)]
+    if radix_simd != -1:
+        use_radix_4 = (radix_simd == 2)
+
+    if base_case_size != -1:
+        print("Generating base cases for size", base_case_size)
+        generate_base_case_function_variable_path('base_cases', "Base_cases", 'base_case_template.cpp.j2', 'scaled_template.cpp.j2', os.path.join("sizes_radices", f"base_cases_b{base_case_size}.cpp"))
+    elif radix != -1:
+        print("Generating base cases for radix", radix)
+        generate_base_case_function_variable_path('base_cases', "Base_cases", 'base_case_template.cpp.j2', 'scaled_template.cpp.j2', os.path.join("sizes_radices", f"base_cases_r{radix}.cpp"))
+
     for fn in function_list:
         generate_base_case_function(fn.function_name, fn.class_name, fn.base_case_template_name, fn.scaled_template_name)
     for fn in cpp_template_functions:

@@ -21,6 +21,9 @@ private:
     void fft_rec(DAT* x, SIZ curr_n);
 };
 
+typedef long long DAT2;
+
+
 class RecursiveNTT2 : public BaseSimpleY, public BaseSimpleG
 {
 public:
@@ -35,4 +38,5 @@ private:
     ULL get_ops_rec(SIZ curr_n);
     void print_status();
     void fft_rec2(SIZ curr_n, DAT* curr_x, DAT* curr_y, SIZ stride);
+    void fft_rec3(SIZ curr_n, DAT2* curr_x, DAT2* curr_y, SIZ stride, DAT2* g_curr);
 };

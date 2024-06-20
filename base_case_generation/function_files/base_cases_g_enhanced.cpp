@@ -60,7 +60,7 @@ std::string Base_cases_enhanced::get_name(){
 
 std::string Base_cases_enhanced::get_static_name()
 {
-    return "base-cases-g-enhanced";
+    return "g-enhanced-base-cases";
 }
 
 ULL Base_cases_enhanced::get_ops()
@@ -134,22 +134,22 @@ bool Base_cases_enhanced::use_base_case16()
 
 bool Base_cases_enhanced::use_base_case8()
 {
-    return false;
+    return true;
 }
 
 bool Base_cases_enhanced::use_base_case4()
 {
-    return false;
+    return true;
 }
 
 bool Base_cases_enhanced::use_base_case2()
 {
-    return false;
+    return true;
 }
 
 SIZ Base_cases_enhanced::get_log_radix()
 {
-    return 1;
+    return 2;
 }
 
 DAT Base_cases_enhanced::reduce(DAT x){

@@ -106,9 +106,164 @@ regen: $(GENTARGET_DIR)/flag.ignore
 $(GENTARGET_DIR)/flag.ignore: $(GENDIR)/generate_base_cases.py $(GENDIR)/function_files/* $(GEN_TEMPLATES)
 	$(MAKE) regen-force
 
-regen-force: 
+regen-force-r1: 
 	$(call print_green,"Regenerating base cases...")
-	(cd base_case_generation; python3 generate_base_cases.py)
+	(cd base_case_generation; python3 generate_base_cases.py -1 1 -1 -1)
 	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-r2: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 2 -1 -1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-r3: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 3 -1 -1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-r4: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 4 -1 -1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-r5: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 5 -1 -1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-r6: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 6 -1 -1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+
+
+regen-force-b1: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py 1 -1 -1 -1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-b2: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py 2 -1 -1 -1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-b3: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py 3 -1 -1 -1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-b4: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py 4 -1 -1 -1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-b5: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py 5 -1 -1 -1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-b6: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py 6 -1 -1 -1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-b7: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py 7 -1 -1 -1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-b8: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py 8 -1 -1 -1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+
+
+
+regen-force-simd-r1-b1: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 -1 1 1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-simd-r1-b2: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 -1 2 1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-simd-r1-b3: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 -1 3 1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-simd-r1-b4: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 -1 4 1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-simd-r1-b5: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 -1 5 1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-simd-r1-b6: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 -1 6 1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-simd-r1-b7: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 -1 7 1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-simd-r1-b8: 
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 -1 8 1)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+
+
+regen-force-simd-r2-b1:
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 -1 1 2)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-simd-r2-b2:
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 -1 2 2)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-simd-r2-b3:
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 -1 3 2)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-simd-r2-b4:
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 -1 4 2)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-simd-r2-b5:
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 -1 5 2)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-simd-r2-b6:
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 -1 6 2)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-simd-r2-b7:
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 -1 7 2)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+regen-force-simd-r2-b8:
+	$(call print_green,"Regenerating base cases...")
+	(cd base_case_generation; python3 generate_base_cases.py -1 -1 8 2)
+	touch $(GENTARGET_DIR)/flag.ignore
+
+
+
 
 .PHONY: clean all regen regen-force optimize
