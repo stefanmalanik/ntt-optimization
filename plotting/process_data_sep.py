@@ -11,7 +11,7 @@ import re
 import argparse
 import json
 
-labels_path = "plotting/labels.json"
+labels_path = "labels.json"
 
 
 def build_dict_structure(root_dir):

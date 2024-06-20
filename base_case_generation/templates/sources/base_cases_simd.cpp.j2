@@ -36,7 +36,7 @@ std::string {{class_name}}::get_name(){
 
 std::string {{class_name}}::get_static_name()
 {
-    return "simd-base-cases-{{base_case_list|join('-') + ('-r4' if use_radix_4 else '')}}";
+    return "base-cases-simd-{{base_case_list|join('-') + ('-r4' if use_radix_4 else '')}}";
 }
 
 ULL {{class_name}}::get_ops()

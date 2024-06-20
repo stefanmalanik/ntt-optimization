@@ -111,16 +111,20 @@ bool parsed_cli = false, test = false, benchmark = false;
     SIZ min_n, max_n;
     parse_range(range, min_n, max_n);
 
+
     srand(time(NULL));
 
     vector<unique_ptr<NTTFactoryBase>> all_factories;
-    all_factories.push_back(make_unique<NTTFactory<BasicNTT_Modif>>());
+    // all_factories.push_back(make_unique<NTTFactory<BasicNTT_Modif>>());
     // all_factories.push_back(make_unique<NTTFactory<RecursiveNTT>>());
     all_factories.push_back(make_unique<NTTFactory<RecursiveNTT2>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_TP_stride_el>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_Prec_SR>>());    
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_RedOpt>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_Barrett>>());
+    all_factories.push_back(make_unique<NTTFactory<Base_cases>>());
+    all_factories.push_back(make_unique<NTTFactory<Base_cases_enhanced>>());
+    all_factories.push_back(make_unique<NTTFactory<Base_cases_simd>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_SIMD>>());
     all_factories.push_back(make_unique<NTTFactory<ScottNTT_Inv_SIMD>>());
@@ -131,9 +135,6 @@ bool parsed_cli = false, test = false, benchmark = false;
     all_factories.push_back(make_unique<NTTFactory<SIMD_Based_16A>>());
     all_factories.push_back(make_unique<NTTFactory<SIMD_Based_16B>>());
     all_factories.push_back(make_unique<NTTFactory<SIMD_Scaled_4>>());
-    all_factories.push_back(make_unique<NTTFactory<Base_cases>>());
-    all_factories.push_back(make_unique<NTTFactory<Base_cases_enhanced>>());
-    all_factories.push_back(make_unique<NTTFactory<Base_cases_simd>>());
 
 
     vector<unique_ptr<NTTFactoryBase>> factories;
