@@ -125,9 +125,9 @@ def main():
         # kargs = kargs_plot[kargs_idx]
         kargs = {}
         kargs['color'] = color_palette[kargs_idx]
-        kargs['marker'] = markers[int(kargs_idx / 4) % len(markers)]
+        kargs['marker'] = markers[int(kargs_idx) % len(markers)]
         kargs['linestyle'] = linestyles[(kargs_idx) % len(linestyles)]
-        kargs['linewidth'] = 1.5 if 'linewidth' not in labels else labels['linewidth']
+        kargs['linewidth'] = 1.5 if 'linewidth' not in labels[version] else labels[version]['linewidth']
         kargs['markersize'] = 4
         line, = plt.plot(x, y, **kargs, label=labels[version]["label"])
         xytext = (5, 5) if 'xytext' not in labels[version] else labels[version]['xytext']
