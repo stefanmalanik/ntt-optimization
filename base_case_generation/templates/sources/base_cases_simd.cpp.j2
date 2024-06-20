@@ -41,7 +41,7 @@ std::string {{class_name}}::get_static_name()
 
 ULL {{class_name}}::get_ops()
 {
-    return 16*n + get_ops_rec(n);
+    return get_ops_run();
 }
 
 void {{class_name}}::print_status(){
@@ -59,21 +59,170 @@ void {{class_name}}::print_status(){
     cout << endl;
 }
 
-ULL {{class_name}}::get_ops_rec(SIZ curr_n){
-    ULL ops = 0;
-    if (curr_n <= 1)
-    {
-        return 0;
-    }
-    ops += get_ops_rec(curr_n / 2);
-    ops += get_ops_rec(curr_n / 2);
 
-    for (SIZ k = 0; k < curr_n / 2; k++)
-    {
-        ops += 16;
+ULL {{class_name}}::get_ops_run()
+{
+    ULL ops = 0;
+    constexpr SIZ unr = 4;
+
+    SIZ i = 0;
+    for(; SIZ_SIGNED(i) < SIZ_SIGNED(n - 4 * unr + 1); i += 4 * unr){
+        // Compute stage
+        ops += 4*4 + 4*5*4;
     }
+    for(; i < n; i++){
+        ops += 6;
+    }
+
+    ops += get_ops_rec(log2n);
+
+    i = 0;
+    for(; SIZ_SIGNED(i) < SIZ_SIGNED(n - 4 * unr + 1); i += 4 * unr){
+        // Compute stage
+        ops += 4*4*4 + 4*5*4;
+    }
+    for(; i < n; i++){
+        ops += 9;
+    }
+
     return ops;
 }
+
+
+ULL {{class_name}}::get_ops_rec(SIZ curr_log2n){
+    ULL ops = 0;
+    switch (curr_log2n)
+    {
+        case 0:
+            return 0;
+        {% for i in base_case_list %}
+        case {{ i }}:
+            ops += get_base_case_ops{{ 2**i }}();
+            return ops;
+        {% endfor %}
+        default:
+            break;
+    }
+
+
+    if({% if use_radix_4 %} curr_log2n < 4 {% else %} true {% endif %}){
+
+        SIZ m = 1 << (curr_log2n - 1);
+
+        // Split on tasks
+        ops += get_ops_rec(curr_log2n - 1);
+        ops += get_ops_rec(curr_log2n - 1);
+
+        SIZ k = 0;
+
+        constexpr SIZ unr = 4;
+        for (; SIZ_SIGNED(k) < SIZ_SIGNED(m - 4 * unr + 1); k += 4 * unr)
+        {
+            ops += fft_scaled2_unrolled_ops();
+        }
+        for (; k < m; k ++)
+        {
+            ops += fft_scaled2_no_simd_ops();
+        }
+    }else{
+        SIZ m = 1 << (curr_log2n - 2);
+
+        ops += get_ops_rec(curr_log2n - 2);
+        ops += get_ops_rec(curr_log2n - 2);
+        ops += get_ops_rec(curr_log2n - 2);
+        ops += get_ops_rec(curr_log2n - 2);
+
+        if(curr_log2n >= 4){
+            #pragma GCC unroll 2
+            for (SIZ k = 0; k < m; k += 4)
+            {
+                ops += fft_scaled4_ops();
+            }
+        }else{
+            for (SIZ k = 0; k < m; k += 1)
+            {
+                ops += fft_scaled4_non_simd_ops();
+            }
+        }
+    }
+
+    return ops;
+}
+
+ULL {{class_name}}::fft_scaled4_ops()
+{
+    ULL ops = 0;
+    ops += 16*4;
+    ops += 4*5*4;
+
+    return ops;
+}
+
+ULL {{class_name}}::fft_scaled4_non_simd_ops(){
+    // Stage 1: Reading
+    ULL ops = 0;
+    ops += 3*6;
+
+    // Stage 2:
+    ops += 6;
+
+    ops += 6;
+
+    //Stage3: assignement
+    ops += 6;
+
+    return ops;
+}
+
+
+ULL {{class_name}}::fft_scaled2_no_simd_ops(){
+    return 10;
+}
+
+ULL {{class_name}}::fft_scaled2_unrolled_ops(){
+    ULL ops = 0;
+
+    // Compute stage
+    ops += 4*4*4 + 4*4*5;
+
+    return ops;
+}
+
+{% for p in base_case_list %}
+
+    {% if p == 1 %}
+ULL {{class_name}}::get_base_case_ops2() {
+
+    return 10;
+}
+    {% endif %}
+
+    {% if p == 2 %}
+ULL {{class_name}}::get_base_case_ops4() {
+    std::cout << "Missing implementation for fft_base_case4" << std::endl; 
+    exit(1);
+}
+    {% endif %}
+
+    {% if p == 3 %}
+ULL {{class_name}}::get_base_case_ops8() {
+    ULL ops = 0;
+    // Stage 1:
+    ops += 11*4;
+    ops += 2*5*4;
+    return ops;
+}
+    {% endif %}
+{% endfor %}
+
+
+{% for p in base_case_list %}
+    {% if p > 3 %}
+        {% set func_name = "get_base_case_ops" + (2 ** p) | string %}
+        {% include 'base_case_simd_ops_template.cpp.j2' %}
+    {% endif %}
+{% endfor %}
+
 
 void {{class_name}}::run()
 {

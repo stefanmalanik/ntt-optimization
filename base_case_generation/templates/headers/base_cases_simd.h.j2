@@ -56,4 +56,15 @@ protected:
     void fft_base_case{{ 2**i }}(DAT* curr_x, DAT* curr_y);
     {% endfor %}
 
+    ULL get_ops_run();
+
+    ULL fft_scaled2_unrolled_ops();
+    ULL fft_scaled2_no_simd_ops();
+
+    ULL fft_scaled4_ops();
+    ULL fft_scaled4_non_simd_ops();
+    {% for i in base_case_list %}
+    ULL get_base_case_ops{{ 2**i }}();
+    {% endfor %}
+
 };

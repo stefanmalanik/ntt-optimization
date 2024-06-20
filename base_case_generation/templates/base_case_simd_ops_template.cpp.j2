@@ -1,0 +1,54 @@
+{% set n = (2**p) | int%}
+
+ULL {{ class_name }}::{{ func_name }}() {
+    ULL ops = 0;
+
+    // Stage 1:
+    {% for k in range(0, n//16) %}
+        {% for i in range(0, 4, 2) %}
+    ops += 3*4;
+        {% endfor %}
+    {% endfor %}
+
+    // Stage 2:
+    {% for k in range(0, n//16) %}
+    ops += 4;
+    ops += 5*4;
+    {% endfor %}
+
+    {% for k in range(0, n//16) %}
+        {% for i in range(0, 2) %}
+    ops += 3*4;
+        {% endfor %}
+    {% endfor %}
+
+    {% for stage in range(3, p+1) %}
+    // Stage {{stage}}:
+        {% set stride = 2 ** (stage - 3) %}
+
+        {% for k in range(0, n//16) %}
+            {% for i in range(0, 4) %}
+                {% set x_i = k * 4 + i %}
+                {% if (x_i // stride) is divisibleby 2 %}
+                {% else %}
+    ops += 4;
+    ops += 5*4;
+                {% endif %}
+            {% endfor %}
+
+        {% endfor %}
+
+        {% for k in range(0, n//16) %}
+            {% for i in range(0, 4) %}
+                {% set x_i = k * 4 + i %}
+                {% if (x_i // stride) is divisibleby 2 %}
+    ops += 4;
+                {% else %}
+    ops += 2*4;
+                {% endif %}
+            {% endfor %}
+
+        {% endfor %}
+    {% endfor %}
+    return ops;
+}
