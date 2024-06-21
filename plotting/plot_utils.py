@@ -46,8 +46,8 @@ class Plotting:
         ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"${x:.2f}$"))
         ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"$2^{{{int(math.ceil(math.log2(x)))}}}$"))
 
-        ax.tick_params(axis='x', which='major', labelsize=8)
-        ax.tick_params(axis='y', which='major', labelsize=9)
+        ax.tick_params(axis='x', which='major', labelsize=12)
+        ax.tick_params(axis='y', which='major', labelsize=10)
         ax.spines['right'].set_visible(False)
         ax.spines['left'].set_visible(False)
 
