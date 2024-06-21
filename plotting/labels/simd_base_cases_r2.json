@@ -1,0 +1,10 @@
+{
+    "simd-base-cases-1": {"label": "BCs 2, Radix 2, SIMD", "offset": 5, "index": 1},
+    "simd-base-cases-1-3": {"label": "BCs 8, Radix 2, SIMD", "offset": 5, "index": 5},
+    "simd-base-cases-1-3-4": {"label": "BCs 16, Radix 2, SIMD", "offset": 5, "index": 9},
+    "simd-base-cases-1-3-4-5": {"label": "BCs 32, Radix 2, SIMD", "offset": 5, "index": 13},
+    "simd-base-cases-1-3-4-5-6": {"label": "BCs 64, Radix 2, SIMD", "offset": 5, "index": 18},
+    "simd-base-cases-1-3-4-5-6-7": {"label": "BCs 128, Radix 2, SIMD", "offset": 5, "index": 22},
+    "simd-base-cases-1-3-4-5-6-7-8": {"label": "BCs 256, Radix 2, SIMD", "offset": 5, "index": 24}
+}
+

@@ -1,0 +1,8 @@
+{
+    "scott-ntt-prec-sr": {"label": "SNTT Precomputations + Strength Reduction", "offset": 6, "index": 16},
+    "scott-ntt-inv-simd": {"label": "SNTT SIMD (bit inv)", "offset": 15, "xytext": [0, 10],  "index": 24},
+    "simd-based-8": {"label": "BC 8, Radix 2, SIMD", "offset": 5, "index": 13},
+    "simd-based-16a" : {"label": "BC 16, Radix 2, SIMD a)", "offset": 5, "index": 23},
+    "simd-based-16b" : {"label": "BC 16, Radix 2, SIMD b)", "offset": 5, "index": 24}
+}
+

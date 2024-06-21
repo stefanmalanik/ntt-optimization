@@ -1,0 +1,5 @@
+{
+    "scott-ntt": {"label": "SNTT", "offset": 10, "index": 9},
+    "scott-ntt-buffered": {"label": "SNTT 2p-strided input buffered", "offset": 4, "index": 27}
+}
+

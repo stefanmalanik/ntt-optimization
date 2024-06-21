@@ -1,0 +1,5 @@
+{
+    "basic-ntt-modif": {"label": "Basic (iterative) NTT", "offset": 18, "index": 0},
+    "recursive-ntt-2": {"label": "Recursive NTT", "offset": 16, "index": 4}
+}
+
