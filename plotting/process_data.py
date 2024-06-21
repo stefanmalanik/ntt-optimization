@@ -4,7 +4,7 @@ from matplotlib import cm
 from plot_utils import Plotting
 from line_annot import line_annotate
 import os
-
+import pandas as pd
 
 from pathlib import Path
 import csv
@@ -13,6 +13,9 @@ import argparse
 import json
 
 labels_path = "plotting/labels.json"
+
+def get_standardized_op_count(n):
+    return 9 * n * log2(n) + 14 * n
 
 def build_dict_structure(root_dir):
     results = {}
@@ -56,6 +59,36 @@ def build_dict_structure(root_dir):
 
     return processed_results
 
+def build_dataframe(root_dir):
+    results = pd.DataFrame()
+
+    root_path = Path(root_dir)
+    for csv_path in root_path.rglob("*.csv"):
+        match = re.match(r"(.*)_(\d+)", csv_path.stem)
+        function_name, n = match.groups()
+        n = int(n)
+
+        with open(csv_path, 'r') as csvfile:
+            part_df = pd.read_csv(csvfile)
+            part_df.columns = part_df.columns.str.replace(' ', '')
+            part_df.columns = part_df.columns.str.upper()
+            part_df["N"] = n
+            part_df["FUNCTION_NAME"] = function_name
+            part_df = part_df.groupby(['N', 'FUNCTION_NAME']).mean().reset_index()
+            results = pd.concat([results, part_df], ignore_index=True)
+        
+    results = results.sort_values(by=['FUNCTION_NAME', 'N'], ignore_index=True)
+    results["STD_INS"] = results["N"].apply(get_standardized_op_count)
+    results["STD_PERF"] = results["STD_INS"] / results["CYCLES"]
+    return results
+
+def create_cache_line(n, label, lw):
+    plt.axvline(x=n, color='darkred', linestyle='-', linewidth=lw)
+
+    # Add a label at the bottom
+    annot_opts = {'xytext': (5, 5), 'style': 'italic', 'textcoords': 'offset points', 'ha': 'left', 'va': 'bottom', 'fontsize': 10}
+    plt.annotate(label, (n, 0), color='darkred', **annot_opts)
+
 def main():
     parser = argparse.ArgumentParser(description='Plot from data.')
     parser.add_argument('input_path', type=str, help='Path to the input directory containing CSV files')
@@ -66,14 +99,15 @@ def main():
     linestyles = ["-", "--", "-.", ":"]
     markers = ["o", "v", "^", ">", "<", "h", "s", "*"]
 
-    data = build_dict_structure(args.input_path)
+    # data = build_dict_structure(args.input_path)
+    data = build_dataframe(args.input_path)
     num_versions = 40
     color_palette = cm.get_cmap('tab10', num_versions).colors
     # Average data (without error bars) for now
 
-    for fname in data.keys():
-        for k in data[fname].keys():
-            data[fname][k] = [(sum(l) / len(l) if isinstance(l, list) else l) for l in data[fname][k]]
+    # for fname in data.keys():
+    #     for k in data[fname].keys():
+    #         data[fname][k] = [(sum(l) / len(l) if isinstance(l, list) else l) for l in data[fname][k]]
 
     # load the function labels
     if not os.path.exists(args.output_path):
@@ -92,25 +126,37 @@ def main():
         print("Processing ", file_name)
         Plotting.set_plot()
 
-        for version in data:
+        y_max = 0
+        for version in data['FUNCTION_NAME']:
             if version not in labels:
                 print("Skipping ", version)
                 continue
 
-            d = data[version]
-            x = d['n_arr']
-            y = d['perf'] if version == 'ibm' else d['cycles']
+            d = data[data['FUNCTION_NAME'] == version].reset_index()
+            x = d['N']
+            y = d['PERF'] if version == 'ibm' else d['STD_PERF']
+
+            y_max = max(max(y), y_max)
+
             kargs_idx = labels[version]['index']
             # kargs = kargs_plot[kargs_idx]
             kargs = {}
+            kargs['label'] = labels[version]['label']
             kargs['color'] = color_palette[kargs_idx]
             kargs['marker'] = markers[int(kargs_idx) % len(markers)]
             kargs['linestyle'] = linestyles[(kargs_idx) % len(linestyles)]
             kargs['linewidth'] = 1.5 if 'linewidth' not in labels[version] else labels[version]['linewidth']
             kargs['markersize'] = 4
-            line, = plt.plot(x, y, **kargs, label=labels[version]["label"])
+            line, = plt.plot(x, y, **kargs)
             xytext = (5, 5) if 'xytext' not in labels[version] else labels[version]['xytext']
-            line_annotate(labels[version]["label"], line, x[labels[version]["offset"]], xytext=xytext, textcoords='offset points', fontsize=13, color=color_palette[kargs_idx])
+
+            annot_opts = {'xytext': xytext, 'textcoords': 'offset points', 'fontsize': 10}
+            if 'angled' in labels[version]:
+                line_annotate(kargs['label'], line, x[labels[version]["offset"]], **annot_opts, c=kargs['color'])
+            else:
+                annot_opts['ha'] = 'center'
+                closest_index = labels[version]["offset"]
+                plt.annotate(kargs['label'], (x[closest_index], y[closest_index]), **annot_opts, c=kargs['color'])
             kargs_idx += 1
             # plt.axhline(y=4, color='black', linestyle='--')
             # plt.annotate('Scalar Peak Performance', xy=(x[0], 4), xytext=(5, 5), textcoords='offset points', fontsize=13, color='black')
@@ -123,7 +169,11 @@ def main():
             # plt.annotate('L3', xy=(1024, 0), xytext=(5, 5), fontsize=12, color='black')
 
         # plt.legend()
-
+        # Set proper y ranges
+        plt.ylim(0, y_max * 1.1)
+        create_cache_line(2**10, 'L1', 1)
+        create_cache_line(2**13, 'L2', 1.5)
+        create_cache_line(2**18, 'L3', 2)
         plt.savefig(os.path.join(args.output_path, file_name), bbox_inches='tight')
 
 

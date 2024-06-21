@@ -15,11 +15,11 @@ class Plotting:
         plt.rcParams['font.family'] = 'Serif'
         plt.rcParams['mathtext.fontset'] = 'cm'
 
-        plt.figure(figsize=(10, 6))
-        plt.title('NTT on Intel i5-9300H, 2.4 GHz', fontsize=16, fontweight='bold', va='bottom', ha='left', transform=plt.gca().transAxes)
-        plt.xlabel('Size of input [int64 elements]', fontsize=16)
+        plt.figure(figsize=(6, 4))
+        plt.title('NTT on Intel i5-9300H, 2.4 GHz', fontsize=11, fontweight='bold', loc='right')
+        plt.xlabel('Size of input [int64 elements]', fontsize=10)
         # plt.ylabel('Performance (ops/cycle)', rotation=0, ha='right', va='center', labelpad=20)
-        plt.text(0, 1, 'Performance [op/cycle]', rotation=0, va='bottom', ha='left', transform=plt.gca().transAxes, fontsize=16)
+        plt.text(0, 1, 'Performance [op/cycle]', rotation=0, va='bottom', ha='left', transform=plt.gca().transAxes, fontsize=10)
         
         ax = plt.gca()
 
@@ -46,7 +46,7 @@ class Plotting:
         ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"${x:.2f}$"))
         ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"$2^{{{int(math.ceil(math.log2(x)))}}}$"))
 
-        ax.tick_params(axis='both', which='major', labelsize=15)
+        ax.tick_params(axis='both', which='major', labelsize=8)
 
     
 
