@@ -1,6 +1,7 @@
 from math import log2
 from matplotlib import pyplot as plt
 from matplotlib import cm
+from matplotlib import patheffects
 from plot_utils import Plotting
 from line_annot import line_annotate
 import os
@@ -14,8 +15,10 @@ import json
 
 labels_path = "plotting/labels.json"
 
+
+#FIXED!!
 def get_standardized_op_count(n):
-    return 9 * n * log2(n) + 14 * n
+    return 9 * n * log2(n) / 2 + 14 * n
 
 def build_dict_structure(root_dir):
     results = {}
@@ -83,11 +86,12 @@ def build_dataframe(root_dir):
     return results
 
 def create_cache_line(n, label, lw):
-    plt.axvline(x=n, color='darkred', linestyle='-', linewidth=lw)
+    plt.axvline(x=n, color=('darkred', 0.7), linestyle='-', linewidth=lw)
 
     # Add a label at the bottom
-    annot_opts = {'xytext': (5, 5), 'style': 'italic', 'textcoords': 'offset points', 'ha': 'left', 'va': 'bottom', 'fontsize': 10}
-    plt.annotate(label, (n, 0), color='darkred', **annot_opts)
+    annot_opts = {'xytext': (5, 5), 'style': 'italic', 'textcoords': 'offset points', 'ha': 'left', 'va': 'bottom', 'fontsize': 11}
+    text = plt.annotate(label, (n, 0), color='darkred', **annot_opts)
+    text.set_path_effects([patheffects.Stroke(linewidth=1.5, foreground='white'), patheffects.Normal()])
 
 def main():
     parser = argparse.ArgumentParser(description='Plot from data.')
@@ -129,7 +133,7 @@ def main():
         y_max = 0
         for version in data['FUNCTION_NAME']:
             if version not in labels:
-                print("Skipping ", version)
+                # print("Skipping ", version)
                 continue
 
             d = data[data['FUNCTION_NAME'] == version].reset_index()
@@ -138,35 +142,32 @@ def main():
 
             y_max = max(max(y), y_max)
 
-            kargs_idx = labels[version]['index']
+            curr_lab = labels[version]
+
+            kargs_idx = curr_lab['index'] if 'index' in curr_lab else 0
             # kargs = kargs_plot[kargs_idx]
             kargs = {}
-            kargs['label'] = labels[version]['label']
-            kargs['color'] = color_palette[kargs_idx]
-            kargs['marker'] = markers[int(kargs_idx) % len(markers)]
-            kargs['linestyle'] = linestyles[(kargs_idx) % len(linestyles)]
-            kargs['linewidth'] = 1.5 if 'linewidth' not in labels[version] else labels[version]['linewidth']
+            kargs['label'] = curr_lab['label']
+            kargs['color'] = color_palette[kargs_idx] if 'color' not in curr_lab else curr_lab['color']
+            if 'colortab' in curr_lab:
+                kargs['color'] = cm.tab20b(int(curr_lab['colortab']))
+            kargs['marker'] = markers[int(kargs_idx) % len(markers)] if 'marker' not in curr_lab else curr_lab['marker']
+            kargs['linestyle'] = linestyles[(kargs_idx) % len(linestyles)] if 'linestyle' not in curr_lab else curr_lab['linestyle']
+            kargs['linewidth'] = 1.5 if 'linewidth' not in curr_lab else curr_lab['linewidth'] 
             kargs['markersize'] = 4
             line, = plt.plot(x, y, **kargs)
-            xytext = (5, 5) if 'xytext' not in labels[version] else labels[version]['xytext']
+            xytext = (5, 5) if 'xytext' not in curr_lab else curr_lab['xytext']
 
             annot_opts = {'xytext': xytext, 'textcoords': 'offset points', 'fontsize': 10}
-            if 'angled' in labels[version]:
-                line_annotate(kargs['label'], line, x[labels[version]["offset"]], **annot_opts, c=kargs['color'])
+            if 'angled' in curr_lab:
+                text = line_annotate(kargs['label'], line, x[curr_lab["offset"]], **annot_opts, c=kargs['color'])
+                text.set_path_effects([patheffects.Stroke(linewidth=1.5, foreground='white'), patheffects.Normal()])
             else:
                 annot_opts['ha'] = 'center'
-                closest_index = labels[version]["offset"]
-                plt.annotate(kargs['label'], (x[closest_index], y[closest_index]), **annot_opts, c=kargs['color'])
+                closest_index = curr_lab["offset"]
+                text = plt.annotate(kargs['label'], (x[closest_index], y[closest_index]), **annot_opts, c=kargs['color'])
+                text.set_path_effects([patheffects.Stroke(linewidth=1.5, foreground='white'), patheffects.Normal()])
             kargs_idx += 1
-            # plt.axhline(y=4, color='black', linestyle='--')
-            # plt.annotate('Scalar Peak Performance', xy=(x[0], 4), xytext=(5, 5), textcoords='offset points', fontsize=13, color='black')
-            # Add vertical lines
-            # plt.axvline(x=8, color='black', linestyle='--')
-            # plt.annotate('L1', xy=(8, 0), xytext=(5, 5), fontsize=12, color='black')
-            # plt.axvline(x=128, color='black', linestyle='--')
-            # plt.annotate('L2', xy=(128, 0), xytext=(5, 5), fontsize=12, color='black')
-            # plt.axvline(x=1024, color='black', linestyle='--')
-            # plt.annotate('L3', xy=(1024, 0), xytext=(5, 5), fontsize=12, color='black')
 
         # plt.legend()
         # Set proper y ranges
@@ -174,7 +175,7 @@ def main():
         create_cache_line(2**10, 'L1', 1)
         create_cache_line(2**13, 'L2', 1.5)
         create_cache_line(2**18, 'L3', 2)
-        plt.savefig(os.path.join(args.output_path, file_name), bbox_inches='tight')
+        plt.savefig(os.path.join(args.output_path, file_name + '.pdf'), bbox_inches='tight')
 
 
 if __name__ == '__main__':

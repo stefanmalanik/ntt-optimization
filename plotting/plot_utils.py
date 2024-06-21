@@ -17,7 +17,7 @@ class Plotting:
 
         plt.figure(figsize=(6, 4))
         plt.title('NTT on Intel i5-9300H, 2.4 GHz', fontsize=11, fontweight='bold', loc='right')
-        plt.xlabel('Size of input [int64 elements]', fontsize=10)
+        plt.xlabel('Size of input [$\\text{int64}$ elements]', fontsize=10)
         # plt.ylabel('Performance (ops/cycle)', rotation=0, ha='right', va='center', labelpad=20)
         plt.text(0, 1, 'Performance [op/cycle]', rotation=0, va='bottom', ha='left', transform=plt.gca().transAxes, fontsize=10)
         
@@ -46,7 +46,10 @@ class Plotting:
         ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"${x:.2f}$"))
         ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"$2^{{{int(math.ceil(math.log2(x)))}}}$"))
 
-        ax.tick_params(axis='both', which='major', labelsize=8)
+        ax.tick_params(axis='x', which='major', labelsize=8)
+        ax.tick_params(axis='y', which='major', labelsize=9)
+        ax.spines['right'].set_visible(False)
+        ax.spines['left'].set_visible(False)
 
     
 
