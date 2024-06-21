@@ -1,5 +1,0 @@
-{
-    "scott-ntt-prec-sr": {"label": "SNTT Precomputations + Strength Reduction", "offset": 6, "index": 16},
-    "scott-ntt-barrett": {"label": "SNTT Barrett Reduction", "offset": 5, "index": 6}
-}
-

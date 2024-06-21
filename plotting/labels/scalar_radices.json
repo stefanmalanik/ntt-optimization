@@ -1,9 +1,10 @@
 {
-    "base-cases-bc-r-2": {"label": "Radix 2", "offset": 5, "index": 1},
-    "base-cases-bc-r-4": {"label": "Radix 4", "offset": 15, "index": 5},
-    "base-cases-bc-r-8": {"label": "Radix 8", "offset": 5, "index": 9},
-    "base-cases-bc-r-16": {"label": "Radix 16", "offset": 5, "index": 13},
-    "base-cases-bc-r-32": {"label": "Radix 32", "offset": 5, "index": 18},
-    "base-cases-bc-r-64": {"label": "Radix 64", "offset": 5, "index": 22}
+    "base-cases-bc-r-2": {"label": "Radix 2", "offset": 5, "index": 0, "xytext":[15, -10]},
+    "base-cases-bc-r-4": {"label": "Radix 4", "offset": 5, "index": 0, "alpha": 0.3},
+    "base-cases-bc-r-8": {"label": "", "offset": 19, "index": 0, "alpha": 0.3},
+    "base-cases-bc-r-16": {"label": "Radix 16", "offset": 5, "index": 0},
+    "base-cases-bc-r-32": {"label": "", "offset": 13, "index": 0, "alpha": 0.3},
+    "base-cases-bc-r-64": {"label": "", "offset": 12, "index": 0, "alpha": 0.3},
+    "figsize":[6,3]
 }
 

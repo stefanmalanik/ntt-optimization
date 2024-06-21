@@ -1,5 +1,0 @@
-{
-    "scott-ntt-simd": {"label": "SNTT SIMD", "offset": 5, "index": 8},
-    "scott-ntt-inv-simd": {"label": "SNTT SIMD (bit inv)", "offset": 15, "xytext": [0, 10],  "index": 24}
-}
-

@@ -11,13 +11,13 @@ import os
 
 class Plotting:
 
-    def set_plot():
+    def set_plot(size):
         plt.rcParams['font.family'] = 'Serif'
         plt.rcParams['mathtext.fontset'] = 'cm'
 
-        plt.figure(figsize=(6, 4))
+        plt.figure(figsize=size)
         plt.title('NTT on Intel i5-9300H, 2.4 GHz', fontsize=11, fontweight='bold', loc='right')
-        plt.xlabel('Size of input [$\\text{int64}$ elements]', fontsize=10)
+        plt.xlabel('Size of input [$\mathrm{int64}$ elements]', fontsize=10)
         # plt.ylabel('Performance (ops/cycle)', rotation=0, ha='right', va='center', labelpad=20)
         plt.text(0, 1, 'Performance [op/cycle]', rotation=0, va='bottom', ha='left', transform=plt.gca().transAxes, fontsize=10)
         

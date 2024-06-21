@@ -1,6 +1,9 @@
 from math import log2
 from matplotlib import pyplot as plt
 from matplotlib import cm
+import matplotlib as mpl
+mpl.rcParams['text.usetex'] = False
+# mpl.rcParams['text.latex.preamble'] = [r'\usepackage{amsmath}']
 from matplotlib import patheffects
 from plot_utils import Plotting
 from line_annot import line_annotate
@@ -86,7 +89,7 @@ def build_dataframe(root_dir):
     return results
 
 def create_cache_line(n, label, lw):
-    plt.axvline(x=n, color=('darkred', 0.7), linestyle='-', linewidth=lw)
+    plt.axvline(x=n, color='darkred' ,alpha=0.7, linestyle='-', linewidth=lw)
 
     # Add a label at the bottom
     annot_opts = {'xytext': (5, 5), 'style': 'italic', 'textcoords': 'offset points', 'ha': 'left', 'va': 'bottom', 'fontsize': 11}
@@ -105,8 +108,8 @@ def main():
 
     # data = build_dict_structure(args.input_path)
     data = build_dataframe(args.input_path)
-    num_versions = 40
-    color_palette = cm.get_cmap('tab10', num_versions).colors
+    num_versions = 10
+    color_palette = cm.get_cmap('Set1', num_versions).colors
     # Average data (without error bars) for now
 
     # for fname in data.keys():
@@ -128,11 +131,13 @@ def main():
     # make the plots
     for file_name, labels in label_files.items():
         print("Processing ", file_name)
-        Plotting.set_plot()
-
+        Plotting.set_plot(labels['figsize'] if 'figsize' in labels else (6, 4))
+        
         y_max = 0
         for version in labels:
-            if version not in data['FUNCTION_NAME'].values:
+            if version == "figsize":
+                continue
+            elif version not in data['FUNCTION_NAME'].values:
                 print("Skipping ", version)
                 continue
 
@@ -152,7 +157,7 @@ def main():
             if 'colortab' in curr_lab:
                 kargs['color'] = cm.tab20b(int(curr_lab['colortab']))
             if 'alpha' in curr_lab:
-                kargs['color'] = (kargs['color'], curr_lab['alpha'])
+                kargs['color'] = (kargs['color'][0], kargs['color'][1], kargs['color'][2], curr_lab['alpha'])
             kargs['marker'] = markers[int(kargs_idx) % len(markers)] if 'marker' not in curr_lab else curr_lab['marker']
             kargs['linestyle'] = linestyles[(kargs_idx) % len(linestyles)] if 'linestyle' not in curr_lab else curr_lab['linestyle']
             kargs['linewidth'] = 1.5 if 'linewidth' not in curr_lab else curr_lab['linewidth'] 
@@ -167,7 +172,7 @@ def main():
             else:
                 annot_opts['ha'] = 'center'
                 closest_index = curr_lab["offset"]
-                text = plt.annotate(kargs['label'], (x[closest_index], y[closest_index]), **annot_opts, c=kargs['color'])
+                text = plt.annotate(kargs['label'], (x[closest_index], y[closest_index]), **annot_opts, c=(kargs['color'][0], kargs['color'][1], kargs['color'][2], 0.7 if kargs['color'][3] != 1.0 else 1.0))
                 text.set_path_effects([patheffects.Stroke(linewidth=1.5, foreground='white'), patheffects.Normal()])
             kargs_idx += 1
 
@@ -178,7 +183,6 @@ def main():
         create_cache_line(2**13, 'L2', 1.5)
         create_cache_line(2**18, 'L3', 2)
         plt.savefig(os.path.join(args.output_path, file_name + '.pdf'), bbox_inches='tight')
-
 
 if __name__ == '__main__':
     main()

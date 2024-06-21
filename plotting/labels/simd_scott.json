@@ -1,8 +1,9 @@
 {
-    "scott-ntt-prec-sr": {"label": "SNTT Precomputations + Strength Reduction", "offset": 6, "index": 16},
-    "scott-ntt-inv-simd": {"label": "SNTT SIMD (bit inv)", "offset": 15, "xytext": [0, 10],  "index": 24},
-    "simd-based-8": {"label": "BC 8, Radix 2, SIMD", "offset": 5, "index": 13},
-    "simd-based-16a" : {"label": "BC 16, Radix 2, SIMD a)", "offset": 5, "index": 23},
-    "simd-based-16b" : {"label": "BC 16, Radix 2, SIMD b)", "offset": 5, "index": 24}
+    "scott-ntt-prec-sr": {"label": "SNTT w/ Strength Reduction", "offset": 6, "index": 3, "xytext":[30, -25]},
+    "scott-ntt-inv-simd": {"label": "SNTT SIMD (bit inv)", "offset": 15, "xytext": [0, 10],  "index": 4},
+    "simd-based-8": {"label": "BC 8", "offset": 5, "index": 1},
+    "simd-based-16a" : {"label": "BC 16, Variant A", "offset": 5, "index": 7, "xytext":[20, -15]},
+    "simd-based-16b" : {"label": "BC 16, Variant B", "offset": 15, "index": 2, "xytext":[0, 30]},
+    "scott-ntt-simd": {"label": "SNTT SIMD", "offset": 8, "index": 0, "xytext": [-20, 5]}
 }
 

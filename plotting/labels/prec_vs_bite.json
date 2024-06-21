@@ -1,5 +1,0 @@
-{
-    "scott-ntt-prec": {"label": "SNTT Precomputations", "offset": 5, "index": 3},
-    "scott-ntt-bite": {"label": "SNTT Bit Reversed Inputs", "offset": 5, "index": 8}
-}
-

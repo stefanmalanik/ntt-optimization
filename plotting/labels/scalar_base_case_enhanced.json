@@ -1,5 +1,0 @@
-{
-    "base-cases-bc-2-4-8-16-r-4": {"label": "Base Case 16", "offset": 15, "index": 13},
-    "g-enhanced-base-cases-bc-2-4-8-16-r-4": {"label": "BC 16, Radix 4, Strided G", "offset": 5, "index": 18}
-}
-

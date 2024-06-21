@@ -1,8 +1,9 @@
 {
     "recursive-ntt-2": {"label": "Recursive NTT", "offset": 16, "index": 4},
-    "scott-ntt": {"label": "SNTT", "offset": 10, "index": 9},
-    "scott-ntt-prec": {"label": "SNTT Precomputations", "offset": 5, "index": 3},
-    "scott-ntt-prec-sr": {"label": "SNTT Precomputations + Strength Reduction", "offset": 6, "index": 16},
-    "scott-ntt-redopt": {"label": "SNTT Optimized Reduction", "offset": 5, "index": 5}
+    "scott-ntt": {"label": "SNTT", "offset": 10, "index": 0},
+    "scott-ntt-prec-sr": {"label": "SNTT w/ Strength Reduction", "offset": 6, "index": 3, "xytext":[15, 20]},
+    "scott-ntt-barrett": {"label": "SNTT Barrett Reduction", "offset": 5, "index": 1, "xytext":[20, -15]},
+    "scott-ntt-buffered": {"label": "SNTT 2p-strided input buffered", "offset": 7, "index": 2, "xytext":[10, -20]},
+    "figsize":[6,4]
 }
 

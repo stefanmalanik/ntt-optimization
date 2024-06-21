@@ -1,5 +1,6 @@
 {
-    "scott-ntt-prec": {"label": "SNTT Precomputations", "offset": 5, "index": 3},
-    "scott-ntt-plus": {"label": "SNTT Strided G Access", "offset": 15, "index": 21}
+    "scott-ntt-prec": {"label": "SNTT Precomputations", "offset": 5, "index": 1, "xytext":[-25, 10]},
+    "scott-ntt-plus": {"label": "SNTT Strided G Access", "offset": 10, "index": 6, "xytext":[5, -20]},
+    "figsize": [6, 2]
 }
 

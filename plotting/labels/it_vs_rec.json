@@ -1,5 +1,6 @@
 {
-    "basic-ntt-modif": {"label": "Basic (iterative) NTT", "offset": 18, "index": 0},
-    "recursive-ntt-2": {"label": "Recursive NTT", "offset": 16, "index": 4}
+    "basic-ntt-modif": {"label": "Basic (iterative) NTT", "offset": 5, "index": 1, "xytext":[15, 10]},
+    "recursive-ntt-2": {"label": "Recursive NTT", "offset": 16, "index": 4, "xytext":[5, 15]},
+    "figsize":[6, 2]
 }
 
