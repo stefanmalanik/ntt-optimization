@@ -131,9 +131,9 @@ def main():
         Plotting.set_plot()
 
         y_max = 0
-        for version in data['FUNCTION_NAME']:
-            if version not in labels:
-                # print("Skipping ", version)
+        for version in labels:
+            if version not in data['FUNCTION_NAME'].values:
+                print("Skipping ", version)
                 continue
 
             d = data[data['FUNCTION_NAME'] == version].reset_index()
@@ -151,6 +151,8 @@ def main():
             kargs['color'] = color_palette[kargs_idx] if 'color' not in curr_lab else curr_lab['color']
             if 'colortab' in curr_lab:
                 kargs['color'] = cm.tab20b(int(curr_lab['colortab']))
+            if 'alpha' in curr_lab:
+                kargs['color'] = (kargs['color'], curr_lab['alpha'])
             kargs['marker'] = markers[int(kargs_idx) % len(markers)] if 'marker' not in curr_lab else curr_lab['marker']
             kargs['linestyle'] = linestyles[(kargs_idx) % len(linestyles)] if 'linestyle' not in curr_lab else curr_lab['linestyle']
             kargs['linewidth'] = 1.5 if 'linewidth' not in curr_lab else curr_lab['linewidth'] 
